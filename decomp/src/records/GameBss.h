@@ -116,7 +116,7 @@ namespace tmb::decomp::records
         uint8_t fontLoadImage[96];               // +0x8480
         uint8_t fontLoadClut[96];                // +0x84e0
         FontInfo fontInfo[2];                    // +0x8540
-        uint8_t packetBuf_504580[48000];         // +0x8580
+        uint8_t packetBuf_font[48000];         // +0x8580
         uint8_t hdRayDir[16];                    // +0x14100
         uint8_t hdWsTestPt[16];                  // +0x14110
         uint8_t hdWsPrevPt[16];                  // +0x14120
@@ -126,7 +126,7 @@ namespace tmb::decomp::records
         HdCurStack hdCurStack[1];                // +0x16730
         uint32_t hdMatStack[19200];              // +0x16770
         uint8_t dummyGroup[48];                  // +0x29370
-        uint32_t hdRayDir_5253a0[4];             // +0x293a0
+        uint32_t hdRayDir_hdcar[4];             // +0x293a0
         uint32_t hdWsEndPt[4];                   // +0x293b0
         uint32_t hdWsStartPt[4];                 // +0x293c0
         uint8_t hdRotEndPt[16];                  // +0x293d0
@@ -134,19 +134,19 @@ namespace tmb::decomp::records
         uint32_t hdEndPtDot[16];                 // +0x293f0
         uint32_t hdStartPtDot[16];               // +0x29430
         uint32_t hdCornerAdded[4];               // +0x29470
-        uint64_t hdStack_525480[1200];           // +0x29480
-        HdCurStack hdCurStack_527a00[1];         // +0x2ba00
-        uint32_t hdMatStack_527a40[19200];       // +0x2ba40
-        uint8_t dummyGroup_53a640[48];           // +0x3e640
+        uint64_t hdStack_hdcar[1200];           // +0x29480
+        HdCurStack hdCurStack_hdcar[1];         // +0x2ba00
+        uint32_t hdMatStack_hdcar[19200];       // +0x2ba40
+        uint8_t dummyGroup_hdcar[48];           // +0x3e640
         HdClosestResult hdClosestResult[1];      // +0x3e670
-        uint64_t hdStack_53a6b0[1200];           // +0x3e6b0
-        HdCurStack hdCurStack_53cc30[1];         // +0x40c30
-        uint32_t hdMatStack_53cc70[19200];       // +0x40c70
-        uint32_t hdRayDir_54f870[4];             // +0x53870
-        uint64_t hdClosestResult_54f880[8];      // +0x53880
-        uint64_t hdStack_54f8c0[1200];           // +0x538c0
-        HdCurStack hdCurStack_551e40[1];         // +0x55e40
-        uint32_t hdMatStack_551e80[19200];       // +0x55e80
+        uint64_t hdStack_hdhat[1200];           // +0x3e6b0
+        HdCurStack hdCurStack_hdhat[1];         // +0x40c30
+        uint32_t hdMatStack_hdhat[19200];       // +0x40c70
+        uint32_t hdRayDir_hdlos[4];             // +0x53870
+        uint64_t hdClosestResult_hdlos[8];      // +0x53880
+        uint64_t hdStack_hdlos[1200];           // +0x538c0
+        HdCurStack hdCurStack_hdlos[1];         // +0x55e40
+        uint32_t hdMatStack_hdlos[19200];       // +0x55e80
         HierObjPkt hierObjPkt[1];                // +0x68a80
         uint32_t hierObjPkt2[69632];             // +0xf0a80
         uint32_t hierAlphaPkt[30720];            // +0x134a80
@@ -469,7 +469,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(GameBss, fontLoadImage) == 0x8480);
     static_assert(offsetof(GameBss, fontLoadClut) == 0x84e0);
     static_assert(offsetof(GameBss, fontInfo) == 0x8540);
-    static_assert(offsetof(GameBss, packetBuf_504580) == 0x8580);
+    static_assert(offsetof(GameBss, packetBuf_font) == 0x8580);
     static_assert(offsetof(GameBss, hdRayDir) == 0x14100);
     static_assert(offsetof(GameBss, hdWsTestPt) == 0x14110);
     static_assert(offsetof(GameBss, hdWsPrevPt) == 0x14120);
@@ -479,7 +479,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(GameBss, hdCurStack) == 0x16730);
     static_assert(offsetof(GameBss, hdMatStack) == 0x16770);
     static_assert(offsetof(GameBss, dummyGroup) == 0x29370);
-    static_assert(offsetof(GameBss, hdRayDir_5253a0) == 0x293a0);
+    static_assert(offsetof(GameBss, hdRayDir_hdcar) == 0x293a0);
     static_assert(offsetof(GameBss, hdWsEndPt) == 0x293b0);
     static_assert(offsetof(GameBss, hdWsStartPt) == 0x293c0);
     static_assert(offsetof(GameBss, hdRotEndPt) == 0x293d0);
@@ -487,19 +487,19 @@ namespace tmb::decomp::records
     static_assert(offsetof(GameBss, hdEndPtDot) == 0x293f0);
     static_assert(offsetof(GameBss, hdStartPtDot) == 0x29430);
     static_assert(offsetof(GameBss, hdCornerAdded) == 0x29470);
-    static_assert(offsetof(GameBss, hdStack_525480) == 0x29480);
-    static_assert(offsetof(GameBss, hdCurStack_527a00) == 0x2ba00);
-    static_assert(offsetof(GameBss, hdMatStack_527a40) == 0x2ba40);
-    static_assert(offsetof(GameBss, dummyGroup_53a640) == 0x3e640);
+    static_assert(offsetof(GameBss, hdStack_hdcar) == 0x29480);
+    static_assert(offsetof(GameBss, hdCurStack_hdcar) == 0x2ba00);
+    static_assert(offsetof(GameBss, hdMatStack_hdcar) == 0x2ba40);
+    static_assert(offsetof(GameBss, dummyGroup_hdcar) == 0x3e640);
     static_assert(offsetof(GameBss, hdClosestResult) == 0x3e670);
-    static_assert(offsetof(GameBss, hdStack_53a6b0) == 0x3e6b0);
-    static_assert(offsetof(GameBss, hdCurStack_53cc30) == 0x40c30);
-    static_assert(offsetof(GameBss, hdMatStack_53cc70) == 0x40c70);
-    static_assert(offsetof(GameBss, hdRayDir_54f870) == 0x53870);
-    static_assert(offsetof(GameBss, hdClosestResult_54f880) == 0x53880);
-    static_assert(offsetof(GameBss, hdStack_54f8c0) == 0x538c0);
-    static_assert(offsetof(GameBss, hdCurStack_551e40) == 0x55e40);
-    static_assert(offsetof(GameBss, hdMatStack_551e80) == 0x55e80);
+    static_assert(offsetof(GameBss, hdStack_hdhat) == 0x3e6b0);
+    static_assert(offsetof(GameBss, hdCurStack_hdhat) == 0x40c30);
+    static_assert(offsetof(GameBss, hdMatStack_hdhat) == 0x40c70);
+    static_assert(offsetof(GameBss, hdRayDir_hdlos) == 0x53870);
+    static_assert(offsetof(GameBss, hdClosestResult_hdlos) == 0x53880);
+    static_assert(offsetof(GameBss, hdStack_hdlos) == 0x538c0);
+    static_assert(offsetof(GameBss, hdCurStack_hdlos) == 0x55e40);
+    static_assert(offsetof(GameBss, hdMatStack_hdlos) == 0x55e80);
     static_assert(offsetof(GameBss, hierObjPkt) == 0x68a80);
     static_assert(offsetof(GameBss, hierObjPkt2) == 0xf0a80);
     static_assert(offsetof(GameBss, hierAlphaPkt) == 0x134a80);

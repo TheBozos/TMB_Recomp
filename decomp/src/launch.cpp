@@ -4829,7 +4829,7 @@ blimpDistance:
              if (call.callGuest(8, kRand, kBlimpSeed)) return;
         blimpSeed:
             {
-                const uint32_t purple_4fab98 = sdata->purple_4fab98;
+                const uint32_t purple_launch = sdata->purple_launch;
                 const uint64_t blimpArcTo = blimpPosition.full();
                 f[13] = 0x41200000u;
                 const uint64_t seed = randDraw.full();
@@ -4838,7 +4838,7 @@ blimpDistance:
                 f[12] = f[20];
                 f[14] = f[20];
                 call.leave(at, 0x41200000);
-                if (call.callGuest(8, kParticleElectricArc, kBlimpArc, {argIn64(a0, from3), argIn64(a1, blimpArcTo), argIn(a2, purple_4fab98), argIn(a3, purple_4fab98), argIn(t0, 1), argIn64(t1, seed), argIn(t2, 1)})) return;
+                if (call.callGuest(8, kParticleElectricArc, kBlimpArc, {argIn64(a0, from3), argIn64(a1, blimpArcTo), argIn(a2, purple_launch), argIn(a3, purple_launch), argIn(t0, 1), argIn64(t1, seed), argIn(t2, 1)})) return;
             }
         }
     blimpArc:
@@ -4906,7 +4906,7 @@ idle:
     if (call.callGuest(8, kRand, kIdleSeed)) return;
 idleSeed:
     {
-        const uint32_t blueWhite_4fab9c = sdata->blueWhite_4fab9c;
+        const uint32_t blueWhite_launch = sdata->blueWhite_launch;
         const uint64_t from = call.reg64(s0);
         f[12] = 0;
         const uint64_t seed2 = randDraw.full();
@@ -4915,7 +4915,7 @@ idleSeed:
         f[14] = 0x3f000000u;
         f[15] = 0x3dcccccdu; // 0.1f
         call.leave(at, 0x3f000000);
-        if (call.callGuest(8, kParticleElectricArc, kIdleArc, {argIn64(a0, from), argIn64(a1, idleArcEndAt), argIn(a2, blueWhite_4fab9c), argIn(a3, blueWhite_4fab9c), argIn(t0, 1), argIn64(t1, seed2), argIn(t2, 1)})) return;
+        if (call.callGuest(8, kParticleElectricArc, kIdleArc, {argIn64(a0, from), argIn64(a1, idleArcEndAt), argIn(a2, blueWhite_launch), argIn(a3, blueWhite_launch), argIn(t0, 1), argIn64(t1, seed2), argIn(t2, 1)})) return;
     }
 idleArc:
     call.leave(a0, as<Launcher>(launcherSaved)->envAttackTimer);
@@ -4993,7 +4993,7 @@ pointDistance:
              if (call.callGuest(8, kRand, kPointSeed)) return;
         pointSeed:
             {
-                const uint32_t purple_4fab982 = sdata->purple_4fab98;
+                const uint32_t purple_launch2 = sdata->purple_launch;
                 const uint64_t from2 = arcStartPoint.full();
                 f[13] = 0x41200000u;
                 const uint64_t pointArcTo = call.reg64(s1);
@@ -5002,7 +5002,7 @@ pointDistance:
                 f[12] = f[20];
                 f[14] = f[20];
                 call.leave(at, 0x41200000);
-                if (call.callGuest(8, kParticleElectricArc, kPointArc, {argIn64(a0, from2), argIn64(a1, pointArcTo), argIn(a2, purple_4fab982), argIn(a3, purple_4fab982), argIn(t0, 1), argIn64(t1, seed3), argIn(t2, 1)})) return;
+                if (call.callGuest(8, kParticleElectricArc, kPointArc, {argIn64(a0, from2), argIn64(a1, pointArcTo), argIn(a2, purple_launch2), argIn(a3, purple_launch2), argIn(t0, 1), argIn64(t1, seed3), argIn(t2, 1)})) return;
             }
         }
     pointArc:
@@ -5335,12 +5335,12 @@ afterRandEdge01:
     {
         f[12] = 0;
         const uint64_t arcSeed = call.reg64(v0);
-        const uint32_t purple_4fab98 = sdata->purple_4fab98;
+        const uint32_t purple_launch = sdata->purple_launch;
         const uint64_t arcFrom = call.reg64(sp);
         f[13] = 0x40200000u;
         call.leave(at, 0x40200000);
         call.leave64(a0, arcFrom);
-        call.leave(a2, purple_4fab98);
+        call.leave(a2, purple_launch);
         call.leave64(t1, arcSeed);
     }
     call.move(a1, corner1);
@@ -5356,7 +5356,7 @@ state2:
 afterRandEdge23:
     f[12] = 0;
     call.move(t1, v0);
-    call.leave(a2, sdata->purple_4fab98);
+    call.leave(a2, sdata->purple_launch);
     call.move(a0, corner2);
     {
         f[13] = 0x40200000u;
@@ -5386,7 +5386,7 @@ afterRandEdge30:
     {
         f[12] = 0;
         const uint64_t from = cornerPoint.full();
-        const uint32_t purple_4fab982 = sdata->purple_4fab98;
+        const uint32_t purple_launch2 = sdata->purple_launch;
         const uint64_t seed = randDraw.full();
         f[13] = 0x40200000u;
         const uint64_t arcToCorner = call.reg64(sp);
@@ -5395,8 +5395,8 @@ afterRandEdge30:
         call.leave(at, 0x40200000);
         call.leave64(a0, from);
         call.leave64(a1, arcToCorner);
-        call.leave(a2, purple_4fab982);
-        call.leave(a3, purple_4fab982);
+        call.leave(a2, purple_launch2);
+        call.leave(a3, purple_launch2);
         call.leave(t0, 1);
         call.leave64(t1, seed);
     }
@@ -5415,7 +5415,7 @@ state4:
 afterRandEdge12:
     f[12] = 0;
     call.move(a0, corner1);
-    call.leave(a2, sdata->purple_4fab98);
+    call.leave(a2, sdata->purple_launch);
     call.move(a1, corner2);
     {
         f[13] = 0x40200000u;
@@ -5435,7 +5435,7 @@ state0:
     call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x27c));
     {
         const bool c = call.reg64(v0) == 0;
-        arcColor = sdata->blueWhite_4fab9c;
+        arcColor = sdata->blueWhite_launch;
         if (c)
             goto spark;
     }
@@ -5524,7 +5524,7 @@ afterSparkChance:
         call.move(a0, translation);
         call.leave(a2, sdata->clearBlueWhite);
         call.move(t1, v0);
-        call.leave(a3, sdata->blueWhite_4fab9c);
+        call.leave(a3, sdata->blueWhite_launch);
         call.move(t2, multiView);
         {
             f[12] = 0x3fa66666u; // 1.3f
@@ -22028,7 +22028,7 @@ derbyArcDraw:
      if (call.callGuest(8, kRand, kDerbyF21d2281)) return;
 derbyF21d2281:
     {
-        const uint32_t purple_4fab98 = sdata->purple_4fab98;
+        const uint32_t purple_launch = sdata->purple_launch;
         f[12] = f[20];
         f[13] = 0x40000000u;
         const uint64_t from4 = call.reg64(s1);
@@ -22037,7 +22037,7 @@ derbyF21d2281:
         const uint64_t seed = randDraw.full();
         f[14] = f[12];
         call.leave(at, 0x40000000);
-        if (call.callGuest(8, kParticleElectricArc, kDerbyParticleElectricArc1, {argIn64(a0, from4), argIn64(a1, arcTo), argIn(a2, purple_4fab98), argIn(a3, purple_4fab98), argIn(t0, 2), argIn64(t1, seed), argIn(t2, 2)})) return;
+        if (call.callGuest(8, kParticleElectricArc, kDerbyParticleElectricArc1, {argIn64(a0, from4), argIn64(a1, arcTo), argIn(a2, purple_launch), argIn(a3, purple_launch), argIn(t0, 2), argIn64(t1, seed), argIn(t2, 2)})) return;
     }
 derbyParticleElectricArc1:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTimer);
@@ -22221,7 +22221,7 @@ derbyMathfAddVector4:
 derbyF21d2282:
     {
         f[12] = f[20];
-        const uint32_t blueWhite_4fab9c = sdata->blueWhite_4fab9c;
+        const uint32_t blueWhite_launch = sdata->blueWhite_launch;
         const uint32_t white = sdata->white;
         const uint64_t arcFrom = call.reg64(s0);
         f[13] = 0x40000000u;
@@ -22231,7 +22231,7 @@ derbyF21d2282:
         call.leave(at, 0x40000000);
         call.leave64(a0, arcFrom);
         call.leave64(a1, arcTo2);
-        call.leave(a2, blueWhite_4fab9c);
+        call.leave(a2, blueWhite_launch);
         call.leave(a3, white);
         call.leave64(t1, arcSeed);
     }
@@ -22243,7 +22243,7 @@ derbyFrontAtPoint:
 derbyF21d2283:
     {
         f[12] = f[20];
-        const uint32_t blueWhite_4fab9c2 = sdata->blueWhite_4fab9c;
+        const uint32_t blueWhite_launch2 = sdata->blueWhite_launch;
         const uint32_t white2 = sdata->white;
         const uint32_t carPositionAt2 = vehicle12Saved + 0x1d0;
         f[13] = 0x40000000u;
@@ -22253,7 +22253,7 @@ derbyF21d2283:
         call.leave(at, 0x40000000);
         call.leave(a0, carPositionAt2);
         call.leave64(a1, arcTo3);
-        call.leave(a2, blueWhite_4fab9c2);
+        call.leave(a2, blueWhite_launch2);
         call.leave(a3, white2);
         call.leave64(t1, arcSeed2);
     }
@@ -22299,7 +22299,7 @@ derbyF21d2284:
     {
         f[12] = 0;
         const uint64_t arcFrom2 = call.reg64(s0);
-        const uint32_t purple_4fab982 = sdata->purple_4fab98;
+        const uint32_t purple_launch2 = sdata->purple_launch;
         const uint64_t arcSeed3 = randDraw.full();
         f[13] = 0x40000000u;
         const uint64_t arcEndAt = call.reg64(sp);
@@ -22307,8 +22307,8 @@ derbyF21d2284:
         call.leave(at, 0x40000000);
         call.leave64(a0, arcFrom2);
         call.leave64(a1, arcEndAt);
-        call.leave(a2, purple_4fab982);
-        call.leave(a3, purple_4fab982);
+        call.leave(a2, purple_launch2);
+        call.leave(a3, purple_launch2);
         call.leave64(t1, arcSeed3);
     }
 derbyDrawArc:
@@ -22322,7 +22322,7 @@ derbyIdlePlain:
      if (call.callGuest(8, kRand, kDerbyF21d2285)) return;
 derbyF21d2285:
     {
-        const uint32_t blueWhite_4fab9c3 = sdata->blueWhite_4fab9c;
+        const uint32_t blueWhite_launch3 = sdata->blueWhite_launch;
         const uint64_t from2 = call.reg64(s0);
         f[12] = f[20];
         const uint32_t white3 = sdata->white;
@@ -22332,7 +22332,7 @@ derbyF21d2285:
         const uint64_t arcEndAt2 = call.reg64(sp);
         f[14] = f[12];
         call.leave(at, 0x40000000);
-        if (call.callGuest(8, kParticleElectricArc, kDerbyParticleElectricArc3, {argIn64(a0, from2), argIn64(a1, arcEndAt2), argIn(a2, blueWhite_4fab9c3), argIn(a3, white3), argIn(t0, 1), argIn64(t1, seed2), argIn(t2, 1)})) return;
+        if (call.callGuest(8, kParticleElectricArc, kDerbyParticleElectricArc3, {argIn64(a0, from2), argIn64(a1, arcEndAt2), argIn(a2, blueWhite_launch3), argIn(a3, white3), argIn(t0, 1), argIn64(t1, seed2), argIn(t2, 1)})) return;
     }
 derbyParticleElectricArc3:
     call.leave(v0, as<Launcher>(launcherSaved)->specialTimer);

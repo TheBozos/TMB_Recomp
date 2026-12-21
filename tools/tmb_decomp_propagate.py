@@ -53,8 +53,8 @@ STATIC = {  # static members whose comments do not say so
 GAPS = collections.defaultdict(list)  # record (or ?class) -> accesses with no field: (offset, type, where)
 POINTEE = {  # (record, field path) -> the record its pointer points at; ('sdata', name): a global pointer
     ('sdata', 'game'): 'TheGame', ('sdata', 'shell'): 'ShellInfo', ('sdata', 'currentCar'): 'Vehicle',
-    ('sdata', 'hdResult_4fbe88'): 'HdResult', ('sdata', 'hdResult_4fbe58'): 'HdResult',
-    ('sdata', 'hdCsTestPts_4fbe78'): 'HdCsTestPts',
+    ('sdata', 'hdResult_hdcar'): 'HdResult', ('sdata', 'hdResult_hd'): 'HdResult',
+    ('sdata', 'hdCsTestPts_hdcar'): 'HdCsTestPts',
 }
 TYPE_NOTE = re.compile(r'//\s*type: (\w+) (\w+)(?: ([-+]?0x[0-9a-f]+))?')
 SPREF = re.compile(r'call\.(?:read|write)<\w+>\(call\.sp\(\)(?: \+ (0x[0-9a-f]+|\d+))?[,)]')

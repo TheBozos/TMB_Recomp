@@ -21,7 +21,7 @@ namespace tmb::decomp::symbols
     constexpr Symbol frame_table{0x234d00, 36};
     constexpr Symbol o__CTOR_LIST__{0x234d28, 64}; // __CTOR_LIST__
     constexpr Symbol o__DTOR_LIST__{0x234d68, 32}; // __DTOR_LIST__
-    constexpr Symbol dbFilenames_234d88{0x234d88, 704}; // dbFilenames
+    constexpr Symbol dbFilenames_attracti{0x234d88, 704}; // dbFilenames
     constexpr Symbol AttractPed_s_behaviorInit{0x235048, 40}; // _10AttractPed$s_behaviorInit
     constexpr Symbol frontGun{0x235070, 16};
     constexpr Symbol missileLauncher{0x235080, 16};
@@ -45,7 +45,7 @@ namespace tmb::decomp::symbols
     constexpr Symbol resetObj{0x2353e0, 16536};
     constexpr Symbol points_789{0x239480, 64}; // points.789
     constexpr Symbol healthStand{0x2394c0, 448};
-    constexpr Symbol dbFilenames_239680{0x239680, 704}; // dbFilenames
+    constexpr Symbol dbFilenames_highwayptool{0x239680, 704}; // dbFilenames
     constexpr Symbol hudInfo{0x239940, 10240};
     constexpr Symbol messageBuf{0x23c140, 932};
     constexpr Symbol hudCarNames{0x23c4e8, 72};
@@ -99,15 +99,15 @@ namespace tmb::decomp::symbols
     constexpr Symbol PedPimp_s_ped{0x248eb0, 13440}; // _7PedPimp$s_ped
     constexpr Symbol PedPimp_s_freePedsByType{0x24c330, 250}; // _7PedPimp$s_freePedsByType
     constexpr Symbol PedPimp_s_numFreePedsByType{0x24c430, 25}; // _7PedPimp$s_numFreePedsByType
-    constexpr Symbol dbFilenames_24c450{0x24c450, 704}; // dbFilenames
+    constexpr Symbol dbFilenames_pedptool{0x24c450, 704}; // dbFilenames
     constexpr Symbol PICKUP_COUNT{0x24c710, 68};
     constexpr Symbol PICKUP_WEAPON_MAPPING{0x24c758, 68};
     constexpr Symbol MIN_REGEN_COUNT{0x24c7a0, 68};
     constexpr Symbol MAX_REGEN_COUNT{0x24c7e8, 68};
-    constexpr Symbol dbFilenames_24c830{0x24c830, 704}; // dbFilenames
-    constexpr Symbol unitMat_24caf0{0x24caf0, 64}; // unitMat
-    constexpr Symbol portWave_24cb30{0x24cb30, 16}; // portWave
-    constexpr Symbol starbWave_24cb40{0x24cb40, 16}; // starbWave
+    constexpr Symbol dbFilenames_pickupptool{0x24c830, 704}; // dbFilenames
+    constexpr Symbol unitMat_prison{0x24caf0, 64}; // unitMat
+    constexpr Symbol portWave_prison{0x24cb30, 16}; // portWave
+    constexpr Symbol starbWave_prison{0x24cb40, 16}; // starbWave
     constexpr Symbol s_craneDustTimesRight{0x24cb50, 24};
     constexpr Symbol s_craneDustPointsRight{0x24cb70, 96};
     constexpr Symbol s_craneDustTimesLeft{0x24cbd0, 24};
@@ -116,9 +116,9 @@ namespace tmb::decomp::symbols
     constexpr Symbol s_craneDustPointsCenter{0x24cc70, 128};
     constexpr Symbol s_chairShockPoints{0x24ccf0, 80};
     constexpr Symbol s_chairShockOffsets{0x24cd40, 12};
-    constexpr Symbol unitMat_24cd50{0x24cd50, 64}; // unitMat
-    constexpr Symbol portWave_24cd90{0x24cd90, 16}; // portWave
-    constexpr Symbol starbWave_24cda0{0x24cda0, 16}; // starbWave
+    constexpr Symbol unitMat_prisonShip{0x24cd50, 64}; // unitMat
+    constexpr Symbol portWave_prisonShip{0x24cd90, 16}; // portWave
+    constexpr Symbol starbWave_prisonShip{0x24cda0, 16}; // starbWave
     constexpr Symbol shipLevelSound{0x24cdb0, 12};
     constexpr Symbol RigidDebris_rigidDebris{0x24cdc0, 36160}; // _11RigidDebris$rigidDebris
     constexpr Symbol pauseSelect{0x255b00, 16};
@@ -758,8 +758,8 @@ namespace tmb::decomp::symbols
     constexpr Symbol firstField{0x4fa970, 4};
     constexpr Symbol SEMI_RAM_DAMAGE{0x4fa974, 4};
     constexpr Symbol SEMI_TURBO_RAM_DAMAGE{0x4fa978, 4};
-    constexpr Symbol blueWhite_4fa97c{0x4fa97c, 4}; // blueWhite
-    constexpr Symbol purple_4fa980{0x4fa980, 4}; // purple
+    constexpr Symbol blueWhite_death3{0x4fa97c, 4}; // blueWhite
+    constexpr Symbol purple_death3{0x4fa980, 4}; // purple
     constexpr Symbol craneTopInteractiveIndex{0x4fa984, 4};
     constexpr Symbol HELI_HEIGHT{0x4fa988, 4};
     constexpr Symbol lastChangeField_795{0x4fa990, 4}; // lastChangeField.795
@@ -850,8 +850,8 @@ namespace tmb::decomp::symbols
     constexpr Symbol FAST_RECHARGE_MAX{0x4fab8c, 4};
     constexpr Symbol SPECIAL_WEAPON_LAUNCH_DELAY{0x4fab90, 4};
     constexpr Symbol HAL_LAUNCH_DELAY{0x4fab94, 4};
-    constexpr Symbol purple_4fab98{0x4fab98, 4}; // purple
-    constexpr Symbol blueWhite_4fab9c{0x4fab9c, 4}; // blueWhite
+    constexpr Symbol purple_launch{0x4fab98, 4}; // purple
+    constexpr Symbol blueWhite_launch{0x4fab9c, 4}; // blueWhite
     constexpr Symbol white{0x4faba0, 4};
     constexpr Symbol clearBlueWhite{0x4faba4, 4};
     constexpr Symbol DERBY_ARC_DIST{0x4faba8, 4};
@@ -1399,21 +1399,21 @@ namespace tmb::decomp::symbols
     constexpr Symbol spriteFBAlocation{0x4fb848, 4};
     constexpr Symbol spritePRIMlocation{0x4fb84c, 4};
     constexpr Symbol colGrid{0x4fb850, 4};
-    constexpr Symbol hdTraceId_4fb854{0x4fb854, 4}; // hdTraceId
+    constexpr Symbol hdTraceId_hd{0x4fb854, 4}; // hdTraceId
     constexpr Symbol sphereOnlyTest{0x4fb858, 4};
     constexpr Symbol csTest{0x4fb85c, 4};
-    constexpr Symbol csTraverse_4fb860{0x4fb860, 4}; // csTraverse
-    constexpr Symbol csEpNodeNull_4fb864{0x4fb864, 4}; // csEpNodeNull
+    constexpr Symbol csTraverse_hd{0x4fb860, 4}; // csTraverse
+    constexpr Symbol csEpNodeNull_hd{0x4fb864, 4}; // csEpNodeNull
     constexpr Symbol g_largeCsList{0x4fb868, 4};
-    constexpr Symbol hdTraceId_4fb86c{0x4fb86c, 4}; // hdTraceId
-    constexpr Symbol csTraverse_4fb870{0x4fb870, 4}; // csTraverse
-    constexpr Symbol csEpNodeNull_4fb874{0x4fb874, 4}; // csEpNodeNull
+    constexpr Symbol hdTraceId_hdcar{0x4fb86c, 4}; // hdTraceId
+    constexpr Symbol csTraverse_hdcar{0x4fb870, 4}; // csTraverse
+    constexpr Symbol csEpNodeNull_hdcar{0x4fb874, 4}; // csEpNodeNull
     constexpr Symbol wireFrame{0x4fb878, 4};
     constexpr Symbol printDebug{0x4fb87c, 4};
     constexpr Symbol enableCsGrid{0x4fb880, 4};
     constexpr Symbol hdMatIdx{0x4fb884, 4};
     constexpr Symbol hdDefaultHeight{0x4fb888, 4};
-    constexpr Symbol hdTraceId_4fb88c{0x4fb88c, 4}; // hdTraceId
+    constexpr Symbol hdTraceId_hdlos{0x4fb88c, 4}; // hdTraceId
     constexpr Symbol losFirstHit{0x4fb890, 4};
     constexpr Symbol hdModelMode{0x4fb894, 4};
     constexpr Symbol worldEpNode{0x4fb8a0, 4};
@@ -1699,12 +1699,12 @@ namespace tmb::decomp::symbols
     constexpr Symbol oldRegenMultiplier{0x4fbde8, 4};
     constexpr Symbol portHandle{0x4fbdec, 4};
     constexpr Symbol starbHandle{0x4fbdf0, 4};
-    constexpr Symbol portPartic_4fbdf4{0x4fbdf4, 4}; // portPartic
-    constexpr Symbol starbPartic_4fbdf8{0x4fbdf8, 8}; // starbPartic
+    constexpr Symbol portPartic_prison{0x4fbdf4, 4}; // portPartic
+    constexpr Symbol starbPartic_prison{0x4fbdf8, 8}; // starbPartic
     constexpr Symbol clutOffs{0x4fbe00, 8};
     constexpr Symbol frame{0x4fbe08, 4};
     constexpr Symbol oddEven{0x4fbe0c, 4};
-    constexpr Symbol cloudPos_4fbe10{0x4fbe10, 4}; // cloudPos
+    constexpr Symbol cloudPos_thunderstorm{0x4fbe10, 4}; // cloudPos
     constexpr Symbol ThunderstormHandle{0x4fbe14, 4};
     constexpr Symbol movieElapsedTime_1115{0x4fbe18, 4}; // movieElapsedTime.1115
     constexpr Symbol movieEnable{0x4fbe1c, 4};
@@ -1718,49 +1718,49 @@ namespace tmb::decomp::symbols
     constexpr Symbol previousGifTagType{0x4fbe3c, 4};
     constexpr Symbol previousGifTagLocation{0x4fbe40, 4};
     constexpr Symbol EndContext{0x4fbe44, 4};
-    constexpr Symbol hdCsTestPts_4fbe48{0x4fbe48, 4}; // hdCsTestPts
-    constexpr Symbol hdTestPt_4fbe4c{0x4fbe4c, 4}; // hdTestPt
-    constexpr Symbol hdPrevPt_4fbe50{0x4fbe50, 4}; // hdPrevPt
-    constexpr Symbol hdPrevMat_4fbe54{0x4fbe54, 4}; // hdPrevMat
-    constexpr Symbol hdResult_4fbe58{0x4fbe58, 4}; // hdResult
-    constexpr Symbol hdCsBeingTested_4fbe5c{0x4fbe5c, 4}; // hdCsBeingTested
-    constexpr Symbol hdIgnoreInteractive_4fbe60{0x4fbe60, 4}; // hdIgnoreInteractive
-    constexpr Symbol hdBothInCollision_4fbe64{0x4fbe64, 4}; // hdBothInCollision
-    constexpr Symbol hdStackIdx_4fbe68{0x4fbe68, 4}; // hdStackIdx
-    constexpr Symbol hdMatIdx_4fbe6c{0x4fbe6c, 4}; // hdMatIdx
+    constexpr Symbol hdCsTestPts_hd{0x4fbe48, 4}; // hdCsTestPts
+    constexpr Symbol hdTestPt_hd{0x4fbe4c, 4}; // hdTestPt
+    constexpr Symbol hdPrevPt_hd{0x4fbe50, 4}; // hdPrevPt
+    constexpr Symbol hdPrevMat_hd{0x4fbe54, 4}; // hdPrevMat
+    constexpr Symbol hdResult_hd{0x4fbe58, 4}; // hdResult
+    constexpr Symbol hdCsBeingTested_hd{0x4fbe5c, 4}; // hdCsBeingTested
+    constexpr Symbol hdIgnoreInteractive_hd{0x4fbe60, 4}; // hdIgnoreInteractive
+    constexpr Symbol hdBothInCollision_hd{0x4fbe64, 4}; // hdBothInCollision
+    constexpr Symbol hdStackIdx_hd{0x4fbe68, 4}; // hdStackIdx
+    constexpr Symbol hdMatIdx_hd{0x4fbe6c, 4}; // hdMatIdx
     constexpr Symbol csSphereTest{0x4fbe70, 4};
-    constexpr Symbol tracingGrid_4fbe74{0x4fbe74, 4}; // tracingGrid
-    constexpr Symbol hdCsTestPts_4fbe78{0x4fbe78, 4}; // hdCsTestPts
-    constexpr Symbol hdEndPt_4fbe7c{0x4fbe7c, 4}; // hdEndPt
-    constexpr Symbol hdStartPt_4fbe80{0x4fbe80, 4}; // hdStartPt
-    constexpr Symbol hdPrevMat_4fbe84{0x4fbe84, 4}; // hdPrevMat
-    constexpr Symbol hdResult_4fbe88{0x4fbe88, 4}; // hdResult
-    constexpr Symbol hdCsBeingTested_4fbe8c{0x4fbe8c, 4}; // hdCsBeingTested
-    constexpr Symbol hdIgnoreInteractive_4fbe90{0x4fbe90, 4}; // hdIgnoreInteractive
+    constexpr Symbol tracingGrid_hd{0x4fbe74, 4}; // tracingGrid
+    constexpr Symbol hdCsTestPts_hdcar{0x4fbe78, 4}; // hdCsTestPts
+    constexpr Symbol hdEndPt_hdcar{0x4fbe7c, 4}; // hdEndPt
+    constexpr Symbol hdStartPt_hdcar{0x4fbe80, 4}; // hdStartPt
+    constexpr Symbol hdPrevMat_hdcar{0x4fbe84, 4}; // hdPrevMat
+    constexpr Symbol hdResult_hdcar{0x4fbe88, 4}; // hdResult
+    constexpr Symbol hdCsBeingTested_hdcar{0x4fbe8c, 4}; // hdCsBeingTested
+    constexpr Symbol hdIgnoreInteractive_hdcar{0x4fbe90, 4}; // hdIgnoreInteractive
     constexpr Symbol hdCsPtIndex{0x4fbe94, 4};
-    constexpr Symbol hdBothInCollision_4fbe98{0x4fbe98, 4}; // hdBothInCollision
+    constexpr Symbol hdBothInCollision_hdcar{0x4fbe98, 4}; // hdBothInCollision
     constexpr Symbol hdEndPtOut{0x4fbe9c, 4};
     constexpr Symbol hdStartPtOut{0x4fbea0, 4};
     constexpr Symbol hdPtIndex{0x4fbea4, 4};
     constexpr Symbol csRadiusAdj{0x4fbea8, 4};
-    constexpr Symbol hdStackIdx_4fbeac{0x4fbeac, 4}; // hdStackIdx
-    constexpr Symbol tracingGrid_4fbeb0{0x4fbeb0, 4}; // tracingGrid
-    constexpr Symbol hdStartPt_4fbeb4{0x4fbeb4, 4}; // hdStartPt
-    constexpr Symbol hdEndPt_4fbeb8{0x4fbeb8, 4}; // hdEndPt
-    constexpr Symbol hdResult_4fbebc{0x4fbebc, 4}; // hdResult
-    constexpr Symbol hdStackIdx_4fbec0{0x4fbec0, 4}; // hdStackIdx
-    constexpr Symbol hdMatIdx_4fbec4{0x4fbec4, 4}; // hdMatIdx
-    constexpr Symbol tracingGrid_4fbec8{0x4fbec8, 4}; // tracingGrid
-    constexpr Symbol hdTestPt_4fbecc{0x4fbecc, 4}; // hdTestPt
-    constexpr Symbol hdPrevPt_4fbed0{0x4fbed0, 4}; // hdPrevPt
+    constexpr Symbol hdStackIdx_hdcar{0x4fbeac, 4}; // hdStackIdx
+    constexpr Symbol tracingGrid_hdcar{0x4fbeb0, 4}; // tracingGrid
+    constexpr Symbol hdStartPt_hdhat{0x4fbeb4, 4}; // hdStartPt
+    constexpr Symbol hdEndPt_hdhat{0x4fbeb8, 4}; // hdEndPt
+    constexpr Symbol hdResult_hdhat{0x4fbebc, 4}; // hdResult
+    constexpr Symbol hdStackIdx_hdhat{0x4fbec0, 4}; // hdStackIdx
+    constexpr Symbol hdMatIdx_hdhat{0x4fbec4, 4}; // hdMatIdx
+    constexpr Symbol tracingGrid_hdhat{0x4fbec8, 4}; // tracingGrid
+    constexpr Symbol hdTestPt_hdlos{0x4fbecc, 4}; // hdTestPt
+    constexpr Symbol hdPrevPt_hdlos{0x4fbed0, 4}; // hdPrevPt
     constexpr Symbol hdGridStartPt{0x4fbed4, 4};
     constexpr Symbol hdGridEndPt{0x4fbed8, 4};
-    constexpr Symbol hdResult_4fbedc{0x4fbedc, 4}; // hdResult
-    constexpr Symbol hdStackIdx_4fbee0{0x4fbee0, 4}; // hdStackIdx
-    constexpr Symbol hdMatIdx_4fbee4{0x4fbee4, 4}; // hdMatIdx
+    constexpr Symbol hdResult_hdlos{0x4fbedc, 4}; // hdResult
+    constexpr Symbol hdStackIdx_hdlos{0x4fbee0, 4}; // hdStackIdx
+    constexpr Symbol hdMatIdx_hdlos{0x4fbee4, 4}; // hdMatIdx
     constexpr Symbol doCSTest{0x4fbee8, 4};
-    constexpr Symbol hdIgnoreInteractive_4fbeec{0x4fbeec, 4}; // hdIgnoreInteractive
-    constexpr Symbol tracingGrid_4fbef0{0x4fbef0, 4}; // tracingGrid
+    constexpr Symbol hdIgnoreInteractive_hdlos{0x4fbeec, 4}; // hdIgnoreInteractive
+    constexpr Symbol tracingGrid_hdlos{0x4fbef0, 4}; // tracingGrid
     constexpr Symbol cameraTest{0x4fbef4, 4};
     constexpr Symbol firstDmaObj{0x4fbef8, 4};
     constexpr Symbol nextBookmark{0x4fbefc, 4};
@@ -1836,7 +1836,7 @@ namespace tmb::decomp::symbols
     constexpr Symbol grimFallTime{0x4fc5d0, 40};
     constexpr Symbol grimState{0x4fc5f8, 40};
     constexpr Symbol PICKUP_CYCLE{0x4fc620, 16};
-    constexpr Symbol packetBuf_4fc630{0x4fc630, 6400}; // packetBuf
+    constexpr Symbol packetBuf_hud{0x4fc630, 6400}; // packetBuf
     constexpr Symbol s_junkCarUnlock{0x4fdf30, 48};
     constexpr Symbol oldDerbyMat_1057{0x4fdf60, 256}; // oldDerbyMat.1057
     constexpr Symbol oldDerbyTrans_1058{0x4fe060, 64}; // oldDerbyTrans.1058
@@ -1896,17 +1896,17 @@ namespace tmb::decomp::symbols
     constexpr Symbol fontLoadImage{0x504480, 96};
     constexpr Symbol fontLoadClut{0x5044e0, 96};
     constexpr Symbol fontInfo{0x504540, 64};
-    constexpr Symbol packetBuf_504580{0x504580, 48000}; // packetBuf
-    constexpr Symbol hdRayDir_510100{0x510100, 16}; // hdRayDir
+    constexpr Symbol packetBuf_font{0x504580, 48000}; // packetBuf
+    constexpr Symbol hdRayDir_hd{0x510100, 16}; // hdRayDir
     constexpr Symbol hdWsTestPt{0x510110, 16};
     constexpr Symbol hdWsPrevPt{0x510120, 16};
     constexpr Symbol hdTestPtDot{0x510130, 64};
     constexpr Symbol hdPrevPtDot{0x510170, 64};
-    constexpr Symbol hdStack_5101b0{0x5101b0, 9600}; // hdStack
-    constexpr Symbol hdCurStack_512730{0x512730, 64}; // hdCurStack
-    constexpr Symbol hdMatStack_512770{0x512770, 76800}; // hdMatStack
-    constexpr Symbol dummyGroup_525370{0x525370, 48}; // dummyGroup
-    constexpr Symbol hdRayDir_5253a0{0x5253a0, 16}; // hdRayDir
+    constexpr Symbol hdStack_hd{0x5101b0, 9600}; // hdStack
+    constexpr Symbol hdCurStack_hd{0x512730, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_hd{0x512770, 76800}; // hdMatStack
+    constexpr Symbol dummyGroup_hd{0x525370, 48}; // dummyGroup
+    constexpr Symbol hdRayDir_hdcar{0x5253a0, 16}; // hdRayDir
     constexpr Symbol hdWsEndPt{0x5253b0, 16};
     constexpr Symbol hdWsStartPt{0x5253c0, 16};
     constexpr Symbol hdRotEndPt{0x5253d0, 16};
@@ -1914,19 +1914,19 @@ namespace tmb::decomp::symbols
     constexpr Symbol hdEndPtDot{0x5253f0, 64};
     constexpr Symbol hdStartPtDot{0x525430, 64};
     constexpr Symbol hdCornerAdded{0x525470, 16};
-    constexpr Symbol hdStack_525480{0x525480, 9600}; // hdStack
-    constexpr Symbol hdCurStack_527a00{0x527a00, 64}; // hdCurStack
-    constexpr Symbol hdMatStack_527a40{0x527a40, 76800}; // hdMatStack
-    constexpr Symbol dummyGroup_53a640{0x53a640, 48}; // dummyGroup
-    constexpr Symbol hdClosestResult_53a670{0x53a670, 64}; // hdClosestResult
-    constexpr Symbol hdStack_53a6b0{0x53a6b0, 9600}; // hdStack
-    constexpr Symbol hdCurStack_53cc30{0x53cc30, 64}; // hdCurStack
-    constexpr Symbol hdMatStack_53cc70{0x53cc70, 76800}; // hdMatStack
-    constexpr Symbol hdRayDir_54f870{0x54f870, 16}; // hdRayDir
-    constexpr Symbol hdClosestResult_54f880{0x54f880, 64}; // hdClosestResult
-    constexpr Symbol hdStack_54f8c0{0x54f8c0, 9600}; // hdStack
-    constexpr Symbol hdCurStack_551e40{0x551e40, 64}; // hdCurStack
-    constexpr Symbol hdMatStack_551e80{0x551e80, 76800}; // hdMatStack
+    constexpr Symbol hdStack_hdcar{0x525480, 9600}; // hdStack
+    constexpr Symbol hdCurStack_hdcar{0x527a00, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_hdcar{0x527a40, 76800}; // hdMatStack
+    constexpr Symbol dummyGroup_hdcar{0x53a640, 48}; // dummyGroup
+    constexpr Symbol hdClosestResult_hdhat{0x53a670, 64}; // hdClosestResult
+    constexpr Symbol hdStack_hdhat{0x53a6b0, 9600}; // hdStack
+    constexpr Symbol hdCurStack_hdhat{0x53cc30, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_hdhat{0x53cc70, 76800}; // hdMatStack
+    constexpr Symbol hdRayDir_hdlos{0x54f870, 16}; // hdRayDir
+    constexpr Symbol hdClosestResult_hdlos{0x54f880, 64}; // hdClosestResult
+    constexpr Symbol hdStack_hdlos{0x54f8c0, 9600}; // hdStack
+    constexpr Symbol hdCurStack_hdlos{0x551e40, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_hdlos{0x551e80, 76800}; // hdMatStack
     constexpr Symbol hierObjPkt{0x564a80, 557056};
     constexpr Symbol hierObjPkt2{0x5eca80, 278528};
     constexpr Symbol hierAlphaPkt{0x630a80, 122880};

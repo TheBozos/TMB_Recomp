@@ -34,8 +34,8 @@ namespace tmb::decomp
         uint32_t firstField;                             // 0x4fa970
         uint32_t SEMI_RAM_DAMAGE;                        // 0x4fa974
         uint32_t SEMI_TURBO_RAM_DAMAGE;                  // 0x4fa978
-        uint32_t blueWhite_4fa97c;                       // 0x4fa97c
-        uint32_t purple_4fa980;                          // 0x4fa980
+        uint32_t blueWhite_death3;                       // 0x4fa97c
+        uint32_t purple_death3;                          // 0x4fa980
         uint32_t craneTopInteractiveIndex;               // 0x4fa984
         uint32_t HELI_HEIGHT;                            // 0x4fa988
         uint8_t pad1[0x4];
@@ -131,8 +131,8 @@ namespace tmb::decomp
         uint32_t FAST_RECHARGE_MAX;                      // 0x4fab8c
         uint32_t SPECIAL_WEAPON_LAUNCH_DELAY;            // 0x4fab90
         uint32_t HAL_LAUNCH_DELAY;                       // 0x4fab94
-        uint32_t purple_4fab98;                          // 0x4fab98
-        uint32_t blueWhite_4fab9c;                       // 0x4fab9c
+        uint32_t purple_launch;                          // 0x4fab98
+        uint32_t blueWhite_launch;                       // 0x4fab9c
         uint32_t white;                                  // 0x4faba0
         uint32_t clearBlueWhite;                         // 0x4faba4
         uint32_t DERBY_ARC_DIST;                         // 0x4faba8
@@ -702,21 +702,21 @@ namespace tmb::decomp
         uint32_t spriteFBAlocation;                      // 0x4fb848
         uint32_t spritePRIMlocation;                     // 0x4fb84c
         uint32_t colGrid;                                // 0x4fb850
-        uint32_t hdTraceId_4fb854;                       // 0x4fb854
+        uint32_t hdTraceId_hd;                       // 0x4fb854
         uint32_t sphereOnlyTest;                         // 0x4fb858
         uint32_t csTest;                                 // 0x4fb85c
-        uint32_t csTraverse_4fb860;                      // 0x4fb860
-        uint32_t csEpNodeNull_4fb864;                    // 0x4fb864
+        uint32_t csTraverse_hd;                      // 0x4fb860
+        uint32_t csEpNodeNull_hd;                    // 0x4fb864
         uint32_t g_largeCsList;                          // 0x4fb868
-        uint32_t hdTraceId_4fb86c;                       // 0x4fb86c
-        uint32_t csTraverse_4fb870;                      // 0x4fb870
-        uint32_t csEpNodeNull_4fb874;                    // 0x4fb874
+        uint32_t hdTraceId_hdcar;                       // 0x4fb86c
+        uint32_t csTraverse_hdcar;                      // 0x4fb870
+        uint32_t csEpNodeNull_hdcar;                    // 0x4fb874
         uint32_t wireFrame;                              // 0x4fb878
         uint32_t printDebug;                             // 0x4fb87c
         uint32_t enableCsGrid;                           // 0x4fb880
         uint32_t hdMatIdx;                               // 0x4fb884
         uint32_t hdDefaultHeight;                        // 0x4fb888
-        uint32_t hdTraceId_4fb88c;                       // 0x4fb88c
+        uint32_t hdTraceId_hdlos;                       // 0x4fb88c
         uint32_t losFirstHit;                            // 0x4fb890
         uint32_t hdModelMode;                            // 0x4fb894
         uint8_t pad28[0x8];
@@ -1013,12 +1013,12 @@ namespace tmb::decomp
         uint32_t oldRegenMultiplier;                     // 0x4fbde8
         uint32_t portHandle;                             // 0x4fbdec
         uint32_t starbHandle;                            // 0x4fbdf0
-        uint32_t portPartic_4fbdf4;                      // 0x4fbdf4
-        uint64_t starbPartic_4fbdf8;                     // 0x4fbdf8
+        uint32_t portPartic_prison;                      // 0x4fbdf4
+        uint64_t starbPartic_prison;                     // 0x4fbdf8
         uint64_t clutOffs;                               // 0x4fbe00
         uint32_t frame;                                  // 0x4fbe08
         uint32_t oddEven;                                // 0x4fbe0c
-        uint32_t cloudPos_4fbe10;                        // 0x4fbe10
+        uint32_t cloudPos_thunderstorm;                        // 0x4fbe10
         uint32_t ThunderstormHandle;                     // 0x4fbe14
         uint32_t movieElapsedTime_1115;                  // 0x4fbe18
         uint32_t movieEnable;                            // 0x4fbe1c
@@ -1032,49 +1032,49 @@ namespace tmb::decomp
         uint32_t previousGifTagType;                     // 0x4fbe3c
         uint32_t previousGifTagLocation;                 // 0x4fbe40
         uint32_t EndContext;                             // 0x4fbe44
-        uint32_t hdCsTestPts_4fbe48;                     // 0x4fbe48
-        uint32_t hdTestPt_4fbe4c;                        // 0x4fbe4c
-        uint32_t hdPrevPt_4fbe50;                        // 0x4fbe50
-        uint32_t hdPrevMat_4fbe54;                       // 0x4fbe54
-        uint32_t hdResult_4fbe58;                        // 0x4fbe58
-        uint32_t hdCsBeingTested_4fbe5c;                 // 0x4fbe5c
-        uint32_t hdIgnoreInteractive_4fbe60;             // 0x4fbe60
-        uint32_t hdBothInCollision_4fbe64;               // 0x4fbe64
-        uint32_t hdStackIdx_4fbe68;                      // 0x4fbe68
-        uint32_t hdMatIdx_4fbe6c;                        // 0x4fbe6c
+        uint32_t hdCsTestPts_hd;                     // 0x4fbe48
+        uint32_t hdTestPt_hd;                        // 0x4fbe4c
+        uint32_t hdPrevPt_hd;                        // 0x4fbe50
+        uint32_t hdPrevMat_hd;                       // 0x4fbe54
+        uint32_t hdResult_hd;                        // 0x4fbe58
+        uint32_t hdCsBeingTested_hd;                 // 0x4fbe5c
+        uint32_t hdIgnoreInteractive_hd;             // 0x4fbe60
+        uint32_t hdBothInCollision_hd;               // 0x4fbe64
+        uint32_t hdStackIdx_hd;                      // 0x4fbe68
+        uint32_t hdMatIdx_hd;                        // 0x4fbe6c
         uint32_t csSphereTest;                           // 0x4fbe70
-        uint32_t tracingGrid_4fbe74;                     // 0x4fbe74
-        uint32_t hdCsTestPts_4fbe78;                     // 0x4fbe78
-        uint32_t hdEndPt_4fbe7c;                         // 0x4fbe7c
-        uint32_t hdStartPt_4fbe80;                       // 0x4fbe80
-        uint32_t hdPrevMat_4fbe84;                       // 0x4fbe84
-        uint32_t hdResult_4fbe88;                        // 0x4fbe88
-        uint32_t hdCsBeingTested_4fbe8c;                 // 0x4fbe8c
-        uint32_t hdIgnoreInteractive_4fbe90;             // 0x4fbe90
+        uint32_t tracingGrid_hd;                     // 0x4fbe74
+        uint32_t hdCsTestPts_hdcar;                     // 0x4fbe78
+        uint32_t hdEndPt_hdcar;                         // 0x4fbe7c
+        uint32_t hdStartPt_hdcar;                       // 0x4fbe80
+        uint32_t hdPrevMat_hdcar;                       // 0x4fbe84
+        uint32_t hdResult_hdcar;                        // 0x4fbe88
+        uint32_t hdCsBeingTested_hdcar;                 // 0x4fbe8c
+        uint32_t hdIgnoreInteractive_hdcar;             // 0x4fbe90
         uint32_t hdCsPtIndex;                            // 0x4fbe94
-        uint32_t hdBothInCollision_4fbe98;               // 0x4fbe98
+        uint32_t hdBothInCollision_hdcar;               // 0x4fbe98
         uint32_t hdEndPtOut;                             // 0x4fbe9c
         uint32_t hdStartPtOut;                           // 0x4fbea0
         uint32_t hdPtIndex;                              // 0x4fbea4
         uint32_t csRadiusAdj;                            // 0x4fbea8
-        uint32_t hdStackIdx_4fbeac;                      // 0x4fbeac
-        uint32_t tracingGrid_4fbeb0;                     // 0x4fbeb0
-        uint32_t hdStartPt_4fbeb4;                       // 0x4fbeb4
-        uint32_t hdEndPt_4fbeb8;                         // 0x4fbeb8
-        uint32_t hdResult_4fbebc;                        // 0x4fbebc
-        uint32_t hdStackIdx_4fbec0;                      // 0x4fbec0
-        uint32_t hdMatIdx_4fbec4;                        // 0x4fbec4
-        uint32_t tracingGrid_4fbec8;                     // 0x4fbec8
-        uint32_t hdTestPt_4fbecc;                        // 0x4fbecc
-        uint32_t hdPrevPt_4fbed0;                        // 0x4fbed0
+        uint32_t hdStackIdx_hdcar;                      // 0x4fbeac
+        uint32_t tracingGrid_hdcar;                     // 0x4fbeb0
+        uint32_t hdStartPt_hdhat;                       // 0x4fbeb4
+        uint32_t hdEndPt_hdhat;                         // 0x4fbeb8
+        uint32_t hdResult_hdhat;                        // 0x4fbebc
+        uint32_t hdStackIdx_hdhat;                      // 0x4fbec0
+        uint32_t hdMatIdx_hdhat;                        // 0x4fbec4
+        uint32_t tracingGrid_hdhat;                     // 0x4fbec8
+        uint32_t hdTestPt_hdlos;                        // 0x4fbecc
+        uint32_t hdPrevPt_hdlos;                        // 0x4fbed0
         uint32_t hdGridStartPt;                          // 0x4fbed4
         uint32_t hdGridEndPt;                            // 0x4fbed8
-        uint32_t hdResult_4fbedc;                        // 0x4fbedc
-        uint32_t hdStackIdx_4fbee0;                      // 0x4fbee0
-        uint32_t hdMatIdx_4fbee4;                        // 0x4fbee4
+        uint32_t hdResult_hdlos;                        // 0x4fbedc
+        uint32_t hdStackIdx_hdlos;                      // 0x4fbee0
+        uint32_t hdMatIdx_hdlos;                        // 0x4fbee4
         uint32_t doCSTest;                               // 0x4fbee8
-        uint32_t hdIgnoreInteractive_4fbeec;             // 0x4fbeec
-        uint32_t tracingGrid_4fbef0;                     // 0x4fbef0
+        uint32_t hdIgnoreInteractive_hdlos;             // 0x4fbeec
+        uint32_t tracingGrid_hdlos;                     // 0x4fbef0
         uint32_t cameraTest;                             // 0x4fbef4
         uint32_t firstDmaObj;                            // 0x4fbef8
         uint32_t nextBookmark;                           // 0x4fbefc
@@ -1150,8 +1150,8 @@ namespace tmb::decomp
     static_assert(offsetof(SmallData, firstField) == 0x70);
     static_assert(offsetof(SmallData, SEMI_RAM_DAMAGE) == 0x74);
     static_assert(offsetof(SmallData, SEMI_TURBO_RAM_DAMAGE) == 0x78);
-    static_assert(offsetof(SmallData, blueWhite_4fa97c) == 0x7c);
-    static_assert(offsetof(SmallData, purple_4fa980) == 0x80);
+    static_assert(offsetof(SmallData, blueWhite_death3) == 0x7c);
+    static_assert(offsetof(SmallData, purple_death3) == 0x80);
     static_assert(offsetof(SmallData, craneTopInteractiveIndex) == 0x84);
     static_assert(offsetof(SmallData, HELI_HEIGHT) == 0x88);
     static_assert(offsetof(SmallData, lastChangeField_795) == 0x90);
@@ -1242,8 +1242,8 @@ namespace tmb::decomp
     static_assert(offsetof(SmallData, FAST_RECHARGE_MAX) == 0x28c);
     static_assert(offsetof(SmallData, SPECIAL_WEAPON_LAUNCH_DELAY) == 0x290);
     static_assert(offsetof(SmallData, HAL_LAUNCH_DELAY) == 0x294);
-    static_assert(offsetof(SmallData, purple_4fab98) == 0x298);
-    static_assert(offsetof(SmallData, blueWhite_4fab9c) == 0x29c);
+    static_assert(offsetof(SmallData, purple_launch) == 0x298);
+    static_assert(offsetof(SmallData, blueWhite_launch) == 0x29c);
     static_assert(offsetof(SmallData, white) == 0x2a0);
     static_assert(offsetof(SmallData, clearBlueWhite) == 0x2a4);
     static_assert(offsetof(SmallData, DERBY_ARC_DIST) == 0x2a8);
@@ -1791,21 +1791,21 @@ namespace tmb::decomp
     static_assert(offsetof(SmallData, spriteFBAlocation) == 0xf48);
     static_assert(offsetof(SmallData, spritePRIMlocation) == 0xf4c);
     static_assert(offsetof(SmallData, colGrid) == 0xf50);
-    static_assert(offsetof(SmallData, hdTraceId_4fb854) == 0xf54);
+    static_assert(offsetof(SmallData, hdTraceId_hd) == 0xf54);
     static_assert(offsetof(SmallData, sphereOnlyTest) == 0xf58);
     static_assert(offsetof(SmallData, csTest) == 0xf5c);
-    static_assert(offsetof(SmallData, csTraverse_4fb860) == 0xf60);
-    static_assert(offsetof(SmallData, csEpNodeNull_4fb864) == 0xf64);
+    static_assert(offsetof(SmallData, csTraverse_hd) == 0xf60);
+    static_assert(offsetof(SmallData, csEpNodeNull_hd) == 0xf64);
     static_assert(offsetof(SmallData, g_largeCsList) == 0xf68);
-    static_assert(offsetof(SmallData, hdTraceId_4fb86c) == 0xf6c);
-    static_assert(offsetof(SmallData, csTraverse_4fb870) == 0xf70);
-    static_assert(offsetof(SmallData, csEpNodeNull_4fb874) == 0xf74);
+    static_assert(offsetof(SmallData, hdTraceId_hdcar) == 0xf6c);
+    static_assert(offsetof(SmallData, csTraverse_hdcar) == 0xf70);
+    static_assert(offsetof(SmallData, csEpNodeNull_hdcar) == 0xf74);
     static_assert(offsetof(SmallData, wireFrame) == 0xf78);
     static_assert(offsetof(SmallData, printDebug) == 0xf7c);
     static_assert(offsetof(SmallData, enableCsGrid) == 0xf80);
     static_assert(offsetof(SmallData, hdMatIdx) == 0xf84);
     static_assert(offsetof(SmallData, hdDefaultHeight) == 0xf88);
-    static_assert(offsetof(SmallData, hdTraceId_4fb88c) == 0xf8c);
+    static_assert(offsetof(SmallData, hdTraceId_hdlos) == 0xf8c);
     static_assert(offsetof(SmallData, losFirstHit) == 0xf90);
     static_assert(offsetof(SmallData, hdModelMode) == 0xf94);
     static_assert(offsetof(SmallData, worldEpNode) == 0xfa0);
@@ -2090,12 +2090,12 @@ namespace tmb::decomp
     static_assert(offsetof(SmallData, oldRegenMultiplier) == 0x14e8);
     static_assert(offsetof(SmallData, portHandle) == 0x14ec);
     static_assert(offsetof(SmallData, starbHandle) == 0x14f0);
-    static_assert(offsetof(SmallData, portPartic_4fbdf4) == 0x14f4);
-    static_assert(offsetof(SmallData, starbPartic_4fbdf8) == 0x14f8);
+    static_assert(offsetof(SmallData, portPartic_prison) == 0x14f4);
+    static_assert(offsetof(SmallData, starbPartic_prison) == 0x14f8);
     static_assert(offsetof(SmallData, clutOffs) == 0x1500);
     static_assert(offsetof(SmallData, frame) == 0x1508);
     static_assert(offsetof(SmallData, oddEven) == 0x150c);
-    static_assert(offsetof(SmallData, cloudPos_4fbe10) == 0x1510);
+    static_assert(offsetof(SmallData, cloudPos_thunderstorm) == 0x1510);
     static_assert(offsetof(SmallData, ThunderstormHandle) == 0x1514);
     static_assert(offsetof(SmallData, movieElapsedTime_1115) == 0x1518);
     static_assert(offsetof(SmallData, movieEnable) == 0x151c);
@@ -2109,49 +2109,49 @@ namespace tmb::decomp
     static_assert(offsetof(SmallData, previousGifTagType) == 0x153c);
     static_assert(offsetof(SmallData, previousGifTagLocation) == 0x1540);
     static_assert(offsetof(SmallData, EndContext) == 0x1544);
-    static_assert(offsetof(SmallData, hdCsTestPts_4fbe48) == 0x1548);
-    static_assert(offsetof(SmallData, hdTestPt_4fbe4c) == 0x154c);
-    static_assert(offsetof(SmallData, hdPrevPt_4fbe50) == 0x1550);
-    static_assert(offsetof(SmallData, hdPrevMat_4fbe54) == 0x1554);
-    static_assert(offsetof(SmallData, hdResult_4fbe58) == 0x1558);
-    static_assert(offsetof(SmallData, hdCsBeingTested_4fbe5c) == 0x155c);
-    static_assert(offsetof(SmallData, hdIgnoreInteractive_4fbe60) == 0x1560);
-    static_assert(offsetof(SmallData, hdBothInCollision_4fbe64) == 0x1564);
-    static_assert(offsetof(SmallData, hdStackIdx_4fbe68) == 0x1568);
-    static_assert(offsetof(SmallData, hdMatIdx_4fbe6c) == 0x156c);
+    static_assert(offsetof(SmallData, hdCsTestPts_hd) == 0x1548);
+    static_assert(offsetof(SmallData, hdTestPt_hd) == 0x154c);
+    static_assert(offsetof(SmallData, hdPrevPt_hd) == 0x1550);
+    static_assert(offsetof(SmallData, hdPrevMat_hd) == 0x1554);
+    static_assert(offsetof(SmallData, hdResult_hd) == 0x1558);
+    static_assert(offsetof(SmallData, hdCsBeingTested_hd) == 0x155c);
+    static_assert(offsetof(SmallData, hdIgnoreInteractive_hd) == 0x1560);
+    static_assert(offsetof(SmallData, hdBothInCollision_hd) == 0x1564);
+    static_assert(offsetof(SmallData, hdStackIdx_hd) == 0x1568);
+    static_assert(offsetof(SmallData, hdMatIdx_hd) == 0x156c);
     static_assert(offsetof(SmallData, csSphereTest) == 0x1570);
-    static_assert(offsetof(SmallData, tracingGrid_4fbe74) == 0x1574);
-    static_assert(offsetof(SmallData, hdCsTestPts_4fbe78) == 0x1578);
-    static_assert(offsetof(SmallData, hdEndPt_4fbe7c) == 0x157c);
-    static_assert(offsetof(SmallData, hdStartPt_4fbe80) == 0x1580);
-    static_assert(offsetof(SmallData, hdPrevMat_4fbe84) == 0x1584);
-    static_assert(offsetof(SmallData, hdResult_4fbe88) == 0x1588);
-    static_assert(offsetof(SmallData, hdCsBeingTested_4fbe8c) == 0x158c);
-    static_assert(offsetof(SmallData, hdIgnoreInteractive_4fbe90) == 0x1590);
+    static_assert(offsetof(SmallData, tracingGrid_hd) == 0x1574);
+    static_assert(offsetof(SmallData, hdCsTestPts_hdcar) == 0x1578);
+    static_assert(offsetof(SmallData, hdEndPt_hdcar) == 0x157c);
+    static_assert(offsetof(SmallData, hdStartPt_hdcar) == 0x1580);
+    static_assert(offsetof(SmallData, hdPrevMat_hdcar) == 0x1584);
+    static_assert(offsetof(SmallData, hdResult_hdcar) == 0x1588);
+    static_assert(offsetof(SmallData, hdCsBeingTested_hdcar) == 0x158c);
+    static_assert(offsetof(SmallData, hdIgnoreInteractive_hdcar) == 0x1590);
     static_assert(offsetof(SmallData, hdCsPtIndex) == 0x1594);
-    static_assert(offsetof(SmallData, hdBothInCollision_4fbe98) == 0x1598);
+    static_assert(offsetof(SmallData, hdBothInCollision_hdcar) == 0x1598);
     static_assert(offsetof(SmallData, hdEndPtOut) == 0x159c);
     static_assert(offsetof(SmallData, hdStartPtOut) == 0x15a0);
     static_assert(offsetof(SmallData, hdPtIndex) == 0x15a4);
     static_assert(offsetof(SmallData, csRadiusAdj) == 0x15a8);
-    static_assert(offsetof(SmallData, hdStackIdx_4fbeac) == 0x15ac);
-    static_assert(offsetof(SmallData, tracingGrid_4fbeb0) == 0x15b0);
-    static_assert(offsetof(SmallData, hdStartPt_4fbeb4) == 0x15b4);
-    static_assert(offsetof(SmallData, hdEndPt_4fbeb8) == 0x15b8);
-    static_assert(offsetof(SmallData, hdResult_4fbebc) == 0x15bc);
-    static_assert(offsetof(SmallData, hdStackIdx_4fbec0) == 0x15c0);
-    static_assert(offsetof(SmallData, hdMatIdx_4fbec4) == 0x15c4);
-    static_assert(offsetof(SmallData, tracingGrid_4fbec8) == 0x15c8);
-    static_assert(offsetof(SmallData, hdTestPt_4fbecc) == 0x15cc);
-    static_assert(offsetof(SmallData, hdPrevPt_4fbed0) == 0x15d0);
+    static_assert(offsetof(SmallData, hdStackIdx_hdcar) == 0x15ac);
+    static_assert(offsetof(SmallData, tracingGrid_hdcar) == 0x15b0);
+    static_assert(offsetof(SmallData, hdStartPt_hdhat) == 0x15b4);
+    static_assert(offsetof(SmallData, hdEndPt_hdhat) == 0x15b8);
+    static_assert(offsetof(SmallData, hdResult_hdhat) == 0x15bc);
+    static_assert(offsetof(SmallData, hdStackIdx_hdhat) == 0x15c0);
+    static_assert(offsetof(SmallData, hdMatIdx_hdhat) == 0x15c4);
+    static_assert(offsetof(SmallData, tracingGrid_hdhat) == 0x15c8);
+    static_assert(offsetof(SmallData, hdTestPt_hdlos) == 0x15cc);
+    static_assert(offsetof(SmallData, hdPrevPt_hdlos) == 0x15d0);
     static_assert(offsetof(SmallData, hdGridStartPt) == 0x15d4);
     static_assert(offsetof(SmallData, hdGridEndPt) == 0x15d8);
-    static_assert(offsetof(SmallData, hdResult_4fbedc) == 0x15dc);
-    static_assert(offsetof(SmallData, hdStackIdx_4fbee0) == 0x15e0);
-    static_assert(offsetof(SmallData, hdMatIdx_4fbee4) == 0x15e4);
+    static_assert(offsetof(SmallData, hdResult_hdlos) == 0x15dc);
+    static_assert(offsetof(SmallData, hdStackIdx_hdlos) == 0x15e0);
+    static_assert(offsetof(SmallData, hdMatIdx_hdlos) == 0x15e4);
     static_assert(offsetof(SmallData, doCSTest) == 0x15e8);
-    static_assert(offsetof(SmallData, hdIgnoreInteractive_4fbeec) == 0x15ec);
-    static_assert(offsetof(SmallData, tracingGrid_4fbef0) == 0x15f0);
+    static_assert(offsetof(SmallData, hdIgnoreInteractive_hdlos) == 0x15ec);
+    static_assert(offsetof(SmallData, tracingGrid_hdlos) == 0x15f0);
     static_assert(offsetof(SmallData, cameraTest) == 0x15f4);
     static_assert(offsetof(SmallData, firstDmaObj) == 0x15f8);
     static_assert(offsetof(SmallData, nextBookmark) == 0x15fc);

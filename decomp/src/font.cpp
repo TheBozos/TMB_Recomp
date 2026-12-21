@@ -212,7 +212,7 @@ TMB_RESUMES(0x1c4428, 0x1c444cu, 0x1c4460u);
 // Drafts for decomp/src/font.cpp (append; the file already includes symbols.h, tmb/decomp/routine.h, bozo/recomp.h
 // and defines `namespace sym = tmb::decomp::symbols;`). fontInfo: 32 bytes a font; +0x8 character width and +0xa
 // height (sub-pixels), +0xc line height and +0xe character advance, +0x10/+0x12 cursor x/y, +0x14 the line's start x,
-// +0x18..0x1b RGBA, +0x1c the centring flag. The sprite packet: packetBuf_504580, a quadword an entry.
+// +0x18..0x1b RGBA, +0x1c the centring flag. The sprite packet: packetBuf_font, a quadword an entry.
 
 // void fontSetColorGifTag(int font): the font's colour put into the sprite packet at QuadCnt, a quadword of PRIM
 // (0x156) and RGBAQ (the colour at fontInfo + 32 * font + 0x18, Q 1.0). When the packet's last tag is not the
@@ -228,7 +228,7 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
     constexpr uint32_t kColorTag = 1, kPrim = 0x156, kOne = 0x3f800000, kRegs = 0x10;
     constexpr uint64_t kGifTag = 0x2400000000000001ull;
     const RegVar fontIndex{call, t2}; // t2, role 1
-    const uint32_t packet = sym::packetBuf_504580;
+    const uint32_t packet = sym::packetBuf_font;
     fontIndex.setFull(call.reg64(a0));
     uint32_t entry;
     if (sdata->previousGifTagType == kColorTag)
@@ -332,7 +332,7 @@ TMB_ROUTINE(0x1c4280, "fontClearCutOut__Fv", leaf, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     constexpr uint32_t kTest = 0x3008d, kPrim = 0x156;
-    const uint32_t packet = sym::packetBuf_504580;
+    const uint32_t packet = sym::packetBuf_font;
     const uint32_t test = packet + (sdata->spriteTESTlocation << 4);
     const uint32_t fba = packet + (sdata->spriteFBAlocation << 4);
     const uint32_t prim = packet + (sdata->spritePRIMlocation << 4);
@@ -361,7 +361,7 @@ TMB_ROUTINE(0x1c42c8, "fontSetCutOut__Fi", leaf, none)
     };
     constexpr uint32_t kTest = 0x3000d, kPrim = 0x116;
     const RegVar fontIndex{call, a0}; // a0, role 0
-    const uint32_t packet = sym::packetBuf_504580;
+    const uint32_t packet = sym::packetBuf_font;
     const uint32_t test = packet + (sdata->spriteTESTlocation << 4);
     const uint32_t fbaIndex = sdata->spriteFBAlocation;
     const uint64_t testValue = (fontIndex.full() << 4) | kTest;
@@ -912,9 +912,9 @@ draw:
     {
         const uint32_t charHigh = call.reg(a1) << 24;
         const uint32_t charSigned = static_cast<uint32_t>(static_cast<int32_t>(charHigh) >> 24);
-        // packetBuf_504580;
+        // packetBuf_font;
         const uint64_t font = call.reg64(s2);
-        if (call.callGuest(8, kFontBuildPrim, kAfterFontBuildPrim, {argIn64(a0, font), argIn(a1, charSigned), argIn(a2, sym::packetBuf_504580.address)})) return;
+        if (call.callGuest(8, kFontBuildPrim, kAfterFontBuildPrim, {argIn64(a0, font), argIn(a1, charSigned), argIn(a2, sym::packetBuf_font.address)})) return;
     }
 afterFontBuildPrim:
     textAt = textCursor + 1;
@@ -1043,7 +1043,7 @@ TMB_PORT_ORIGINAL(0x1c44d8);
 // position +0x10/+0x12/+0x14 and +0x1c cleared, then fontSetDefaultColor(n) and fontSetDefaultSize(n). Then the
 // texture and CLUT uploads: sceGsSetDefLoadImage(&fontLoadImage, (addrs - 0x840) / 64, 2, 0x14 (PSMT4), 0, 0,
 // 0x80, 0x80) and sceGsSetDefLoadImage(&fontLoadClut, (addrs - 0x40) / 64, 1, 0 (PSMCT32), 0, 0, 8, 2) (each
-// quotient as a 16-bit value), fontInitPacket(packetBuf_504580, addrs), and QuadCnt = EndContext.
+// quotient as a 16-bit value), fontInitPacket(packetBuf_font, addrs), and QuadCnt = EndContext.
 // s0 the font record (then the CLUT block), s1 0x100, s2 addrs, s3 0xc0, s4 0xf0, s5 0x1400.
 TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
 {
@@ -1173,7 +1173,7 @@ font1Sized:
 textureSet:
     if (call.callGuest(8, kSceGsSetDefLoadImage, kClutSet, {argIn64(a1, addrBlockAt.full()), argIn(a0, sym::fontLoadClut), argIn(a2, 1), argIn(a3, 0), argIn(t0, 0), argIn(t1, 0), argIn(t2, 8), argIn(t3, 2)})) return;
 clutSet:
-    if (call.callGuest(8, kFontInitPacket, kPacketReady, {argIn(a0, sym::packetBuf_504580), argIn64(a1, vramAddrs.full())})) return;
+    if (call.callGuest(8, kFontInitPacket, kPacketReady, {argIn(a0, sym::packetBuf_font), argIn64(a1, vramAddrs.full())})) return;
 packetReady:
     endContext = sdata->EndContext;
     call.leave(v0, endContext);
@@ -1509,7 +1509,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         if (wide(previousGifTagType2) == 2ull)
         {
             const uint32_t previousGifTagLocation = sdata->previousGifTagLocation;
-            const uint32_t fontPacket2 = sym::packetBuf_504580.address; // kFontPacket
+            const uint32_t fontPacket2 = sym::packetBuf_font.address; // kFontPacket
             const uint32_t half0 = call.read<uint16_t>(sym::numFontSprites);
             const uint32_t qwData = previousGifTagLocation << 4;
             const uint32_t qwData2 = qwData + fontPacket2;

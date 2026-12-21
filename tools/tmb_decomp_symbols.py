@@ -9,6 +9,7 @@ the ELF gives more than one object (a static in several files) gets its address 
 (clutMod.924, _12FodderDriver$s_points) has its other characters replaced. decomp/README.md, "Naming".
 """
 import bisect
+import os
 import re
 import struct
 import sys
@@ -60,11 +61,19 @@ def named(objs):
         all_count[i] = all_count.get(i, 0) + 1
         if is_object:
             objects_count[i] = objects_count.get(i, 0) + 1
+    owners = {}  # decomp/symbol_owners.txt: the module a shared static name belongs to
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decomp', 'symbol_owners.txt')
+    if os.path.exists(path):
+        for line in open(path, encoding='utf-8'):
+            w = line.split()
+            if len(w) == 2 and not w[0].startswith('#'):
+                owners[int(w[0], 16)] = w[1]
     out = []
     for value, size, name, section, is_object in objs:
         i = identifier(name)
         unique = objects_count[i] == 1 if is_object else all_count[i] == 1
-        out.append((value, size, i if unique else f'{i}_{value:x}', name, section))
+        out.append((value, size, i if unique else f'{i}_{owners[value]}' if value in owners else f'{i}_{value:x}',
+                    name, section))
     return out
 
 

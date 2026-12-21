@@ -33,7 +33,7 @@ using namespace tmb::decomp::frames;
 using tmb::decomp::records::PedWorldManager;
 
 // void PedPTool::readPointsFromDisk(PedWorld *world): reads the level's pedestrian points. The file name
-// (dbFilenames_24c450[game +0x1b3db0], 32 bytes each) is copied to sp (strcpy) and the file read to 0x900000
+// (dbFilenames_pedptool[game +0x1b3db0], 32 bytes each) is copied to sp (strcpy) and the file read to 0x900000
 // (fileReadf). Missing (-2): world +0 = 0, its 20 groups (+0x10, 0x670 bytes each) cleared (two flag bytes 0, the
 // vectors at +0x10 / +0x20 set to 0, 0, 0 by mathfSetFVector), "Pedestrian point (.ped) file does not exist, you
 // should go get it\n". Version word (0x900000) 0x10242000: current; 0x07152000: an old file, converted ("Converting
@@ -164,9 +164,9 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
         as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedF20 = f[20];
         const uint32_t level = fieldAt<&TheGame::level>(gameHi + 0x3db0);
         const uint32_t fileNameOffset = level << 5;
-        const uint32_t source = fileNameOffset + sym::dbFilenames_24c450.address;
+        const uint32_t source = fileNameOffset + sym::dbFilenames_pedptool.address;
         call.leave(v0, gameHi);
-        call.leave(v1, sym::dbFilenames_24c450.address);
+        call.leave(v1, sym::dbFilenames_pedptool.address);
         call.leave64(a0, destination);
         call.leave(a1, source);
         pedWorld.setFull(toolArg);

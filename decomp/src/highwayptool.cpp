@@ -102,13 +102,13 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
         {
             const uint32_t game = sdata->game;
             const uint32_t gameHigh = game + 0x1b0000u;
-            // dbFilenames_239680;
+            // dbFilenames_highwayptool;
             const uint64_t selfArg = call.reg64(a0);
             const uint64_t ways = call.reg64(a1);
             const uint64_t nameBuffer = call.reg64(sp);
             const uint32_t level = fieldAt<&TheGame::level>(gameHigh + 0x3db0);
             const uint32_t nameOffset = level << 5;
-            const uint32_t source = nameOffset + sym::dbFilenames_239680.address;
+            const uint32_t source = nameOffset + sym::dbFilenames_highwayptool.address;
             const uint64_t destination = nameBuffer;
             const uint64_t waysSaved = ways;
             const uint64_t selfSaved = selfArg;
@@ -117,7 +117,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
             call.leave(v1, gameHigh);
             call.leave64(a0, destination);
             call.leave(a1, source);
-            call.leave(a2, sym::dbFilenames_239680.address);
+            call.leave(a2, sym::dbFilenames_highwayptool.address);
             wayLimit.setFull(waysSaved);
             call.leave64(s4, selfSaved);
         }

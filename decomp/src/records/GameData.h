@@ -78,7 +78,7 @@ namespace tmb::decomp::records
         uint8_t pad7[0x8];
         uint8_t points_789[64];                  // +0x4780
         HealthStand healthStand[28];             // +0x47c0
-        uint8_t dbFilenames_239680[704];         // +0x4980
+        uint8_t dbFilenames_highwayptool[704];         // +0x4980
         HudInfo hudInfo[1];                      // +0x4c40
         uint32_t messageBuf[233];                // +0x7440
         uint8_t pad8[0x4];
@@ -140,7 +140,7 @@ namespace tmb::decomp::records
         uint8_t pad14[0x6];
         uint8_t pedPimp_s_numFreePedsByType[25]; // +0x17730
         uint8_t pad15[0x7];
-        uint8_t dbFilenames_24c450[704];         // +0x17750
+        uint8_t dbFilenames_pedptool[704];         // +0x17750
         uint32_t PICKUP_COUNT[17];               // +0x17a10
         uint8_t pad16[0x4];
         uint32_t PICKUP_WEAPON_MAPPING[17];      // +0x17a58
@@ -149,7 +149,7 @@ namespace tmb::decomp::records
         uint8_t pad18[0x4];
         uint32_t MAX_REGEN_COUNT[17];            // +0x17ae8
         uint8_t pad19[0x4];
-        uint8_t dbFilenames_24c830[704];         // +0x17b30
+        uint8_t dbFilenames_pickupptool[704];         // +0x17b30
         uint8_t unitMat[64];                     // +0x17df0
         uint8_t portWave[16];                    // +0x17e30
         uint8_t starbWave[16];                   // +0x17e40
@@ -164,9 +164,9 @@ namespace tmb::decomp::records
         uint32_t s_chairShockPoints[20];         // +0x17ff0
         uint32_t s_chairShockOffsets[3];         // +0x18040
         uint8_t pad22[0x4];
-        uint8_t unitMat_24cd50[64];              // +0x18050
-        uint32_t portWave_24cd90[4];             // +0x18090
-        uint32_t starbWave_24cda0[4];            // +0x180a0
+        uint8_t unitMat_prisonShip[64];              // +0x18050
+        uint32_t portWave_prisonShip[4];             // +0x18090
+        uint32_t starbWave_prisonShip[4];            // +0x180a0
         uint8_t shipLevelSound[12];              // +0x180b0
         uint8_t pad23[0x4];
         uint32_t rigidDebris_rigidDebris[9040];  // +0x180c0
@@ -745,7 +745,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(GameData, resetObj) == 0x6e0);
     static_assert(offsetof(GameData, points_789) == 0x4780);
     static_assert(offsetof(GameData, healthStand) == 0x47c0);
-    static_assert(offsetof(GameData, dbFilenames_239680) == 0x4980);
+    static_assert(offsetof(GameData, dbFilenames_highwayptool) == 0x4980);
     static_assert(offsetof(GameData, hudInfo) == 0x4c40);
     static_assert(offsetof(GameData, messageBuf) == 0x7440);
     static_assert(offsetof(GameData, hudCarNames) == 0x77e8);
@@ -799,12 +799,12 @@ namespace tmb::decomp::records
     static_assert(offsetof(GameData, pedPimp_s_ped) == 0x141b0);
     static_assert(offsetof(GameData, pedPimp_s_freePedsByType) == 0x17630);
     static_assert(offsetof(GameData, pedPimp_s_numFreePedsByType) == 0x17730);
-    static_assert(offsetof(GameData, dbFilenames_24c450) == 0x17750);
+    static_assert(offsetof(GameData, dbFilenames_pedptool) == 0x17750);
     static_assert(offsetof(GameData, PICKUP_COUNT) == 0x17a10);
     static_assert(offsetof(GameData, PICKUP_WEAPON_MAPPING) == 0x17a58);
     static_assert(offsetof(GameData, MIN_REGEN_COUNT) == 0x17aa0);
     static_assert(offsetof(GameData, MAX_REGEN_COUNT) == 0x17ae8);
-    static_assert(offsetof(GameData, dbFilenames_24c830) == 0x17b30);
+    static_assert(offsetof(GameData, dbFilenames_pickupptool) == 0x17b30);
     static_assert(offsetof(GameData, unitMat) == 0x17df0);
     static_assert(offsetof(GameData, portWave) == 0x17e30);
     static_assert(offsetof(GameData, starbWave) == 0x17e40);
@@ -816,9 +816,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(GameData, s_craneDustPointsCenter) == 0x17f70);
     static_assert(offsetof(GameData, s_chairShockPoints) == 0x17ff0);
     static_assert(offsetof(GameData, s_chairShockOffsets) == 0x18040);
-    static_assert(offsetof(GameData, unitMat_24cd50) == 0x18050);
-    static_assert(offsetof(GameData, portWave_24cd90) == 0x18090);
-    static_assert(offsetof(GameData, starbWave_24cda0) == 0x180a0);
+    static_assert(offsetof(GameData, unitMat_prisonShip) == 0x18050);
+    static_assert(offsetof(GameData, portWave_prisonShip) == 0x18090);
+    static_assert(offsetof(GameData, starbWave_prisonShip) == 0x180a0);
     static_assert(offsetof(GameData, shipLevelSound) == 0x180b0);
     static_assert(offsetof(GameData, rigidDebris_rigidDebris) == 0x180c0);
     static_assert(offsetof(GameData, pauseSelect) == 0x20e00);

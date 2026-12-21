@@ -22,8 +22,8 @@ using tmb::decomp::records::TheGame;
 
 // void Death3Update(void): the conductors' electric arcs in level death3. With the game's +0x1a8000 + 0x294c set,
 // arcs join the 12 conductor points (conductorPos, 16 bytes each) in a ring broken into three loops (point 3 back to
-// 0, 11 back to 4), purple (purple_4fa980), size 10, 0.1, the seed from rand-like 0x21d228. Else one blue-white arc
-// (blueWhite_4fa97c, 5, 0.5) from a random conductor (mathfRand(0, 3)) to a point up to 10 away. f20..f22 saved at
+// 0, 11 back to 4), purple (purple_death3), size 10, 0.1, the seed from rand-like 0x21d228. Else one blue-white arc
+// (blueWhite_death3, 5, 0.5) from a random conductor (mathfRand(0, 3)) to a point up to 10 away. f20..f22 saved at
 // sp+0x70..sp+0x80.
 TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
 {
@@ -124,7 +124,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             if (call.callGuest(8, kRand21d228, kAfterRand1)) return;
         afterRand1:
             {
-                const uint32_t purple_4fa980 = sdata->purple_4fa980;
+                const uint32_t purple_death3 = sdata->purple_death3;
                 const uint64_t from2 = conductorAt.full();
                 f[13] = 0x41200000u;
                 const uint64_t arcTo = call.reg64(s0);
@@ -136,8 +136,8 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
                 call.leave(at, 0x41200000);
                 call.leave64(a0, from2);
                 call.leave64(a1, arcTo);
-                call.leave(a2, purple_4fa980);
-                call.leave(a3, purple_4fa980);
+                call.leave(a2, purple_death3);
+                call.leave(a3, purple_death3);
                 call.leave(t0, 1);
                 call.leave64(t1, seed);
                 call.leave(t2, 1);
@@ -197,7 +197,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
          if (call.callGuest(8, kRand21d228, kAfterRand2)) return;
     afterRand2:
         {
-            const uint32_t blueWhite_4fa97c = sdata->blueWhite_4fa97c;
+            const uint32_t blueWhite_death3 = sdata->blueWhite_death3;
             f[12] = f[22];
             f[13] = 0x40a00000u;
             const uint64_t from = call.reg64(s0);
@@ -206,7 +206,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
             const uint64_t arcToBuffer = call.reg64(sp);
             f[14] = f[12];
             call.leave(at, 0x3f000000);
-            if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2, {argIn64(a0, from), argIn64(a1, arcToBuffer), argIn(a2, blueWhite_4fa97c), argIn(a3, blueWhite_4fa97c), argIn(t0, 1), argIn64(t1, seed2), argIn(t2, 1)})) return;
+            if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc2, {argIn64(a0, from), argIn64(a1, arcToBuffer), argIn(a2, blueWhite_death3), argIn(a3, blueWhite_death3), argIn(t0, 1), argIn64(t1, seed2), argIn(t2, 1)})) return;
         }
     afterParticleElectricArc2:
         call.leave64(ra, as<Death3UpdateFrame>(call.sp())->savedRa);

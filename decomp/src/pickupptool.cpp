@@ -76,12 +76,12 @@ afterKillPickups:
         const uint32_t game = sdata->game;
         const uint64_t destination = call.reg64(sp);
         const uint32_t gameHigh = game + 0x1b0000u;
-        // dbFilenames_24c830;
+        // dbFilenames_pickupptool;
         const uint32_t level = fieldAt<&TheGame::level>(gameHigh + 0x3db0);
         const uint32_t nameOffset = level << 5;
-        const uint32_t source = nameOffset + sym::dbFilenames_24c830.address;
+        const uint32_t source = nameOffset + sym::dbFilenames_pickupptool.address;
         call.leave(v0, gameHigh);
-        call.leave(v1, sym::dbFilenames_24c830.address);
+        call.leave(v1, sym::dbFilenames_pickupptool.address);
         if (call.callGuest(8, kStrcpy21dcd0, kAfterName, {argIn64(a0, destination), argIn(a1, source)})) return;
     }
 afterName:

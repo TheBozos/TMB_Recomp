@@ -431,6 +431,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | roles, second look (agents) | the last temporaries batches: 425 roles | v112 |
 | base fields | raw `call.read<T>(base + off)` / `call.write` through a local the routine already reads as one record type (or `self` in a method of the class) -> `as<Class>(base)->field` where a compile check proved the offset and the exact type (`basefields.py`): 184 lines | v113 |
 | symbols | absolute addresses from a hi/lo pair (`0x480000u + 0x6fc8`) -> the symbol they fall in (`sym::gStreamingInited`, `sym::gSyncBuffer + 4`; `abssyms.py`): 307 (149 left: rodata constants and heap-free gaps no symbol covers) | v114 |
+| static owners | file statics whose name several modules have were told apart by their address (`hdResult_4fbe58`): now by the one module that uses each (`hdResult_hd`, `hdResult_hdlos`; `decomp/symbol_owners.txt`, read by `symbols.py`): 79 symbols, 2,244 uses | v115 |
 
 ## Done
 

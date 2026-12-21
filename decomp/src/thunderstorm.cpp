@@ -86,7 +86,7 @@ TMB_ROUTINE(0x189150, "thunderstormGetCloudPos__FP8_fvector", calls, none)
 }
 
 // void thunderstormCreate(_fvector *where, float size): unless a storm is up already (ThunderstormHandle not -1):
-// a zeroed 16-byte parameter block in the frame (memset) with the size at +8, cloudPos_4fbe10 = where,
+// a zeroed 16-byte parameter block in the frame (memset) with the size at +8, cloudPos_thunderstorm = where,
 // smoothCloudPos = *where (mathfCopyVector), ThunderstormHandle = particleCreateFx(&smoothCloudPos, &UpDir, 0x24,
 // 1.0, &block, 0, 0, 0). Then LightningStrikeTime and LightningNumTargets cleared. s0 &smoothCloudPos, s1 where,
 // f20 the size.
@@ -131,7 +131,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         smoothCloud = sym::smoothCloudPos;
         as<ThunderstormCreateFrame>(call.sp())->paramSize = f[20];
         call.move(a1, s1);
-        sdata->cloudPos_4fbe10 = fvector;
+        sdata->cloudPos_thunderstorm = fvector;
         if (call.callGuest(8, kCopyVector, kCopied, {argIn64(a0, smoothCloud.full())}))
             return;
         [[fallthrough]];
@@ -164,7 +164,7 @@ TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u);
 // (particleElectricArcPairs, colour 0x880808 | random) joins the cloud to the LightningNumTargets points (seeded by
 // shape * 0x41c64e6d + 12345, 0.2 of the way, 50 up), handed to 0x1e22f0 when the particle has pairs (+0x2e70); else
 // during the strike one arc (particleElectricArc, start to end, 0.001, 20, 0.5). The cloud's glow (+0x2e50) is 128
-// during the strike and the glow time, else 128 + a random 0..96 flicker; the cloud (cloudPos_4fbe10) bobs: its z
+// during the strike and the glow time, else 128 + a random 0..96 flicker; the cloud (cloudPos_thunderstorm) bobs: its z
 // less 60 * cos(shapeCount * 0.00613592 or 0.00204531), into the cloud entry (0x4861e0 +8).
 TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
 {
@@ -619,7 +619,7 @@ bob:
     }
     smoothCloudAt = cloudPage + 0x61e0;
     bobPhase.setFull(bobCount.full() & 0x1ffull);
-    cloudPosAt = sdata->cloudPos_4fbe10;
+    cloudPosAt = sdata->cloudPos_thunderstorm;
     if (static_cast<int64_t>(bobPhase.full()) >= 0)
     {
         f[0] = bobPhase;
@@ -645,7 +645,7 @@ bobSlow:
 bobFast:
     smoothCloudAt = cloudPage + 0x61e0;
     call.leave(v0, call.reg(v0) + 0x400);
-    cloudPosAt = sdata->cloudPos_4fbe10;
+    cloudPosAt = sdata->cloudPos_thunderstorm;
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
         f[0] = call.reg(v0);

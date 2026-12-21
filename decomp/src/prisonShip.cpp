@@ -51,10 +51,10 @@ TMB_ROUTINE(0x159950, "prisonShipParseNode__FP9_hierhead", leaf, v0)
     }
 }
 // void prisonShipInitAfter(void): starts the ship's two bow waves. With a cleared point (sp, 16 bytes, through
-// 0x21d0b8) and the 64-byte matrix at 0x4e77f0 copied to sp+0x10, particleCreateFxMatrix(portWave_24cd90,
-// unitMat_24cd50, 0x45, sp, sp+0x10, 0, 1, 0) makes the port wave (its particle, particleGetParticle, into
+// 0x21d0b8) and the 64-byte matrix at 0x4e77f0 copied to sp+0x10, particleCreateFxMatrix(portWave_prisonShip,
+// unitMat_prisonShip, 0x45, sp, sp+0x10, 0, 1, 0) makes the port wave (its particle, particleGetParticle, into
 // portPartic); the matrix's +4, +0x10 and +0x20 become 0.707107, -0.241845, -0.664463 for the starboard wave
-// (starbWave_24cda0, into starbPartic). Then initShipLevelSound(0x24cdb0). s0 unitMat_24cd50, s1 sp+0x10, f20 1, f21
+// (starbWave_prisonShip, into starbPartic). Then initShipLevelSound(0x24cdb0). s0 unitMat_prisonShip, s1 sp+0x10, f20 1, f21
 // 0.
 TMB_ROUTINE(0x159970, "prisonShipInitAfter__Fv", calls, none)
 {
@@ -103,7 +103,7 @@ afterClear:
         const uint64_t waveMatrix2 = call.read<uint64_t>(0x4e0000u + 0x77f0);
         const uint64_t waveMatrixQ1 = call.read<uint64_t>(0x4e77f0u + 8);
         const uint64_t waveMatrixQ2 = call.read<uint64_t>(0x4e77f0u + 0x10);
-        // unitMat_24cd50;
+        // unitMat_prisonShip;
         const uint64_t waveMatrixQ7 = call.read<uint64_t>(0x4e77f0u + 0x38);
         const uint32_t orientation = call.sp() + offsetof(PrisonShipInitAfterFrame, waveMatrix);
         const uint64_t waveMatrixQ3 = call.read<uint64_t>(0x4e77f0u + 0x18);
@@ -113,7 +113,7 @@ afterClear:
         const uint64_t waveMatrixQ6 = call.read<uint64_t>(0x4e77f0u + 0x30);
         f[13] = 0u;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrix = waveMatrix2;
-        // portWave_24cd90;
+        // portWave_prisonShip;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ1 = waveMatrixQ1;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixQ2 = waveMatrixQ2;
         const uint64_t offset = call.reg64(sp);
@@ -125,8 +125,8 @@ afterClear:
         call.leave(at, 0x3f800000);
         call.leave(v0, 0x4e77f0u);
         call.leave64(v1, waveMatrixQ6);
-        call.leave(a0, sym::portWave_24cd90.address);
-        call.leave(a1, sym::unitMat_24cd50.address);
+        call.leave(a0, sym::portWave_prisonShip.address);
+        call.leave(a1, sym::unitMat_prisonShip.address);
         call.leave(a2, 0x45);
         call.leave64(a3, offset);
         call.leave(t0, orientation);
@@ -135,7 +135,7 @@ afterClear:
         call.leave64(t3, waveMatrixQ3);
         call.leave64(t4, waveMatrixQ4);
         call.leave64(t5, waveMatrixQ7);
-        call.leave(s0, sym::unitMat_24cd50.address);
+        call.leave(s0, sym::unitMat_prisonShip.address);
         call.leave(s1, orientation);
     }
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterPortWave)) return;
@@ -153,13 +153,13 @@ afterParticleGetParticle1:
         f[12] = f[20];
         const uint64_t orientation2 = call.reg64(s1);
         f[13] = f[21];
-        // starbWave_24cda0;
+        // starbWave_prisonShip;
         sdata->portPartic = call.reg(v0);
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM01 = waveMatrixM01;
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM10 = waveMatrixM10;
         const uint64_t offset2 = call.reg64(sp);
         as<PrisonShipInitAfterFrame>(call.sp())->waveMatrixM20 = waveMatrixM20;
-        if (call.callGuest(8, kParticleCreateFxMatrix, kAfterStarboardWave, {argIn(a0, sym::starbWave_24cda0.address), argIn64(a1, matrix), argIn(a2, 0x45), argIn64(a3, offset2), argIn64(t0, orientation2), argIn(t1, 0)})) return;
+        if (call.callGuest(8, kParticleCreateFxMatrix, kAfterStarboardWave, {argIn(a0, sym::starbWave_prisonShip.address), argIn64(a1, matrix), argIn(a2, 0x45), argIn64(a3, offset2), argIn64(t0, orientation2), argIn(t1, 0)})) return;
     }
 afterStarboardWave:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2, {argIn64(a0, call.reg64(v0))})) return;
@@ -286,19 +286,19 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
             const uint32_t depthTerm = bozo::fmul(ctx, waveTime, c0_15);
             const uint32_t dropTerm = bozo::fmul(ctx, f[3], c6_5eminus05);
             const uint32_t cminus2002_5 = 0xc4fa5000u; // -2002.5f
-             // starbWave_24cda0;
+             // starbWave_prisonShip;
             const uint32_t waveZ = bozo::fadd(ctx, depthTerm, 0xc3870000u);
             const uint32_t c1997_5 = 0x44f9b000u; // 1997.5f
             const uint32_t riseY = bozo::fadd(ctx, waveTime, 0x43df0000u);
             const uint32_t portX = bozo::fadd(ctx, waveTime, cminus2002_5);
-             // portWave_24cd90;
-            element<&GameData::starbWave_24cda0>(sym::starbWave_24cda0.address + 0x8) = waveZ;
+             // portWave_prisonShip;
+            element<&GameData::starbWave_prisonShip>(sym::starbWave_prisonShip.address + 0x8) = waveZ;
             const uint32_t starbX = bozo::fsub(ctx, c1997_5, waveTime);
             const uint32_t waveHeight = bozo::fsub(ctx, riseY, dropTerm);
             c700 = 0x442f0000u;
             call.write<uint32_t>(0x250000u - 0x3270, portX);
-             // portWave_24cd90;
-            element<&GameData::portWave_24cd90>(sym::portWave_24cd90.address + 0x8) = waveZ;
+             // portWave_prisonShip;
+            element<&GameData::portWave_prisonShip>(sym::portWave_prisonShip.address + 0x8) = waveZ;
             f[1] = portX;
             f[2] = 0xc3870000u;
             f[3] = dropTerm;
@@ -307,16 +307,16 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
             f[6] = c700;
         }
         call.leave(at, 0x442f0000);
-        call.leave(v0, sym::starbWave_24cda0.address);
+        call.leave(v0, sym::starbWave_prisonShip.address);
         call.leave(v1, 0x250000);
-        call.leave(a0, sym::portWave_24cd90.address);
+        call.leave(a0, sym::portWave_prisonShip.address);
         call.leave(a1, 0x250000);
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(c700, starboardX));
     call.write<uint32_t>(0x250000u - 0x3260, starboardX);
-    // starbWave_24cda0;
-    element<&GameData::starbWave_24cda0>(call.reg(v0) + 0x4) = waveY;
-    element<&GameData::portWave_24cd90>(call.reg(a0) + 0x4) = waveY;
+    // starbWave_prisonShip;
+    element<&GameData::starbWave_prisonShip>(call.reg(v0) + 0x4) = waveY;
+    element<&GameData::portWave_prisonShip>(call.reg(a0) + 0x4) = waveY;
     f[0] = 0;
     starbFx = sdata->starbPartic;
     if (!bozo::fcond(ctx))

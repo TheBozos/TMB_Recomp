@@ -11277,7 +11277,7 @@ restore:
 }
 TMB_RESUMES(0x13cc90, 0x13ccf0u, 0x13ccf8u, 0x13cd28u, 0x13cd58u, 0x13cda8u, 0x13cdb4u, 0x13cdc0u, 0x13ce18u, 0x13ce20u, 0x13ce60u, 0x13ce68u, 0x13ce74u, 0x13ceecu, 0x13cf28u, 0x13cf44u, 0x13cf6cu, 0x13cf7cu, 0x13cfe4u, 0x13cfecu, 0x13d028u, 0x13d030u, 0x13d03cu, 0x13d078u, 0x13d104u, 0x13d110u, 0x13d138u, 0x13d148u, 0x13d150u, 0x13d158u, 0x13d160u, 0x13d168u, 0x13d1e4u, 0x13d1f4u, 0x13d210u, 0x13d25cu, 0x13d284u, 0x13d2a0u, 0x13d2c0u, 0x13d2c8u, 0x13d2d0u, 0x13d2e8u, 0x13d2ecu, 0x13d33cu, 0x13d364u, 0x13d374u, 0x13d378u, 0x13d3acu, 0x13d3dcu, 0x13d3ecu, 0x13d408u, 0x13d454u, 0x13d47cu, 0x13d494u, 0x13d49cu, 0x13d4a4u, 0x13d4a8u);
 TMB_WAITS(0x13cc90);
-// void Hud::Update(int view): builds the view's HUD into the packet buffer packetBuf_4fc630 (0x4fc630) and sends it.
+// void Hud::Update(int view): builds the view's HUD into the packet buffer packetBuf_hud (0x4fc630) and sends it.
 // this (s2): +4 the packet's quadword count, +8 the animation set, +0x1c, +0x598..+0x59b message state, +0x5e0 the
 // player, +0x7e4 the HUD sound state. With the game's mode word (game + 0x1a8000 + 0x6650) 0 (attract/demo): +0 = 0,
 // the radar and weapon CS flags (hudRadarCS/hudWeaponCS[view] +0xc) cleared, and in the first half of each 128-field
@@ -12291,7 +12291,7 @@ TMB_WAITS(0x13d908);
 // 600, 0x1e over 2000, else from the doubles at 0x4e6e70.. via __fptodp / __dpsub / __dpdiv / __dpmul / __dptoli).
 // Blinks: the 14 blink slots (this+0x774 state, this+0x778 start) end 120 fields after their start
 // (timerGetFieldCount); this+4 drops one qword first.
-// Health bars: a second pass over the cars builds their health bars (BuildHealthBar(this, packetBuf_4fc630, ...))
+// Health bars: a second pass over the cars builds their health bars (BuildHealthBar(this, packetBuf_hud, ...))
 // for the ones in range (under 500), remembering the closest in this+0x8d4 / this+0x9f0.
 // Finally, in modes under 3 (shell + 0x1a360), UpdateClosestEnemyInfo(this, this+0x8d4).
 TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
@@ -14561,7 +14561,7 @@ barBuild:
         const uint64_t thisHud = self.full();
         call.leave(v0, halfHeight);
         call.leave(v1, 0x500000);
-        if (call.callGuest(8, kBuildHealthBar, kAfterBuildHealthBar, {argIn64(a0, thisHud), argIn(a1, sym::packetBuf_4fc630.address), argIn(a2, healthBarX), argIn(a3, healthBarY), argIn(t0, 0x2a), argIn(t1, 5), argIn64(t2, vehicle6)})) return;
+        if (call.callGuest(8, kBuildHealthBar, kAfterBuildHealthBar, {argIn64(a0, thisHud), argIn(a1, sym::packetBuf_hud.address), argIn(a2, healthBarX), argIn(a3, healthBarY), argIn(t0, 0x2a), argIn(t1, 5), argIn64(t2, vehicle6)})) return;
     }
 afterBuildHealthBar:
     call.leave(a0, as<HudBuildRadarStuffFrame>(call.sp())->vehicleCount);

@@ -550,7 +550,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
                        d2 = call.read<uint64_t>(kMatrix + 0x10), d3 = call.read<uint64_t>(kMatrix + 0x18),
                        d4 = call.read<uint64_t>(kMatrix + 0x20), d5 = call.read<uint64_t>(kMatrix + 0x28),
                        d6 = call.read<uint64_t>(kMatrix + 0x30), d7 = call.read<uint64_t>(kMatrix + 0x38);
-        call.leave(s0, sym::unitMat_24caf0);
+        call.leave(s0, sym::unitMat_prison);
         call.leave(s2, frame + offsetof(PrisonInitForReplayFrame, waveMatrixD0));
         as<PrisonInitForReplayFrame>(frame)->waveMatrixD1 = d1;
         as<PrisonInitForReplayFrame>(frame)->waveMatrixD2 = d2;
@@ -565,7 +565,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
         call.leave64(t3, d5);
         call.leave64(v1, d6);
         call.leave64(t5, d7);
-        if (createFx(sym::portWave_24cb30, kPortCreated))
+        if (createFx(sym::portWave_prison, kPortCreated))
             return;
         [[fallthrough]];
     }
@@ -584,11 +584,11 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
         f[1] = waveMatrixAt10;
         waveMatrixAt20 = kStarbRow2;
         f[2] = waveMatrixAt20;
-        sdata->portPartic_4fbdf4 = call.reg(v0);
+        sdata->portPartic_prison = call.reg(v0);
         as<PrisonInitForReplayFrame>(frame)->waveMatrixAt4 = waveMatrixAt4;
         as<PrisonInitForReplayFrame>(frame)->waveMatrixAt10 = waveMatrixAt10;
         as<PrisonInitForReplayFrame>(frame)->waveMatrixAt20 = waveMatrixAt20;
-        if (createFx(sym::starbWave_24cb40, kStarbCreated))
+        if (createFx(sym::starbWave_prison, kStarbCreated))
             return;
         [[fallthrough]];
     }
@@ -619,7 +619,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     zero = call.read<uint32_t>(call.sp() + kF21);
     one = call.read<uint32_t>(call.sp() + kF20);
     as<hiertranslate>(first)->y = std::bit_cast<float>(static_cast<uint32_t>(sixThousand));
-    call.write<uint32_t>(sym::starbPartic_4fbdf8, call.reg(v0));
+    call.write<uint32_t>(sym::starbPartic_prison, call.reg(v0));
     call.close64(0xa0, {{ra, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
 }
 TMB_RESUMES(0x157b00, 0x157b30u, 0x157bb8u, 0x157bc4u, 0x157c08u, 0x157c14u);
@@ -667,16 +667,16 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
         const uint32_t portX = bozo::fadd(ctx, waveTime, portOffset);
          // type: starb FVector
          // type: port FVector
-        as<FVector>(sym::starbWave_24cb40.address)->z = std::bit_cast<float>(static_cast<uint32_t>(waveZ));
+        as<FVector>(sym::starbWave_prison.address)->z = std::bit_cast<float>(static_cast<uint32_t>(waveZ));
         const uint32_t starboardX = bozo::fsub(ctx, starboardOffset, waveTime);
         const uint32_t waveY = bozo::fsub(ctx, riseY, dropTerm);
         const uint32_t c700 = 0x442f0000u; // 702
-        as<FVector>(sym::portWave_24cb30.address)->x = std::bit_cast<float>(static_cast<uint32_t>(portX));
-        as<FVector>(sym::portWave_24cb30.address)->z = std::bit_cast<float>(static_cast<uint32_t>(waveZ));
+        as<FVector>(sym::portWave_prison.address)->x = std::bit_cast<float>(static_cast<uint32_t>(portX));
+        as<FVector>(sym::portWave_prison.address)->z = std::bit_cast<float>(static_cast<uint32_t>(waveZ));
         bozo::fcompare(ctx, bozo::ps2f::lt(c700, starboardX));
-        as<FVector>(sym::starbWave_24cb40.address)->x = std::bit_cast<float>(static_cast<uint32_t>(starboardX));
-        as<FVector>(sym::starbWave_24cb40.address)->y = std::bit_cast<float>(static_cast<uint32_t>(waveY));
-        as<FVector>(sym::portWave_24cb30.address)->y = std::bit_cast<float>(static_cast<uint32_t>(waveY));
+        as<FVector>(sym::starbWave_prison.address)->x = std::bit_cast<float>(static_cast<uint32_t>(starboardX));
+        as<FVector>(sym::starbWave_prison.address)->y = std::bit_cast<float>(static_cast<uint32_t>(waveY));
+        as<FVector>(sym::portWave_prison.address)->y = std::bit_cast<float>(static_cast<uint32_t>(waveY));
         f[1] = portX;
         f[2] = cminus270;
         f[3] = dropTerm;
@@ -685,8 +685,8 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
         f[6] = c700;
         f[7] = waveTime;
     }
-    const uint32_t starbPartic = call.read<uint32_t>(sym::starbPartic_4fbdf8);
-    const uint32_t portPartic = sdata->portPartic_4fbdf4;
+    const uint32_t starbPartic = call.read<uint32_t>(sym::starbPartic_prison);
+    const uint32_t portPartic = sdata->portPartic_prison;
     // type: starbPartic Fx
     // type: portPartic Fx
     uint32_t emitAddend = 0x442f0000u;
@@ -709,7 +709,7 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     call.leave(at, emitAddend);
     call.leave(v0, portPartic);
     call.leave(v1, starbPartic);
-    call.leave(a0, sym::portWave_24cb30.address);
+    call.leave(a0, sym::portWave_prison.address);
     call.leave(a1, 0x250000u);
 }
 TMB_WAITS(0x157fc0);
@@ -1515,8 +1515,8 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
             const uint32_t handle = sdata->portHandle;
             const uint32_t island = as<Prison>(self)->islandNode;
             // type: island hiertranslate
-            const uint32_t portPartic_4fbdf4 = sdata->portPartic_4fbdf4;
-            fx = portPartic_4fbdf4;
+            const uint32_t portPartic_prison = sdata->portPartic_prison;
+            fx = portPartic_prison;
             islandHeight = std::bit_cast<uint32_t>(as<hiertranslate>(island)->y);
             heightInt = bozo::ps2f::toInt(islandHeight);
             f[1] = heightInt;
@@ -1525,7 +1525,7 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
             call.leave(v0, island);
             call.leave(s0, portHandleValid);
             call.leave(s1, islandHeightInt);
-            call.leave(s2, portPartic_4fbdf4);
+            call.leave(s2, portPartic_prison);
         }
     }
     if (call.callGuest(8, kAnimationIsRunning, kChecked))

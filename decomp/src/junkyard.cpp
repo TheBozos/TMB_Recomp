@@ -556,6 +556,9 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     {
         kUpdateRainSound = 0x173e10, kFogSetFogParms = 0x1c3bf0, kParticleRainSetPrecipitation = 0x1e85c0, kAfterFogSetFogParms = 0x1445e8, kAfterParticleRainSetPrecipitation = 0x1445f0, kAfterUpdateRainSound = 0x144654, kSkyObject = 0x144608
     };
+    const RegVar fogTableIndex{call, v1}; // v1, role 3
+    const RegVar rainTimer{call, a0}; // a0, role 3
+    const RegVar skyObjectSlot{call, a2}; // a2, role 6
     const RegVar timerLowByte{call, v0}; // v0, role 3
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -602,16 +605,16 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     if (wide(timerBelow15001) == 0)
     {
         sdata->rainfallTimer = 0;
-        call.leave(a0, 0);
+        rainTimer = 0;
     }
-    call.leave(v0, call.reg64(a0) < 0x2700ull);
+    call.leave(v0, rainTimer.full() < 0x2700ull);
     {
         const bool c = call.reg64(v0) == 0;
-        timerLowByte.setFull(call.reg64(a0) & 0xffull);
+        timerLowByte.setFull(rainTimer.full() & 0xffull);
         if (c)
             goto done;
     }
-    call.leave(v1, call.reg(a0) >> 8);
+    call.leave(v1, rainTimer >> 8);
     if (static_cast<int64_t>(timerLowByte.full()) >= 0)
     {
         f[1] = timerLowByte;
@@ -621,7 +624,7 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     else
     {
         const uint32_t timerHalf = timerLowByte >> 1;
-        const uint64_t timerLowBit = call.reg64(a0) & 0x1ull;
+        const uint64_t timerLowBit = rainTimer.full() & 0x1ull;
         const uint64_t timerHalfRounded = timerLowBit | wide(timerHalf);
         {
             const uint32_t timerHalfInt = static_cast<uint32_t>(timerHalfRounded);
@@ -629,21 +632,21 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
             const uint32_t timerFloat = bozo::fadd(ctx, timerHalfFloat, timerHalfFloat);
             f[1] = timerFloat;
         }
-        const uint32_t tableIndex = call.reg(a0) >> 8;
+        const uint32_t tableIndex = rainTimer >> 8;
         call.leave(v1, tableIndex);
         call.leave(a2, 0x240000);
     }
     call.leave(v0, call.reg64(v1) < 0x27ull);
     call.leave(a0, 0x26);
     if (call.reg64(v0) == 0)
-        call.leave64(v1, 0x26ull);
+        fogTableIndex.setFull(0x26ull);
     {
-        const uint32_t nextIndex = call.reg(v1) + 1;
+        const uint32_t nextIndex = fogTableIndex + 1;
         const uint32_t nextOffset = nextIndex << 2;
         const uint32_t fogRedBase = call.reg(a2) - 0x3450;
         // fogGreenTable;
         // fogBlueTable;
-        const uint32_t indexOffset = call.reg(v1) << 2;
+        const uint32_t indexOffset = fogTableIndex << 2;
         const uint32_t nextBlueAt = nextOffset + sym::fogBlueTable.address;
         const uint32_t nextRedAt = nextOffset + fogRedBase;
         const uint32_t nextGreenAt = nextOffset + sym::fogGreenTable.address;
@@ -817,7 +820,7 @@ afterParticleRainSetPrecipitation:
         numSkyObjects = std::bit_cast<uint32_t>(sdata->NumSkyObjects);
         call.leave(v0, 0x240000);
         call.leave(a1, numSkyObjects);
-        call.leave(a2, sym::skyObjects.address);
+        skyObjectSlot = sym::skyObjects.address;
     }
     if (wide(numSkyObjects) != 0)
     {
@@ -826,9 +829,9 @@ afterParticleRainSetPrecipitation:
         {
     skyObject:
             {
-                const uint32_t skyObjects = element<&GameData::skyObjects>(call.reg(a2));
+                const uint32_t skyObjects = element<&GameData::skyObjects>(skyObjectSlot);
                 objectsLeft = call.reg(a1) - 0x1;
-                const uint32_t nextSkyObjectAt = call.reg(a2) + 4;
+                const uint32_t nextSkyObjectAt = skyObjectSlot + 4;
                 const uint64_t skyObjectWord = as<hierobject>(skyObjects)->word;
                 const uint64_t shiftedWord = skyObjectWord << 25;
                 const uint64_t wordHigh = static_cast<uint64_t>(static_cast<int64_t>(shiftedWord) >> 32);

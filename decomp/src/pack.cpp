@@ -168,6 +168,8 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
     {
         kNextEntry = 0x207a18
     };
+    const RegVar entryMask{call, a3}; // a3, role 1
+    const RegVar mapEntryId{call, t0}; // t0, role 2
     const RegVar typeOut{call, a0}; // a0, role 0
     const RegVar subOut{call, a1}; // a1, role 0
     const RegVar streamIdIn{call, a2}; // a2, role 0
@@ -208,7 +210,7 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
         const uint64_t idC000 = 0xc000ull << 24;
         const uint64_t strmap = element<&GameData::strmap>(sym::o_strmap.address + 0x8);
         strmapEntry = sym::o_strmap.address;
-        call.leave64(a3, strmap);
+        entryMask.setFull(strmap);
         entryIndex = 0;
         call.leave(t2, 0);
         call.leave64(t3, maskFfff);
@@ -228,12 +230,12 @@ TMB_ROUTINE(0x207968, "_id2type", calls, none)
         call.leave64(t9, maskFff8);
     }
 nextEntry:
-    call.leave(v0, call.reg64(t3) < call.reg64(a3));
-    if (call.reg64(a3) != call.reg64(t3))
+    call.leave(v0, call.reg64(t3) < entryMask.full());
+    if (entryMask.full() != call.reg64(t3))
     {
         if (call.reg64(v0) == 0)
         {
-            if (call.reg64(a3) == call.reg64(s7))
+            if (entryMask.full() == call.reg64(s7))
             {
                 // type: v1 StrmapEntry
                 call.leave64(t0, call.read<uint64_t>(strmapEntry));
@@ -242,7 +244,7 @@ nextEntry:
             entryIndex = entryIndex + 1;
             goto next;
         }
-        if (call.reg64(a3) != call.reg64(s6))
+        if (entryMask.full() != call.reg64(s6))
         {
             entryIndex = entryIndex + 1;
             goto next;
@@ -264,7 +266,7 @@ nextEntry:
     {
         entryId = call.read<uint64_t>(strmapEntry);
         idBd88 = 0xbd88ull << 24;
-        call.leave64(t0, entryId);
+        mapEntryId.setFull(entryId);
     }
     {
         const bool c = entryId == idBd88;
@@ -275,19 +277,19 @@ nextEntry:
     if (call.reg64(v0) == 0)
     {
         call.leave64(a3, streamIdIn.full() & call.reg64(s0));
-        if (call.reg64(t0) == call.reg64(s4))
+        if (mapEntryId.full() == call.reg64(s4))
             goto privateStream;
         call.leave64(a3, streamIdIn.full() & call.reg64(t3));
-        if (call.reg64(t0) == call.reg64(s3))
+        if (mapEntryId.full() == call.reg64(s3))
             goto mpegStream;
         call.leave(v0, 0);
         goto compareMasked;
     }
     call.leave64(a3, streamIdIn.full() & call.reg64(t9));
-    if (call.reg64(t0) == call.reg64(s2))
+    if (mapEntryId.full() == call.reg64(s2))
         goto mpegWidth;
     call.leave64(a3, streamIdIn.full() & call.reg64(t3));
-    if (call.reg64(t0) == call.reg64(s1))
+    if (mapEntryId.full() == call.reg64(s1))
         goto mpegStream;
     call.leave(v0, 0);
     goto compareMasked;
@@ -299,7 +301,7 @@ mpegStream:
 mpegWidth:
     call.leave(v0, 7);
 compareMasked:
-    if (call.reg64(a3) != call.reg64(t0))
+    if (call.reg64(a3) != mapEntryId.full())
     {
         entryIndex = entryIndex + 1;
         goto next;
@@ -311,7 +313,7 @@ checkVideo:
         idE000 = 0xe000ull << 24;
         call.leave64(v0, idE000);
     }
-    if (call.reg64(t0) == idE000)
+    if (mapEntryId.full() == idE000)
     {
         call.leave64(a3, streamIdIn.full() & call.reg64(t8));
         call.leave(v0, 0xf);
@@ -319,7 +321,7 @@ checkVideo:
     else
     {
         call.leave64(a3, streamIdIn.full() & call.reg64(a3));
-        if (call.reg64(t0) == call.reg64(t7))
+        if (mapEntryId.full() == call.reg64(t7))
         {
             call.leave64(a3, streamIdIn.full() & call.reg64(v0));
             call.leave(v0, 0x1f);
@@ -328,7 +330,7 @@ checkVideo:
         call.leave(v0, 0);
     }
 compareSub:
-    if (call.reg64(a3) != call.reg64(t0))
+    if (call.reg64(a3) != mapEntryId.full())
     {
         entryIndex = entryIndex + 1;
         goto next;

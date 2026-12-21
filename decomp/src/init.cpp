@@ -331,6 +331,7 @@ TMB_ROUTINE(0x209d70, "_sequenceDisplayExtension", calls, none)
     {
         v0 = 2, a0 = 4, s0 = 16, s1 = 17, ra = 31
     };
+    const RegVar fieldBits{call, v0}; // v0, role 0
     struct Field
     {
         uint32_t bits, back, store; // store 0: dropped
@@ -365,9 +366,9 @@ TMB_ROUTINE(0x209d70, "_sequenceDisplayExtension", calls, none)
         {
             const int done = -1 - next;
             if (kFields[done].store != 0)
-                call.write<uint32_t>(kFields[done].store, call.reg(v0));
+                call.write<uint32_t>(kFields[done].store, fieldBits);
             next = done + 1;
-            if (done == kColourDescription && call.reg64(v0) == 0)
+            if (done == kColourDescription && fieldBits.full() == 0)
                 next = kDisplay;
             if (next == kCount)
                 break;

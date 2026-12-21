@@ -1659,6 +1659,7 @@ TMB_ROUTINE(0x137d78, "InitHelisBefore__11Helicopters", calls, none)
         kNextByte = 0x137ed8,
     };
     constexpr uint32_t k20 = 0x41a00000u, k40 = 0x42200000u, k50 = 0x42480000u, k60 = 0x42700000u, k120 = 0x42f00000u;
+    const RegVar clearByteAt{call, v1}; // v1, role 3
     const RegVar heliCursor{call, s0}; // s0
     const RegVar loopCount{call, s1}; // s1
     const RegVar headingCursor{call, s2}; // s2
@@ -1801,7 +1802,7 @@ zeroed:
             goto nextHeli;
         }
         call.move(a0, s6);
-        call.move(v1, s7);
+        clearByteAt.setFull(call.reg64(s7));
         loopCount = 0;
         count = loopCount;
     }
@@ -1814,13 +1815,13 @@ nextByte:
             const uint32_t kindLivesAt = call.reg(a0) + count;
             element<&Helicopters::kindLives>(kindLivesAt) = 0;
             nextCount = count + 1;
-            call.write<uint8_t>(call.reg(v1), 0);
+            call.write<uint8_t>(clearByteAt, 0);
             loopCount = nextCount;
             count = loopCount;
         }
         const bool more = static_cast<int64_t>(wide(nextCount)) < 3;
         call.leave(v0, more ? 1 : 0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, clearByteAt + 4);
         if (!more)
             break;
         if (call.checkpoint(32, kNextByte))

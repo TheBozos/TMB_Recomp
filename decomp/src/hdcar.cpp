@@ -11209,6 +11209,8 @@ TMB_ROUTINE(0x1cc7a0, "hdTerrain__Fv", calls, none)
     {
         kHdTerrainCheckPt = 0x1cce58, kHdBothIn = 0x1ce458, kHdBothOut = 0x1ce588, kHdStartOut = 0x1ce738, kHdEndOut = 0x1ce958, kMathfCopyVector = 0x1daf88, kSysZeroQBuf = 0x1eeafc, kTerrainGetHAT = 0x1efa38, kTerrainGetQuickHAT = 0x1f02b8, kTerrainCollision = 0x1f2140, kAfterPointClear = 0x1cc868, kAfterPointHAT = 0x1cc87c, kAfterEdge01Start = 0x1cc9a4, kAfterEdge01End = 0x1cc9b4, kAfterEdge2Start = 0x1cc9cc, kAfterEdge2End = 0x1cc9dc, kAfterEdge3Start = 0x1cc9f4, kAfterEdge3End = 0x1cca04, kAfterEdge4Start = 0x1cca1c, kAfterEdge4End = 0x1cca2c, kAfterStartHeight = 0x1cca9c, kAfterEndHeight = 0x1ccaa8, kAfterEdgeClear = 0x1ccae4, kAfterEdgeCollision = 0x1ccaf4, kAfterHdBothIn = 0x1ccc1c, kAfterBothOutClear = 0x1ccc40, kAfterBothOutCollision = 0x1ccc50, kAfterHdBothOut = 0x1ccce4, kAfterHdStartOut = 0x1cccfc, kAfterEndOutClear = 0x1ccd14, kAfterEndOutCollision = 0x1ccd24, kEdgeDone = 0x1ccdb8, kAfterFixedPoint = 0x1ccdd8, kAfterAddedPoint = 0x1cce08, kNextPoint = 0x1cc800, kNextEdge = 0x1cc958, kNextFixedPoint = 0x1ccdd0, kNextAddedPoint = 0x1cce00, kEdge0 = 0x1cc980, kEdge1 = 0x1cc990, kEdge2 = 0x1cc9bc, kEdge3 = 0x1cc9e4, kEdge4 = 0x1cca0c, kPositiveDistance = 0x1cc8b4, kMergePoint = 0x1cc8bc, kCopyPoint = 0x1cc8f8, kStorePoint = 0x1cc8fc, kPointDone = 0x1cc938, kEdgeStart01 = 0x1cc99c, kPlaceEdge = 0x1cca30, kCopyEdge = 0x1ccb38, kStoreEdge = 0x1ccb3c, kEdgeFlags = 0x1ccb7c, kStartOver = 0x1ccbac, kNotStartOut = 0x1ccbd4, kEndOver = 0x1ccbdc, kByFlags = 0x1ccc00, kNotBothIn = 0x1ccc24, kCopyBothOut = 0x1ccc90, kStoreBothOut = 0x1ccc94, kBothOut = 0x1cccd0, kStartOut = 0x1cccec, kNotStartOutFlag = 0x1ccd04, kCopyEndOut = 0x1ccd64, kStoreEndOut = 0x1ccd68, kEndOut = 0x1ccda4, kEdgeNext = 0x1ccdbc, kRestore = 0x1cce1c
     };
+    const RegVar hdPointCount{call, v0}; // v0, role 77
+    const RegVar edgeIndex{call, v1}; // v1, role 12
     const RegVar endPtAt{call, a0}; // a0, role 5,35,41
     const RegVar outResult{call, a0}; // a0, role 57,65
     const RegVar morePoints{call, a0}; // a0, role 70
@@ -11514,14 +11516,14 @@ pointDone:
     }
     call.leave(s5, sdata->hdPtIndex);
     pointIndex = 4;
-    call.leave(v1, pointIndex - 0x4);
+    edgeIndex = pointIndex - 0x4;
 nextEdge:
-    call.leave(v0, call.reg64(v1) < 0x5ull);
+    call.leave(v0, edgeIndex.full() < 0x5ull);
     sdata->hdCsPtIndex = pointIndex;
     if (call.reg64(v0) == 0)
         goto afterEdge4End;
     {
-        const uint32_t edgeJumpOffset = call.reg(v1) << 2;
+        const uint32_t edgeJumpOffset = edgeIndex << 2;
         const uint32_t edgeJumpAt = edgeJumpOffset + 0x4f2660u;
         hdTerrainEdgeJumps = element<&GameConst::hdTerrainEdgeJumps>(edgeJumpAt);
         call.leave(v0, 0x4f2660u);
@@ -11955,7 +11957,7 @@ afterFixedPoint:
     call.leave(v0, static_cast<int64_t>(pointIndex.full()) < 25);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, sdata->hdPtIndex);
+        hdPointCount = sdata->hdPtIndex;
         if (c)
         {
             if (call.checkpoint(32, kNextFixedPoint)) return;
@@ -11965,8 +11967,8 @@ afterFixedPoint:
     call.move(k, s5);
     hdCsTestPts_4fbe7811 = sdata->hdCsTestPts_4fbe78;
     call.leave(v1, hdCsTestPts_4fbe7811);
-    morePoints = static_cast<int64_t>(pointIndex.full()) < static_cast<int64_t>(call.reg64(v0));
-    as<Vehicle>(hdCsTestPts_4fbe7811 - 0x780)->testPointCount = call.reg(v0);
+    morePoints = static_cast<int64_t>(pointIndex.full()) < static_cast<int64_t>(hdPointCount.full());
+    as<Vehicle>(hdCsTestPts_4fbe7811 - 0x780)->testPointCount = hdPointCount;
     if (morePoints.full() != 0)
     {
         while (true)

@@ -210,6 +210,8 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     {
         kUpdateShipLevelSound = 0x1747f0, kMathfRotMatrixRPH = 0x1db230, kSinf = 0x213aa0, kAfterSinf1 = 0x159c3c, kAfterSinf2 = 0x159c48, kAfterMathfRotMatrixRPH = 0x159c80, kAfterUpdateShipLevelSound = 0x159c94
     };
+    const RegVar cyclePhase{call, a0}; // a0, role 2
+    const RegVar waveCounter{call, a2}; // a2, role 1
     const RegVar starbFx{call, v1}; // v1, role 2
     const RegVar wavePhase{call, v1}; // v1, role 3
     const RegVar portFx{call, a3}; // a3, role 1
@@ -252,7 +254,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         const uint64_t countLow9 = invCount & 0x1ffull;
         waveT = static_cast<uint32_t>(countLow9) << 2;
         call.leave(v0, waveT);
-        call.leave(a2, count_4fb9c8);
+        waveCounter = count_4fb9c8;
         call.leave(t0, count_4fb9c8);
     }
     if (static_cast<int64_t>(wide(waveT)) >= 0)
@@ -336,7 +338,7 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     as<Fx>(starbFx)->emitRate = waveSize;
     if (wide(skyRocking2) == 0)
         goto sound;
-    wavePhase.setFull(call.reg64(a2) & 0x1ffull);
+    wavePhase.setFull(waveCounter.full() & 0x1ffull);
     call.leave(v0, 0x1af);
     if (static_cast<int64_t>(wavePhase.full()) >= 0)
     {
@@ -359,14 +361,14 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
     }
 angles:
     f[0] = 0x3c490fdbu; // 0.0122718f
-    bozo::divu(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0));
+    bozo::divu(ctx->hi, ctx->lo, waveCounter, call.reg(v0));
     if (call.reg64(v0) == 0)
     {
         ctx->pc = 0x159bf0;
         bozo_break(rdram, ctx, rt, 0x7);
     }
     hi = ctx->hi;
-    call.leave64(a0, hi);
+    cyclePhase.setFull(hi);
     f[12] = bozo::fmul(ctx, f[12], 0x3c490fdbu);
     if (static_cast<int64_t>(hi) >= 0)
     {
@@ -375,8 +377,8 @@ angles:
          goto sines;
     }
     {
-        const uint32_t halved2 = call.reg(a0) >> 1;
-        const uint64_t lowBit2 = call.reg64(a0) & 0x1ull;
+        const uint32_t halved2 = cyclePhase >> 1;
+        const uint64_t lowBit2 = cyclePhase.full() & 0x1ull;
         const uint64_t halvedRounded2 = lowBit2 | wide(halved2);
         {
             const uint32_t halfRemInt = static_cast<uint32_t>(halvedRounded2);

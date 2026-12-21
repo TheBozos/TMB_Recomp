@@ -16785,6 +16785,8 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, sp = 29
     };
+    const RegVar carKind{call, a1}; // a1, role 9
+    const RegVar sound{call, t2}; // t2, role 9
     const RegVar animRecord{call, v0}; // v0, role 8
     const RegVar animVehicle{call, v1}; // v1, role 6
     const RegVar animationSound{call, t0}; // t0
@@ -16887,42 +16889,42 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         vehicleKind = as<Vehicle>(call.reg(t1))->vehicleKind;
         call.leave(v0, 0x480000);
         call.leave(v1, handleWord2);
-        call.leave(a1, vehicleKind);
+        carKind = vehicleKind;
     }
     if (wide(vehicleKind) == call.reg64(a3))
         goto towTruck;
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 257);
+    call.leave(v0, static_cast<int64_t>(carKind.full()) < 257);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x80);
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x80ull;
+                const bool c = carKind.full() == 0x80ull;
                 call.leave(v0, 0x480000);
                 if (c)
                     goto spectre;
             }
-            call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 129);
+            call.leave(v0, static_cast<int64_t>(carKind.full()) < 129);
             {
                 const bool c = call.reg64(v0) == 0;
                 call.leave(v0, 0x40);
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a1) == 0x40ull;
+                        const bool c = carKind.full() == 0x40ull;
                         call.leave(v0, 0x480000);
                         if (c)
                             goto taxi;
                     }
-                    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+                    call.leave(v0, static_cast<int64_t>(carKind.full()) < 65);
                     {
                         const bool c = call.reg64(v0) == 0;
                         call.leave(v0, 0x20);
                         if (!c)
                         {
                             {
-                                const bool c = call.reg64(a1) == 0x20ull;
+                                const bool c = carKind.full() == 0x20ull;
                                 call.leave(v0, 0x480000);
                                 if (c)
                                     goto charger;
@@ -16932,7 +16934,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
                         }
                     }
                     {
-                        const bool c = call.reg64(a1) == 0x60ull;
+                        const bool c = carKind.full() == 0x60ull;
                         call.leave(v0, 0x480000);
                         if (c)
                             goto copSuv;
@@ -16942,19 +16944,19 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
                 }
             }
             {
-                const bool c = call.reg64(a1) == 0xc0ull;
+                const bool c = carKind.full() == 0xc0ull;
                 call.leave(v0, 0x480000);
                 if (c)
                     goto sweetTooth;
             }
-            call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 193);
+            call.leave(v0, static_cast<int64_t>(carKind.full()) < 193);
             {
                 const bool c = call.reg64(v0) == 0;
                 call.leave(v0, 0xa0);
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a1) == 0xa0ull;
+                        const bool c = carKind.full() == 0xa0ull;
                         call.leave(v0, 0x480000);
                         if (c)
                             goto derbyCar;
@@ -16964,7 +16966,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
                 }
             }
             {
-                const bool c = call.reg64(a1) == 0xe0ull;
+                const bool c = carKind.full() == 0xe0ull;
                 call.leave(v0, 0x480000);
                 if (c)
                     goto preacher;
@@ -16974,31 +16976,31 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x180ull;
+        const bool c = carKind.full() == 0x180ull;
         call.leave(v0, 0x480000);
         if (c)
             goto tankCar;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 385);
+    call.leave(v0, static_cast<int64_t>(carKind.full()) < 385);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x140);
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x140ull;
+                const bool c = carKind.full() == 0x140ull;
                 call.leave(v0, 0x480000);
                 if (c)
                     goto mrGrim;
             }
-            call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 321);
+            call.leave(v0, static_cast<int64_t>(carKind.full()) < 321);
             {
                 const bool c = call.reg64(v0) == 0;
                 call.leave(v0, 0x120);
                 if (!c)
                 {
                     {
-                        const bool c = call.reg64(a1) == 0x120ull;
+                        const bool c = carKind.full() == 0x120ull;
                         call.leave(v0, 0x480000);
                         if (c)
                             goto hearse;
@@ -17008,7 +17010,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
                 }
             }
             {
-                const bool c = call.reg64(a1) == 0x160ull;
+                const bool c = carKind.full() == 0x160ull;
                 call.leave(v0, 0x480000);
                 if (c)
                     goto axle;
@@ -17018,19 +17020,19 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x1c0ull;
+        const bool c = carKind.full() == 0x1c0ull;
         call.leave(v0, 0x480000);
         if (c)
             goto rockLoader;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 449);
+    call.leave(v0, static_cast<int64_t>(carKind.full()) < 449);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a0);
         if (!c)
         {
             {
-                const bool c = call.reg64(a1) == 0x1a0ull;
+                const bool c = carKind.full() == 0x1a0ull;
                 call.leave(v0, 0x480000);
                 if (c)
                     goto semi;
@@ -17040,12 +17042,12 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
         }
     }
     {
-        const bool c = call.reg64(a1) == 0x1e0ull;
+        const bool c = carKind.full() == 0x1e0ull;
         call.leave(v0, 0xfffffffe);
         if (c)
             goto minion;
     }
-    as<AnimationSound>(animationSound)->kind = call.reg(t2);
+    as<AnimationSound>(animationSound)->kind = sound;
     as<Launcher>(animationSound - 0x770)->animSoundFrame = call.reg(v0);
     call.leave(sp, call.sp() + 0x10);
     return;
@@ -17100,7 +17102,7 @@ setTable:
     as<Launcher>(animationSound - 0x770)->animSoundArticTable = call.reg(v0);
     call.leave(v0, 0xfffffffe);
 setSound:
-    as<Launcher>(animationSound - 0x770)->animSoundKind = call.reg(t2);
+    as<Launcher>(animationSound - 0x770)->animSoundKind = sound;
     as<Launcher>(animationSound - 0x770)->animSoundFrame = call.reg(v0);
     call.leave(sp, call.sp() + 0x10);
     return;
@@ -17625,6 +17627,7 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
     {
         kSndSetSoundParamsA = 0x1bbd10, kRandom = 0x21d228, kChangedSet = 0x16e3fc, kWobbleSet = 0x16e494, kPitchSet = 0x16e4c4, kStepRolled = 0x16e4cc, kAimUpRolled = 0x16e4fc, kAimDownRolled = 0x16e520
     };
+    const RegVar speed{call, a1}; // a1, role 0
     const RegVar randomValue{call, v0}; // v0, role 14,16,17
     const RegVar enginePitch{call, s1}; // s1, role 1
     uint32_t vehicleSoundSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -17656,7 +17659,7 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
     {
-        f[0] = call.reg(a1);
+        f[0] = speed;
         speedFloat = bozo::ps2f::fromInt(f[0]);
         const uint64_t vehicleSound = call.reg64(a0);
         as<VehicleSoundCalculateEnginePitchRandomnessFrame>(call.sp())->savedF20 = f[20];
@@ -17694,7 +17697,7 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
         }
         goto target;
     }
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, speed, call.reg(v0)));
     {
         const uint32_t scaledSpeedInt = call.reg(v0);
         const uint32_t scaledSpeedFloat = bozo::ps2f::fromInt(scaledSpeedInt);
@@ -21884,6 +21887,8 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
     {
         kCalculateRangedVolume = 0x186e68, kCalculatePanAngle = 0x186f00, kRanged = 0x186c14, kPanned = 0x186c94, kFillQuiet = 0x186b70, kNextPlayer = 0x186bd8
     };
+    const RegVar rightLevel{call, a2}; // a2, role 7
+    const RegVar fourthVolume{call, t1}; // t1, role 5
     const RegVar quietCursor{call, v0}; // v0, role 1
     const RegVar playerVolume{call, v0}; // v0, role 10
     const RegVar panAngle{call, v0}; // v0, role 16
@@ -22091,7 +22096,7 @@ audibleCheck:
         as<IntCell>(panSaved)->value = panAngle;
         goto done;
     }
-    call.leave(t1, as<CalcDualMonoMixVolPanFrame>(call.sp())->volume3);
+    fourthVolume = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume3;
     if (call.reg64(a0) == panAngle.full())
     {
         volume03 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume0;
@@ -22134,7 +22139,7 @@ audibleCheck:
     {
         volume2 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume2;
         volume12 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume1;
-        const uint64_t volume3Wide = call.reg64(t1);
+        const uint64_t volume3Wide = fourthVolume.full();
         volume02 = as<CalcDualMonoMixVolPanFrame>(call.sp())->volume0;
         isVolume1Louder = static_cast<int64_t>(volume3Wide) < static_cast<int64_t>(wide(volume12));
         isVolume0Louder = static_cast<int64_t>(wide(volume2)) < static_cast<int64_t>(wide(volume02));
@@ -22147,7 +22152,7 @@ audibleCheck:
         call.leave(t0, volume2);
     }
     if (wide(isVolume1Louder) != 0)
-        call.leave64(a2, wide(volume12));
+        rightLevel.setFull(wide(volume12));
     if (wide(isVolume0Louder) != 0)
         call.leave64(a1, wide(volume02));
     if (wide(volume02) == 0)
@@ -22155,15 +22160,15 @@ audibleCheck:
         call.leave(v0, 0x5a);
         if (wide(volume2) != 0)
             goto checkRight;
-        as<IntCell>(intCell)->value = call.reg(a2);
+        as<IntCell>(intCell)->value = rightLevel;
         as<IntCell>(panSaved)->value = call.reg(v0);
         goto done;
     }
 checkRight:
-    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a1)));
+    call.leave(v0, static_cast<int64_t>(rightLevel.full()) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(a3) != 0)
         goto bothSides;
-    if (call.reg64(t1) != 0)
+    if (fourthVolume.full() != 0)
         goto bothSides;
 leftOnly:
     as<IntCell>(intCell)->value = call.reg(a1);
@@ -22178,7 +22183,7 @@ bothSides:
             goto rightLouder;
     }
     as<IntCell>(intCell)->value = call.reg(a1);
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, rightLevel, call.reg(v0)));
 leftLouder:
     if (call.reg64(a1) == 0)
     {
@@ -22192,14 +22197,14 @@ leftLouder:
     goto done;
 rightLouder:
     call.leave(v1, 0x5a);
-    as<IntCell>(intCell)->value = call.reg(a2);
+    as<IntCell>(intCell)->value = rightLevel;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), 0x5au));
-    if (call.reg64(a2) == 0)
+    if (rightLevel.full() == 0)
     {
         ctx->pc = 0x186d90;
         bozo_break(rdram, ctx, rt, 0x7);
     }
-    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), rightLevel);
 rightPan:
     lo2 = ctx->lo;
     call.leave64(v0, lo2);
@@ -44204,6 +44209,7 @@ TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
     {
         kSoundStopSound = 0x1869e0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSetSoundParamsA = 0x1bbd10, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kGustANow = 0x176e6c, kGustALength = 0x176ebc, kGustAStamped = 0x176ec4, kGustAPitch = 0x176ed4, kGustAVolume = 0x176f18, kGustBNow = 0x176f50, kGustBLength = 0x176fa0, kGustBStamped = 0x176fa8, kGustBPitch = 0x176fb8, kGustBVolume = 0x176ffc, kSingleStopped = 0x177358, kPairFirstStopped = 0x177380, kPairStopped = 0x1773a4, kSingleSet = 0x1775e0, kPair8Started = 0x177648, kPair9Started = 0x1776a8, kPair1Started = 0x177714, kPair0Started = 0x177780, kPair4Started = 0x1777ec, kPair14Started = 0x177850, kPair3Started = 0x1778b4, kPair10Started = 0x177914, kStarted = 0x17793c, kPairFirstSet = 0x177980, kDone = 0x1779ac, kClearLoop = 0x176db8, kMark3Loop = 0x177118, kMark0Loop = 0x177198, kMark1Loop = 0x177210, kPanLoop = 0x177288
     };
+    const RegVar markCursor{call, v1}; // v1, role 2
     const RegVar markIndex{call, a0}; // a0, role 1
     const RegVar panPlayer{call, a0}; // a0, role 18,19,20
     const RegVar gameHiBase{call, a1}; // a1, role 2
@@ -44337,14 +44343,14 @@ TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
     if (static_cast<int64_t>(wide(viewCount)) > 0)
     {
         gameHiBase.setFull(call.reg64(a2));
-        call.move(v1, sp);
+        markCursor.setFull(call.reg64(sp));
         while (true)
         {
     clearLoop:
             {
-                call.write<uint32_t>(call.reg(v1), 0);
+                call.write<uint32_t>(markCursor, 0);
                 const uint32_t nextMarkIndex = markIndex + 1;
-                const uint32_t nextMarkAt = call.reg(v1) + 4;
+                const uint32_t nextMarkAt = markCursor + 4;
                 const uint32_t viewCount2 = fieldAt<&Camera::viewCount>(gameHiBase + 0x4b0);
                 moreMarks = static_cast<int64_t>(wide(nextMarkIndex)) < static_cast<int64_t>(wide(viewCount2));
                 call.leave(v0, moreMarks);
@@ -45700,6 +45706,10 @@ TMB_ROUTINE(0x181b60, "updateAmbientSound__19AmbientSoundManager", calls, none)
     {
         kEvaluateStreamState = 0x1818f0, kEvaluateSFXState = 0x181928, kUpdateStream = 0x1819c8, kUpdateAmbientFadeoutState = 0x1829e0, kFadeBattleMusicIn = 0x182bf0, kUpdateRhythmFadeoutState = 0x182d40, kSetState = 0x184ca8, kUpdateSFXStreamingSound = 0x184cf8, kUpdateInteriorSFXStreamingSound = 0x1850a0, kUpdateErrantLoops = 0x185cb0, kSoundStopSound = 0x1869e0, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kSndPlayVAGStreamByLocCB = 0x1bc728, kSndContinueVAGStream = 0x1bc7c0, kSndSetReverbDepth = 0x1bcc10, kFontSpritePrintCenteredXY = 0x1c44d8, kMathfManhatDist = 0x1dbb28, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kSprintf = 0x21d6f0, kErrantLoopsUpdated = 0x181ba0, kReverbSet = 0x181c04, kReverbCleared = 0x181c54, kStreamUpdated = 0x181d3c, kStreamEvaluated = 0x181d4c, kLevel3StreamUpdated = 0x181d6c, kLevel3StreamEvaluated = 0x181d78, kIndexedStreamUpdated = 0x181d94, kIndexedStreamEvaluated = 0x181dac, kLevel20StreamUpdated = 0x181dc4, kLevel20StreamEvaluated = 0x181dd0, kSfx6e0Updated = 0x181dfc, kSfx6e0Evaluated = 0x181e08, kSfxA00Updated = 0x181e20, kSfxA60Updated = 0x181e38, kSfxPickEvaluated = 0x181e44, kSfxAc0Updated = 0x181e54, kSfxAc0Evaluated = 0x181e60, kSfxRepicked = 0x181e90, kSfx9a0Updated = 0x181e9c, kSfx9a0Evaluated = 0x181ea8, kSfxB20Updated = 0x181eb0, kSfxB20Evaluated = 0x181ebc, kSfx820Updated = 0x181ec4, kSfx820Evaluated = 0x181ed0, kInteriorB80Updated = 0x181ed8, kInteriorB80Evaluated = 0x181ee4, kInterior880Updated = 0x181efc, kInterior8e0Updated = 0x181f14, kInteriorPickEvaluated = 0x181f20, kInterior940Updated = 0x181f30, kInterior940Evaluated = 0x181f3c, kInteriorRepicked = 0x181f70, kSfxCa0Updated = 0x181f80, kSfxCa0Evaluated = 0x181f8c, kInteriorD00Updated = 0x181f94, kSfxBe0Reset = 0x181fec, kSfxBe0Updated = 0x181ff4, kSfxBe0Evaluated = 0x182000, kSfx740Updated = 0x182008, kSfx740Evaluated = 0x182014, kInteriorC40Updated = 0x18201c, kLevel15Sfx740Updated = 0x18202c, kSfxLastEvaluated = 0x182038, kLevel16InteriorUpdated = 0x182048, kSfxDone = 0x182054, kStream640Updated = 0x182064, kStream640Evaluated = 0x182070, kStream690Updated = 0x18207c, kStream690Evaluated = 0x182088, kHunterMeasured = 0x18216c, kHunterBattleStamped = 0x18218c, kMeasured = 0x1821b4, kBattleStamped = 0x1821d4, kBattleNow = 0x182390, kRhythmStartStamped = 0x1823f0, kRhythmStarted = 0x182444, kRhythmContinued = 0x18246c, kRhythmContinueStamped = 0x182474, kRhythmChecked = 0x1824a8, kRhythmRestartStamped = 0x1824c0, kRhythmFadeNow = 0x18252c, kRhythmVolumeSet = 0x1825c0, kAmbientFadedOut = 0x1825cc, kRhythmFadedOut = 0x1825dc, kAmbientStartStamped = 0x1825fc, kAmbientStarted = 0x18264c, kAmbientContinued = 0x182674, kAmbientContinueStamped = 0x18267c, kAmbientChecked = 0x1826b0, kAmbientRestartStamped = 0x1826c8, kAmbientFadeNow = 0x182734, kAmbientVolumeSet = 0x1827c8, kBattleAmbientFaded = 0x1827f0, kBattleRhythmFaded = 0x1827fc, kBattleMusicFaded = 0x182804, kPlainAmbientStarted = 0x182874, kPlainAmbientChecked = 0x1828b0, kRhythmStopped = 0x1828dc, kAmbientStopped = 0x182900, kTrack7a8Stopped = 0x182924, kAmbientVolumeFormatted = 0x182940, kAmbientVolumePrinted = 0x182954, kRhythmVolumeFormatted = 0x182968, kVolumesPrinted = 0x18297c, kStreams = 0x181d30, kBattleCars = 0x1820d0, kBattlePlayers = 0x1820b8, kCountPlayers = 0x182298, kClearIds = 0x182990, kSfxLevel0 = 0x181df4, kSfxLevel2 = 0x181f78, kSfxLevel3 = 0x181f9c, kSfxLevel15 = 0x182024, kSfxLevel16 = 0x182040
     };
+    const RegVar livesCursor{call, a0}; // a0, role 78
+    const RegVar battleVehicle{call, a2}; // a2, role 53
+    const RegVar vehicleState{call, t0}; // t0, role 52
+    const RegVar theShell{call, t0}; // t0, role 57
     const RegVar randomPick{call, v0}; // v0, role 32,49
     const RegVar fieldCount{call, v0}; // v0, role 79,82,114,117,122,127,129,138,143,148,151
     const RegVar livesLeft{call, v0}; // v0, role 94
@@ -46384,8 +46394,8 @@ battleCars:
         state = as<Vehicle>(vehicle4)->state;
         const uint32_t gUseOnlyHunter = sdata->gUseOnlyHunter;
         call.leave(v0, gUseOnlyHunter);
-        call.leave(a2, vehicle4);
-        call.leave(t0, state);
+        battleVehicle = vehicle4;
+        vehicleState = state;
     }
     if (wide(state) != 2ull)
     {
@@ -46406,7 +46416,7 @@ battleCars:
         {
             const uint32_t cameraBase = call.reg(a3) + camerasOffset;
             const uint32_t cameraVehicleAt = cameraBase + call.reg(v0);
-            playerIndex = as<Vehicle>(call.reg(a2))->playerIndex;
+            playerIndex = as<Vehicle>(battleVehicle)->playerIndex;
             const uint32_t vehicle = element<&Camera::vehicle>(cameraVehicleAt + 0x42c0);
             // type: vehicle Vehicle
             playerIndex2 = as<Vehicle>(vehicle)->playerIndex;
@@ -46424,10 +46434,10 @@ battleCars:
     if (call.reg64(v0) == 0)
         goto distance;
     call.leave(a0, 5);
-    if (call.reg64(t0) == call.reg64(t1))
+    if (vehicleState.full() == call.reg64(t1))
     {
         {
-            const uint32_t driver = as<Vehicle>(call.reg(a2))->driver;
+            const uint32_t driver = as<Vehicle>(battleVehicle)->driver;
             // type: driver Driver
             drivingMode = as<Driver>(driver)->drivingMode;
             call.leave(v0, driver);
@@ -46442,7 +46452,7 @@ battleCars:
     }
     call.leave(v1, call.reg(a3) + gameHigh);
     // type: v1 TheGame 0x1b0000
-    if (call.reg64(t0) != call.reg64(s6))
+    if (vehicleState.full() != call.reg64(s6))
         goto nextCar;
     call.leave(v1, call.reg(a3) + camerasOffset);
     // type: v1 TheGame 0x14c0d0
@@ -46451,7 +46461,7 @@ hunterDistance:
     {
         const uint32_t playerOffset2 = battlePlayer << 2;
         const uint32_t cameraVehicleAt2 = call.reg(v1) + playerOffset2;
-        const uint32_t target2 = call.reg(a2) + 0x1d0;
+        const uint32_t target2 = battleVehicle + 0x1d0;
         const uint32_t vehicle2 = element<&Camera::vehicle>(cameraVehicleAt2 + 0x42c0);
         const uint32_t origin = vehicle2 + 0x1d0;
         call.leave(v0, playerOffset2);
@@ -46551,11 +46561,11 @@ nextPlayer:
     }
     call.leave(v0, sdata->gPlayInteractiveMusic);
 music:
-    call.leave(t0, sdata->shell);
+    theShell = sdata->shell;
     if (call.reg64(v0) == 0)
         goto noInteractiveMusic;
     {
-        const uint32_t shellHi3 = call.reg(t0) + 0x18000u;
+        const uint32_t shellHi3 = theShell + 0x18000u;
         gameMode2 = fieldAt<&ShellInfo::gameMode>(shellHi3 + 0x235c);
         call.leave(v0, 7);
         call.leave(v1, 6);
@@ -46578,7 +46588,7 @@ music:
     }
 countEntries:
     {
-        shellHi4 = call.reg(t0) + 0x18000u;
+        shellHi4 = theShell + 0x18000u;
         gameMode3 = fieldAt<&ShellInfo::gameMode>(shellHi4 + 0x2360);
         call.leave(v0, shellHi4);
         call.leave(v1, gameMode3);
@@ -46588,9 +46598,9 @@ countEntries:
     {
         {
             const uint32_t gameMode4 = fieldAt<&ShellInfo::gameMode>(shellHi4 + 0x235c);
-            const uint32_t playerLivesAt = call.reg(t0) + 0x1a370u;
+            const uint32_t playerLivesAt = theShell + 0x1a370u;
             call.leave64(v0, 0x1a370ull);
-            call.leave(a0, playerLivesAt);
+            livesCursor = playerLivesAt;
             call.leave(a2, gameMode4);
             call.leave(a3, 4);
         }
@@ -46600,7 +46610,7 @@ countEntries:
     countPlayers:
             if (call.reg64(a2) != call.reg64(a3))
             {
-                call.leave(v0, element<&ShellInfo::playerLives>(call.reg(a0)));
+                call.leave(v0, element<&ShellInfo::playerLives>(livesCursor));
             }
             else
             {
@@ -46609,7 +46619,7 @@ countEntries:
             {
                 const uint32_t playerCount = as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->playerCount;
                 const uint32_t isAlive = int64_t(0) < static_cast<int64_t>(livesLeft.full());
-                const uint32_t nextLivesAt = call.reg(a0) + 4;
+                const uint32_t nextLivesAt = livesCursor + 4;
                 entriesLeft = call.reg(v1) - 0x1;
                 const uint32_t playerCount5 = isAlive + playerCount;
                 as<AmbientSoundManagerUpdateAmbientSoundFrame>(call.sp())->playerCount = playerCount5;
@@ -46723,7 +46733,7 @@ interactiveLevel:
     if (wide(fewerThan2Players) != 0)
     {
         {
-            const uint32_t shellHi5 = call.reg(t0) + 0x18000u;
+            const uint32_t shellHi5 = theShell + 0x18000u;
             shellGameMode = call.read<uint32_t>(shellHi5 + 0x235c);
             call.leave64(v0, 0x18000ull);
             call.leave(a0, shellGameMode);
@@ -47343,6 +47353,8 @@ TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
     {
         kUnloadShellSoundBanks = 0x180688, kLoadVehicleAndSpWeaponSoundBank = 0x1806e0, kLoadAISpWeaponSoundBank = 0x181098, kSoundUpdate = 0x1869b8, kSndBankLoadByLoc = 0x1bb2d8, kSndResolveBankXREFS = 0x1bb680, kSndStopAllSounds = 0x1bb9f0, kSndInitVAGStreamingEx = 0x1bc578, kFileCdSearchFile = 0x1c3148, kInformProgressBar = 0x1fc8d0, kCdPrepare = 0x211f50, kCdReady = 0x2124b8, kPrint = 0x21d1c8, kStopped = 0x17ed6c, kUpdated = 0x17ed74, kShellUnloaded = 0x17ed88, kStreamingReady = 0x17eda4, kCdPrepared = 0x17edac, kCdNotReadyPrinted = 0x17ede0, kCdPolled = 0x17ede8, kExplosLooking = 0x17ee08, kExplosSearched = 0x17ee14, kExplosLoaded = 0x17ee28, kExplosCounted = 0x17ee44, kGenWeapnLooking = 0x17ee58, kGenWeapnSearched = 0x17ee64, kGenWeapnLoaded = 0x17ee78, kGenWeapnCounted = 0x17ee98, kPickupsLooking = 0x17eea8, kPickupsSearched = 0x17eeb4, kPickupsLoaded = 0x17eec8, kPickupsCounted = 0x17eee8, kSrvoclnkLooking = 0x17eef8, kSrvoclnkSearched = 0x17ef04, kSrvoclnkLoaded = 0x17ef18, kSrvoclnkCounted = 0x17ef38, kGenVehicLooking = 0x17ef48, kGenVehicSearched = 0x17ef54, kGenVehicLoaded = 0x17ef68, kGenVehicCounted = 0x17ef88, kEnergyLooking = 0x17ef98, kEnergySearched = 0x17efa4, kEnergyLoaded = 0x17efb4, kEnergyCounted = 0x17efd4, kGenEngsLooking = 0x17f038, kGenEngsSearched = 0x17f044, kGenEngsLoaded = 0x17f058, kGenEngsCounted = 0x17f078, kVehicleLoaded = 0x17f0c8, kVehicleCounted = 0x17f104, kVehicleMode7Loaded = 0x17f160, kVehicleMode7Counted = 0x17f19c, kVehicleOtherLoaded = 0x17f1f0, kVehicleOtherCounted = 0x17f22c, kAiWeaponLoaded = 0x17f288, kAiWeaponCounted = 0x17f2c4, kSuburbsLooking = 0x17f324, kSuburbsSearched = 0x17f330, kSuburbsLoaded = 0x17f344, kSuburbsCounted = 0x17f360, kSuburbsPedsLooking = 0x17f370, kSuburbsPedsSearched = 0x17f37c, kSuburbsPedsLoaded = 0x17f38c, kJunkyardLooking = 0x17f3c4, kJunkyardSearched = 0x17f3d0, kJunkyardLoaded = 0x17f3e4, kJunkyardCounted = 0x17f400, kJunkyardPedsLooking = 0x17f410, kJunkyardPedsSearched = 0x17f41c, kJunkyardPedsLoaded = 0x17f42c, kFreewayLooking = 0x17f464, kFreewaySearched = 0x17f470, kFreewayLoaded = 0x17f484, kFreewayCounted = 0x17f4a0, kFreewayPedsLooking = 0x17f4b0, kFreewayPedsSearched = 0x17f4bc, kFreewayPedsLoaded = 0x17f4cc, kPrison1Looking = 0x17f504, kPrison1Searched = 0x17f510, kPrison1Loaded = 0x17f524, kPrison1Counted = 0x17f540, kPrison2Looking = 0x17f550, kPrison2Searched = 0x17f55c, kPrison2Loaded = 0x17f570, kPrison2Counted = 0x17f58c, kPrisonPedsLooking = 0x17f5a0, kPrisonPedsSearched = 0x17f5ac, kPrisonPedsLoaded = 0x17f5bc, kMiniIsleLooking = 0x17f5f4, kMiniIsleSearched = 0x17f600, kMiniIsleLoaded = 0x17f614, kMiniIsleCounted = 0x17f630, kMiniIslePedsLooking = 0x17f640, kMiniIslePedsSearched = 0x17f64c, kMiniIslePedsLoaded = 0x17f65c, kMiniShipLooking = 0x17f694, kMiniShipSearched = 0x17f6a0, kMiniShipLoaded = 0x17f6b4, kMiniShipCounted = 0x17f6d0, kMiniShipPedsLooking = 0x17f6e0, kMiniShipPedsSearched = 0x17f6ec, kMiniShipPedsLoaded = 0x17f6fc, kRooftopsLooking = 0x17f728, kRooftopsSearched = 0x17f734, kCityLooking = 0x17f75c, kCitySearched = 0x17f768, kCityLoaded = 0x17f77c, kCityCounted = 0x17f798, kCityPedsLooking = 0x17f7a8, kCityPedsSearched = 0x17f7b4, kCityPedsLoaded = 0x17f7c4, kFwayLoopLooking = 0x17f7f0, kFwayLoopSearched = 0x17f7fc, kDeath1Looking = 0x17f820, kDeath1Searched = 0x17f82c, kDeath2Looking = 0x17f850, kDeath2Searched = 0x17f85c, kDeath3Looking = 0x17f880, kDeath3Searched = 0x17f88c, kDeath4Looking = 0x17f8b0, kDeath4Searched = 0x17f8bc, kDeath5Looking = 0x17f8e0, kDeath5Searched = 0x17f8ec, kDeath6Looking = 0x17f914, kDeath6Searched = 0x17f920, kDeath6Loaded = 0x17f934, kDeath6Counted = 0x17f950, kDeath6PedsLooking = 0x17f960, kDeath6PedsSearched = 0x17f96c, kDeath6PedsLoaded = 0x17f97c, kMinionLooking = 0x17f9e8, kMinionSearched = 0x17f9f4, kMinionLoaded = 0x17fa08, kMinionCounted = 0x17fa28, kStadiumLooking = 0x17fa40, kStadiumSearched = 0x17fa4c, kLevelBankLoaded = 0x17fa5c, kLevelBankCounted = 0x17fa78, kHeliBossLooking = 0x17fac8, kHeliBossSearched = 0x17fad4, kHeliBossLoaded = 0x17fae8, kHeliBossCounted = 0x17fb04, kRoofBossLooking = 0x17fb20, kRoofBossSearched = 0x17fb2c, kRoofBossLoaded = 0x17fb40, kRoofBossCounted = 0x17fb5c, kRoofBossPedsLooking = 0x17fb70, kRoofBossPedsSearched = 0x17fb7c, kRoofBossPedsLoaded = 0x17fb8c, kRoofBossPedsCounted = 0x17fbac, kResolved = 0x17fbb4, kCdPoll = 0x17edd8, kRetryExplos = 0x17ee00, kRetryGenWeapn = 0x17ee50, kRetryPickups = 0x17eea0, kRetrySrvoclnk = 0x17eef0, kRetryGenVehic = 0x17ef40, kRetryEnergy = 0x17ef90, kRetryGenEngs = 0x17f030, kVehicleLoop = 0x17f0b0, kVehicleMode7Loop = 0x17f148, kVehicleOtherLoop = 0x17f1d8, kAiWeaponLoop = 0x17f270, kRetrySuburbs = 0x17f318, kRetrySuburbsPeds = 0x17f368, kRetryJunkyard = 0x17f3b8, kRetryJunkyardPeds = 0x17f408, kRetryFreeway = 0x17f458, kRetryFreewayPeds = 0x17f4a8, kRetryPrison1 = 0x17f4f8, kRetryPrison2 = 0x17f548, kRetryPrisonPeds = 0x17f598, kRetryMiniIsle = 0x17f5e8, kRetryMiniIslePeds = 0x17f638, kRetryMiniShip = 0x17f688, kRetryMiniShipPeds = 0x17f6d8, kRetryRooftops = 0x17f720, kRetryCity = 0x17f750, kRetryCityPeds = 0x17f7a0, kRetryFwayLoop = 0x17f7e8, kRetryDeath1 = 0x17f818, kRetryDeath2 = 0x17f848, kRetryDeath3 = 0x17f878, kRetryDeath4 = 0x17f8a8, kRetryDeath5 = 0x17f8d8, kRetryDeath6 = 0x17f908, kRetryDeath6Peds = 0x17f958, kRetryMinion = 0x17f9e0, kRetryStadium = 0x17fa38, kRetryHeliBoss = 0x17fac0, kRetryRoofBoss = 0x17fb18, kRetryRoofBossPeds = 0x17fb68, kLevelSuburbs = 0x17f30c, kLevelJunkyard = 0x17f3a8, kLevelFreeway = 0x17f448, kLevelPrison = 0x17f4e8, kLevelRooftops = 0x17f718, kLevelCity = 0x17f744, kLevelFwayLoop = 0x17f7e0, kLevelDeath1 = 0x17f80c, kLevelDeath2 = 0x17f83c, kLevelDeath3 = 0x17f86c, kLevelDeath4 = 0x17f89c, kLevelDeath5 = 0x17f8cc, kLevelDeath6 = 0x17f8fc, kLevelStadium = 0x17f998, kLevelMiniShip = 0x17f678, kLevelMiniIsle = 0x17f5d8, kLevelRoofBoss = 0x17fa80
     };
+    const RegVar playMode{call, v1}; // v1, role 41
+    const RegVar theShell{call, a1}; // a1, role 42,54
     const RegVar streamingOpen{call, v0}; // v0, role 7
     const RegVar cdStatus{call, v0}; // v0, role 12
     const RegVar searchResult{call, v0}; // v0, role 14,18,22,26,30,34,42,78,82,85,89,92,96,99,103,107,110,114,117,121,124,126,130,133,135,137,139,141,143,145,149,154,158,164,168,172
@@ -48049,19 +48061,19 @@ energyCounted:
         const uint32_t gameHi = game + 0x1a8000u;
         gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
         call.leave(v0, 1);
-        call.leave(v1, gameMode);
+        playMode = gameMode;
         call.leave(a0, 4);
     }
     if (wide(gameMode) == 4ull)
         goto vehicles;
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = playMode.full() == call.reg64(v0);
         call.leave(v0, 2);
         if (c)
             goto vehicles;
     }
     {
-        const bool c = call.reg64(v1) == call.reg64(v0);
+        const bool c = playMode.full() == call.reg64(v0);
         call.leave(v0, 0x10000);
         if (c)
             goto vehiclesShellOffset;
@@ -48093,13 +48105,13 @@ genEngsLoaded:
         if (call.callGuest(8, kInformProgressBar, kGenEngsCounted, {argIn(a0, generalBanks6)})) return;
     }
 genEngsCounted:
-    call.leave(a1, sdata->shell);
+    theShell = sdata->shell;
 vehicles:
     call.leave(v0, 0x10000);
 vehiclesShellOffset:
     {
         const uint64_t shellHiOffset = call.reg64(v0) | 0x8000ull;
-        shellHi3 = call.reg(a1) + static_cast<uint32_t>(shellHiOffset);
+        shellHi3 = theShell + static_cast<uint32_t>(shellHiOffset);
         gameMode2 = fieldAt<&ShellInfo::gameMode>(shellHi3 + 0x235c);
         call.leave(v0, 7);
         call.leave(v1, shellHi3);
@@ -48124,7 +48136,7 @@ vehiclesShellOffset:
         {
     vehicleLoop:
             {
-                const uint32_t shellHi4 = call.reg(a1) + shellPartOffset;
+                const uint32_t shellHi4 = theShell + shellPartOffset;
                 // type: aiCarAt ShellInfo 0x18000
                 const uint32_t carOffset = vehicleIndex << 2;
                 const uint32_t aiCarAt = shellHi4 + carOffset;
@@ -48325,7 +48337,7 @@ vehiclesShellOffset:
                 const uint32_t nextBankIdAt3 = bankIdSlot + 4;
                 call.leave(v0, moreCars3);
                 call.leave(v1, shellHi12);
-                call.leave(a1, shell5);
+                theShell = shell5;
                 call.leave(s2, nextCar3);
                 call.leave(s4, nextBankIdAt3);
             }
@@ -48335,7 +48347,7 @@ vehiclesShellOffset:
         }
     }
     {
-        const uint32_t shellHi13 = call.reg(a1) + 0x18000u;
+        const uint32_t shellHi13 = theShell + 0x18000u;
         numAiCars3 = fieldAt<&ShellInfo::numAiCars>(shellHi13 + 0x2368);
         call.leave(v0, shellHi13);
         call.leave(v1, numAiCars3);
@@ -48352,7 +48364,7 @@ vehiclesShellOffset:
         {
     aiWeaponLoop:
             {
-                const uint32_t shellHi14 = call.reg(a1) + shellPartOffset;
+                const uint32_t shellHi14 = theShell + shellPartOffset;
                 // type: aiCarAt5 ShellInfo 0x18000
                 const uint32_t carOffset4 = carIndex << 2;
                 const uint32_t aiCarAt5 = shellHi14 + carOffset4;
@@ -51413,6 +51425,10 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     {
         kGetVehicleFromName = 0x130e48, kPlayVehicleSkid = 0x16ffd8, kUpdateVehicleSkid = 0x170138, kPlayVehicleCollision = 0x170288, kTerminateAxleSmashing = 0x172400, kUpdateAxleSmashing = 0x172408, kUpdatePrisonFence = 0x172518, kSetState = 0x184ca8, kSoundStopSound = 0x1869e0, kTerminateLoop = 0x186a10, kSndPlaySoundVolPanPMPBA = 0x1bb8d0, kSndPlaySoundVolPanPMPBCB = 0x1bb918, kSndSoundIsStillPlayingCB = 0x1bba90, kSndSetSoundParamsA = 0x1bbd10, kAnimationGetCurrentFrame = 0x1be048, kMathfRand = 0x1dc248, kTimerGetFieldCount = 0x1f6a48, kDpsub = 0x217fb0, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDpcmp = 0x218540, kLitodp = 0x218590, kDptoli = 0x218648, kFptodp = 0x219b38, kNow38 = 0x16b848, kAge38ToDouble = 0x16b854, kAge38Compared = 0x16b864, kSound38Set = 0x16b884, kSound38Stopped = 0x16b894, kNow34 = 0x16b8b8, kAge34ToDouble = 0x16b8c4, kAge34Compared = 0x16b8d4, kSound34Set = 0x16b8f4, kSound34Stopped = 0x16b904, kFrame = 0x16b944, kPreacherNow = 0x16b960, kPreacherStamped = 0x16b9a0, kPreacherDelay = 0x16b9b0, kPreacherSoundPicked = 0x16b9c8, kPreacherPlayed = 0x16b9e4, kFrameSoundPicked = 0x16ba08, kFrameParamPicked = 0x16ba18, kFramePlayed = 0x16ba34, kField410ToDouble = 0x16ba4c, kField410Compared = 0x16ba5c, kLoop50Stamped = 0x16ba74, kLoop50Started = 0x16bab0, kLoop50Set = 0x16bae4, kLoop54Stamped = 0x16baf8, kLoop54Started = 0x16bb34, kLoop54Now = 0x16bb5c, kLoop54Set = 0x16bbb8, kLoop58Stamped = 0x16bbcc, kLoop58Started = 0x16bc08, kLoop58Set = 0x16bc3c, kLoop50Stopped = 0x16bca4, kLoop50StopStamped = 0x16bcac, kLoop54Stopped = 0x16bcd4, kLoop54StopStamped = 0x16bcdc, kLoop58FadeNow = 0x16bce8, kLoop58Faded = 0x16bd54, kLoop58Stopped = 0x16bd80, kIdleSpeedToDouble = 0x16be60, kIdleSpeedDivided = 0x16be70, kIdleParamScaled = 0x16be80, kIdleParamToInt = 0x16be88, kIdleGapToDouble = 0x16be98, kIdleTopToDouble = 0x16bea4, kIdleTopGap = 0x16beb4, kIdleFraction = 0x16bec0, kIdleVolumeToDouble = 0x16becc, kIdleVolumeScaled = 0x16bed8, kIdleVolumeToInt = 0x16bee0, kIdleLoopStarted = 0x16bf24, kIdleLoopSet = 0x16bf54, kIdleRandomChance = 0x16bfcc, kIdleRandomSide = 0x16c000, kIdleRandomSoundPicked = 0x16c020, kIdleRandomParamPicked = 0x16c030, kIdleRandomPlayed = 0x16c04c, kIdleLoopStopped = 0x16c078, kSkidStarted = 0x16c13c, kSkidUpdated = 0x16c154, kSkidStopped = 0x16c180, kStreamNow = 0x16c19c, kStreamFirstStamped = 0x16c1c4, kStreamSecondStamped = 0x16c208, kStreamDelay = 0x16c248, kStreamFirstStarted = 0x16c274, kStreamSecondStarted = 0x16c2a4, kStreamDefaultStarted = 0x16c2d4, kPrisonLowPlayed = 0x16c34c, kPrisonMidPlayed = 0x16c384, kPrisonHighPlayed = 0x16c3a8, kLevel16LowPlayed = 0x16c3ec, kLevel16MidPlayed = 0x16c424, kLevel16HighPlayed = 0x16c448, kLevel4LowPlayed = 0x16c494, kLevel4HighPlayed = 0x16c4b4, kStateEntryPlayed = 0x16c524, kLoop68SpeedToDouble = 0x16c5d4, kLoop68Divided = 0x16c5e4, kLoop68Scaled = 0x16c5f4, kLoop68ToInt = 0x16c5fc, kLoop68Started = 0x16c63c, kLoop68Set = 0x16c66c, kLoop68Stopped = 0x16c698, kState8Or4Played = 0x16c704, kCollisionNow = 0x16c720, kCollisionStamped = 0x16c72c, kCollisionGapToDouble = 0x16c738, kCollisionGapCompared = 0x16c748, kCollisionPlayed = 0x16c75c, kMinionFound = 0x16c7f4, kMinionStamped = 0x16c830, kFenceUpdated = 0x16c8ac, kAxleUpdated = 0x16c8c4, kFenceIdle = 0x16c8d8, kAxleTerminated = 0x16c900, kDropToDouble = 0x16c918, kDropCompared = 0x16c928, kLandNow = 0x16c95c, kAirTimeToDouble = 0x16c968, kAirTimeCompared = 0x16c978, kLandParam = 0x16c9a0, kLandPlayed = 0x16c9bc, kLandStatePlayed = 0x16ca58, kFlag80Param = 0x16ca74, kFlag80Played = 0x16ca90, kAirStamped = 0x16caa8, kMovePolled = 0x16cafc, kMoveXToDouble = 0x16cb10, kMoveXCompared = 0x16cb1c, kMoveYToDouble = 0x16cb2c, kMoveYCompared = 0x16cb38, kMoveZToDouble = 0x16cb48, kMoveZCompared = 0x16cb54, kMoveParam = 0x16cba4, kMoveStarted = 0x16cbcc, kMoveStopped = 0x16cc30, kStreamCopy = 0x16c1d8, kStreamCopyFirst = 0x16c1cc, kFenceNext = 0x16c870, kFenceLoop = 0x16c874
     };
+    const RegVar hitResultOffset{call, a0}; // a0, role 132
+    const RegVar idleRoll{call, a1}; // a1, role 62
+    const RegVar streamVehicle{call, a1}; // a1, role 75
+    const RegVar fenceIndex{call, a1}; // a1, role 116
     const RegVar fieldCount{call, v0}; // v0, role 2,8,18,21,32,36,39,42,49,52,53,110,111,115,172,173,188,206,223
     const RegVar compareResult{call, v0}; // v0, role 4,10,31,175,203,208,229,232,235
     const RegVar randomValue{call, v0}; // v0, role 22,26,86,120,239
@@ -52409,9 +52425,9 @@ idleLoopSet:
 idleRandom:
     if (call.callGuest(8, kMathfRand, kIdleRandomChance, {argIn(a1, 0x1e)})) return;
 idleRandomChance:
-    call.move(a1, v0);
+    idleRoll.setFull(call.reg64(v0));
     call.leave(v0, 1);
-    if (call.reg64(a1) != 1ull)
+    if (idleRoll.full() != 1ull)
     {
         call.leave(s0, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
         // type: s0 Vehicle
@@ -52425,7 +52441,7 @@ idleRandomChance:
         call.leave(v1, 0x150000);
         call.leave(a0, viewCount);
     }
-    if (wide(viewCount) != call.reg64(a1))
+    if (wide(viewCount) != idleRoll.full())
     {
         call.move(s3, s4);
     }
@@ -52620,13 +52636,13 @@ streamNow:
      if (call.callGuest(8, kTimerGetFieldCount, kStreamFirstStamped)) return;
 streamFirstStamped:
     as<VehicleSound>(vehicleSoundSaved)->soundStreamStamp = fieldCount;
-    call.leave(a1, as<VehicleSound>(vehicleSoundSaved)->soundVehicle);
+    streamVehicle = as<VehicleSound>(vehicleSoundSaved)->soundVehicle;
     // type: a1 Vehicle
 streamCopyFirst:
     {
         const uint32_t game2 = sdata->game;
         // type: a1 Vehicle
-        const uint64_t vehiclePosXY = call.read<uint64_t>(call.reg(a1) + 0x1d0);
+        const uint64_t vehiclePosXY = call.read<uint64_t>(streamVehicle + 0x1d0);
         const uint32_t shortStream2 = game2 + streamFieldOffset;
         call.leave(v0, shortStream2);
         call.leave64(a0, vehiclePosXY);
@@ -52636,7 +52652,7 @@ streamCopy:
     // type: v0 StreamingSound
     as<StreamingSound>(call.reg(v0))->positionXY = call.reg64(a0);
     // type: a1 Vehicle
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x1d8)); // block copy
+    call.leave64(v1, call.read<uint64_t>(streamVehicle + 0x1d8)); // block copy
     call.write<uint64_t>(call.reg(v0) + 0x38, call.reg64(v1)); // block copy
     goto streamDone;
 streamSecond:
@@ -53283,20 +53299,20 @@ fenceLevel:
     }
     call.leave(a1, 0x19);
     call.leave(a2, 0x27df);
-    call.leave(a0, 0x1150);
+    hitResultOffset = 0x1150;
     goto fenceLoop;
 fenceNext:
-    call.leave(a1, call.reg(a1) + 1);
+    fenceIndex = call.reg(a1) + 1;
 fenceLoop:
     // type: a3 Vehicle
-    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s7)));
-    hitResultAt = call.reg(a3) + call.reg(a0);
+    call.leave(v0, static_cast<int64_t>(fenceIndex.full()) < static_cast<int64_t>(call.reg64(s7)));
+    hitResultAt = call.reg(a3) + hitResultOffset;
     // type: v1 HitResult
     if (call.reg64(v0) == 0)
         goto axleCheck;
     hit = static_cast<uint64_t>(static_cast<int8_t>(as<HitResult>(hitResultAt)->hit));
     call.leave64(v0, hit);
-    call.leave(a0, call.reg(a0) + 0x40);
+    call.leave(a0, hitResultOffset + 0x40);
     if (hit == 0)
     {
         if (call.checkpoint(32, kFenceNext)) return;
@@ -53304,7 +53320,7 @@ fenceLoop:
     }
     surface = as<HitResult>(hitResultAt)->surface;
     call.leave(v0, surface);
-    call.leave(a1, call.reg(a1) + 1);
+    call.leave(a1, fenceIndex + 1);
     if (wide(surface) != call.reg64(a2))
     {
         if (call.checkpoint(32, kFenceLoop)) return;

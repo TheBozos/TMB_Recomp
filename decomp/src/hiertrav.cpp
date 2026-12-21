@@ -101,6 +101,8 @@ TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
     {
         kHierAnimTransNode = 0x1d3ec8, kHierBurnManKludge = 0x1d4188, kHierLightNode = 0x1d4210, kHierKillLocator = 0x1d4390, kHierParticleNode = 0x1d4498, kHierScaleNode = 0x1d45c8, kHierCtrlNode = 0x1d4ab8, kPktAddVu1ObjAsm = 0x1eaae8, kPktLinkAlphaObjAsm = 0x1eaf84, kTexmActivateTextureAsm = 0x1fb9f0, kSkeletonTraverse = 0x2017b8, kFlushCache = 0x223820, kAfterHierKillLocator = 0x1d5318, kAfterHierBurnManKludge = 0x1d5378, kAfterSkeletonTraverse = 0x1d5430, kAfterTexmActivateTextureAsm = 0x1d553c, kAfterPktAddVu1ObjAsm1 = 0x1d55b0, kAfterFlushCache = 0x1d55d8, kAfterPktAddVu1ObjAsm2 = 0x1d56d0, kAfterPktLinkAlphaObjAsm = 0x1d5708, kAfterHierCtrlNode = 0x1d5a6c, kAfterHierAnimTransNode = 0x1d5a84, kAfterHierLightNode = 0x1d5b28, kAfterHierParticleNode = 0x1d5b40, kAfterHierScaleNode = 0x1d5b9c, kNextNode = 0x1d5278, kLinkAlpha = 0x1d552c, kTextureLoop = 0x1d5644, kMipTagLoop = 0x1d5670, kLodLoop = 0x1d5858, kFinish = 0x1d5320, kPopStack = 0x1d5a00, kSetLodFlag = 0x1d5270, kTransformNode = 0x1d5358, kBurnManMatrixLoaded = 0x1d5370, kTransformCull = 0x1d5380, kTransformVisible = 0x1d53cc, kTransformPush = 0x1d53e4, kObjectNode = 0x1d5418, kAlphaList = 0x1d547c, kObjectFlags = 0x1d549c, kObjectDraw = 0x1d54bc, kObjectBounds = 0x1d54fc, kObjectBoundsSaved = 0x1d5508, kObjectQueue = 0x1d551c, kAddVu1Obj = 0x1d554c, kSameContext = 0x1d5590, kQueueObj = 0x1d55a8, kKickDma = 0x1d55d0, kKickDmaTadr = 0x1d5608, kUploadTextures = 0x1d5638, kTexturesQueued = 0x1d568c, kQueueObjTextured = 0x1d56c8, kObjectDone = 0x1d5728, kSwitchNode4 = 0x1d5738, kSwitchNode20 = 0x1d5750, kMatrixNode = 0x1d5770, kMatrixPush = 0x1d57c0, kLodNode = 0x1d5808, kLodRanges = 0x1d5834, kLodPush = 0x1d58c8, kLodNext = 0x1d58ec, kTranslateNode = 0x1d5914, kTranslatePush = 0x1d593c, kListNode19 = 0x1d5988, kListNode13 = 0x1d59c4, kPopNext = 0x1d5a44, kPopDone = 0x1d5a54, kCtrlNode = 0x1d5a5c, kAnimTransNode = 0x1d5a74, kAnimTransPush = 0x1d5ad8, kLightNode = 0x1d5b18, kLightCall = 0x1d5b20, kParticleNode = 0x1d5b30, kParticleCall = 0x1d5b38, kLoadMatrix = 0x1d5b48, kScaleNode = 0x1d5b84, kScalePush = 0x1d5bc4
     };
+    const RegVar currentNodeId{call, t6}; // t6, role 1
+    const RegVar lodEntryAt{call, t6}; // t6, role 31
     const RegVar drawBits{call, v0}; // v0, role 16
     const RegVar clipFlags{call, v0}; // v0, role 19
     const RegVar matDepthIndex{call, v0}; // v0, role 56
@@ -370,7 +372,7 @@ nextNode:
         nodeKind.setFull(opcode);
         call.leave(t0, nodeWord);
         call.leave(t1, secondWord);
-        call.leave(t6, nodeId);
+        currentNodeId = nodeId;
     }
     if (opcode == 0)
         goto objectNode;
@@ -413,10 +415,10 @@ nextNode:
     call.leave(v0, 9);
     if (nodeKind.full() == call.reg64(a2))
         goto scaleNode;
-    call.leave(a0, call.reg(t6) - 0x1d4c);
+    call.leave(a0, currentNodeId - 0x1d4c);
     if (nodeKind.full() == call.reg64(v0))
     {
-        call.leave(v0, call.reg(t6) - 0x1d6b);
+        call.leave(v0, currentNodeId - 0x1d6b);
         if (static_cast<int64_t>(call.reg64(a0)) < 0)
             goto afterHierKillLocator;
         if (static_cast<int64_t>(call.reg64(v0)) >= 0)
@@ -1066,7 +1068,7 @@ lodRanges:
     call.leave(t2, 0 + 0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d584c))
         call.leaveQuad(v0, &vf[6]);
-    call.leave(t6, currentNode + 0x20);
+    lodEntryAt = currentNode + 0x20;
     lodDistance = call.reg(v0);
 lodLoop:
     // type: s0 HierScratchpad
@@ -1082,9 +1084,9 @@ lodLoop:
         call.leave(v0, static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(call.reg64(t1)));
         if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
         nearOffset = bozo::fsub(ctx, lodDistance, rangeNear);
-        call.leave(a3, call.reg(t6) + 0x18);
+        call.leave(a3, lodEntryAt + 0x18);
         rangeSpan = bozo::fsub(ctx, rangeFar, rangeNear);
-        call.leave(t7, call.reg(t6) + 0x18);
+        call.leave(t7, lodEntryAt + 0x18);
         rangeFraction = bozo::fdiv(ctx, nearOffset, rangeSpan);
         call.leave(a2, 1);
         nodeFade = bozo::fsub(ctx, fullFade, rangeFraction);
@@ -1097,7 +1099,7 @@ lodLoop:
         {
             nodeFade = bozo::fsub(ctx, fullFade, nodeFade);
             currentNode = as<hierlod>(call.reg(t7) - 0x38)->range1Child;
-            call.leave(a3, call.reg(t6) + 8);
+            call.leave(a3, lodEntryAt + 8);
         }
     lodPush:
         // type: s1 HierStack

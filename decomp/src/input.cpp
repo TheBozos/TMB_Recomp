@@ -2039,6 +2039,8 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     {
         kTimerGetFieldsLastFrame = 0x1f6a50, kHeldTimed = 0x1d7f18, kReleaseTimed = 0x1d7ff0
     };
+    const RegVar inputPage{call, a0}; // a0, role 2
+    const RegVar lgComboState{call, a0}; // a0, role 9
     const RegVar heldFields{call, v0}; // v0, role 61
     const RegVar releaseFields{call, v0}; // v0, role 73
     const RegVar descriptionOffset{call, v1}; // v1, role 4,11
@@ -2158,7 +2160,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
         }
         call.leave(v1, 0x18);
     }
-    call.leave(a0, 0x670000);
+    inputPage = 0x670000;
     descriptionOffset.setFull(bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(padArg), call.reg(v1)));
     {
         const uint32_t usbDeviceDescriptionBase = 0x670000u - 0x250;
@@ -2225,7 +2227,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
 secondFlags:
     call.leave(v0, 0x18);
 secondFlagsAt:
-    descriptionBase = call.reg(a0) - 0x250;
+    descriptionBase = inputPage - 0x250;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, padArgSaved, call.reg(v0)));
     {
         const uint32_t usbDeviceDescription3 = descriptionBase + call.reg(v0);
@@ -2329,7 +2331,7 @@ test10000:
 thirdFlags:
     call.leave(v0, 0x18);
 thirdFlagsAt:
-    descriptionBase = call.reg(a0) - 0x250;
+    descriptionBase = inputPage - 0x250;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, padArgSaved, call.reg(v0)));
     {
         const uint32_t usbDeviceDescription4 = descriptionBase + call.reg(v0);
@@ -2394,7 +2396,7 @@ thirdFlagsAt:
                 }
             }
             call.leave(v1, 0x18);
-            call.leave(a0, call.reg(a0) - 0x250);
+            call.leave(a0, inputPage - 0x250);
             descriptionOffset.setFull(bozo::mult(ctx->hi, ctx->lo, padArgSaved, 0x18u));
             {
                 const uint32_t usbDeviceDescription5 = call.reg(a0) + descriptionOffset;
@@ -2538,7 +2540,7 @@ heldTimed:
             pressBelow61 = static_cast<int64_t>(pressCount.full()) < 61;
             call.leave(v0, pressBelow61);
             call.leave(v1, 4);
-            call.leave(a0, lgCombo3);
+            lgComboState = lgCombo3;
             lgComboSlot = lgComboAt2;
         }
         if (wide(lgCombo3) == 4ull)
@@ -2554,7 +2556,7 @@ heldTimed:
             goto clearRelease;
         }
         call.leave(v0, static_cast<int64_t>(pressCount.full()) < 31);
-        if (call.reg64(a0) != 0)
+        if (lgComboState.full() != 0)
         {
             {
                 const bool c = call.reg64(v0) != 0;
@@ -2563,7 +2565,7 @@ heldTimed:
                     goto clearReleaseAt;
             }
             call.leave(v0, 5);
-            if (call.reg64(a0) != 5ull)
+            if (lgComboState.full() != 5ull)
             {
                 element<&GameBss::lgCombo>(lgComboSlot) = 0;
                 goto clearRelease;
@@ -2691,6 +2693,8 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
     {
         kSetLgLargeActuatorEffect = 0x1d9968, kInputStartLgLargeActuatorEffect = 0x1d9ab0, kInputStopLgLargeActuatorEffect = 0x1d9ac8, kSetActDirect205bb0 = 0x205bb0, kSent = 0x1d8200, kLgEffectSet = 0x1d8288
     };
+    const RegVar smallMotorLevel{call, t0}; // t0, role 1
+    const RegVar inputPage{call, t1}; // t1, role 3
     const RegVar directRowOffset{call, a0}; // a0, role 3
     const RegVar largeRowOffset{call, a0}; // a0, role 6
     const RegVar padRowOffset{call, a1}; // a1, role 2
@@ -2731,7 +2735,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
         const uint64_t largeMotor = call.reg64(a2) & 0xffull;
         call.leave(v0, useActuatorAt);
         call.leave(v1, useActuator2);
-        call.leave64(t0, smallMotor);
+        smallMotorLevel.setFull(smallMotor);
         padNumber.setFull(pad);
         padSaved = padNumber;
         largeMotorValue.setFull(largeMotor);
@@ -2758,7 +2762,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
             const uint32_t smallDurationAt = durationOffset + sym::actDuration.address;
             const uint32_t smallDirectAt = padRowOffset + actDirectBase;
             const uint32_t durationRowAt = sym::actDuration.address + durationOffset;
-            element<&GameBss::actDirect>(smallDirectAt) = call.reg(t0);
+            element<&GameBss::actDirect>(smallDirectAt) = smallMotorLevel;
             const uint32_t directRowAt = actDirectBase + padRowOffset;
             element<&GameBss::actDuration>(smallDurationAt) = 0;
             element<&GameBss::actDirect>(directRowAt + 0x1) = largeMotorSaved;
@@ -2773,7 +2777,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
     else
     {
         call.leave(a0, 6);
-        if (call.reg64(t0) != 0)
+        if (smallMotorLevel.full() != 0)
         {
             call.leave(v1, 0x670000);
             directRowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, padSaved, 6u));
@@ -2785,7 +2789,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
                 const uint32_t smallDurationAt2 = durationOffset2 + actDurationBase;
                 element<&GameBss::actDuration>(smallDurationAt2) = durationSaved;
                 const uint32_t smallDirectAt2 = directRowOffset + sym::actDirect.address;
-                element<&GameBss::actDirect>(smallDirectAt2) = call.reg(t0);
+                element<&GameBss::actDirect>(smallDirectAt2) = smallMotorLevel;
                 call.leave(v0, smallDurationAt2);
                 call.leave(v1, actDurationBase);
                 call.leave(a0, smallDirectAt2);
@@ -2795,7 +2799,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
         }
         else
         {
-            call.leave(t1, 0x670000);
+            inputPage = 0x670000;
         }
         call.leave(v0, 0x670000);
         if (largeMotorValue.full() != 0)
@@ -2814,7 +2818,7 @@ TMB_ROUTINE(0x1d80b8, "inputSetActuator__FiUcUci", calls, none)
             }
             if (wide(longerDuration) == 0)
                 goto send;
-            call.leave(v1, call.reg(t1) - 0x2f0);
+            call.leave(v1, inputPage - 0x2f0);
             largeRowOffset.setFull(bozo::mult(ctx->hi, ctx->lo, padSaved, call.reg(a0)));
             {
                 const uint32_t largeDirectBase = call.reg(v1) + 1;
@@ -2845,7 +2849,7 @@ sendAt:
         // padSlotMap;
         const uint32_t padPortMapAt = padWordOffset + padPortMapBase;
         const uint32_t padSlotMapAt = padWordOffset + sym::padSlotMap.address;
-        const uint32_t actDirectBase2 = call.reg(t1) - 0x2f0;
+        const uint32_t actDirectBase2 = inputPage - 0x2f0;
         const uint32_t padPortMap2 = element<&GameBss::padPortMap>(padPortMapAt);
         const uint32_t padSlotMap2 = element<&GameBss::padSlotMap>(padSlotMapAt);
         const uint32_t actDirectRowAt = sendRowOffset + actDirectBase2;
@@ -4111,6 +4115,7 @@ TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
     {
         kInputGetPadButtons = 0x1d8430, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputGetShellAnalogInput = 0x1d8c58, kPad0Done = 0x1d87c4, kPad1Done = 0x1d87d8, kShellAnalog = 0x1d8814, kHaveButtons = 0x1d898c, kHaveAnalog = 0x1d89cc, kEitherPad = 0x1d87e4, kOnePad = 0x1d87ec, kRemap = 0x1d8828, kKeyAbove0x100 = 0x1d886c, kKeyAbove0x800 = 0x1d8880, kKeyAbove0x2000 = 0x1d88a4, kKey0x100 = 0x1d88c0, kKey0x100Layout2 = 0x1d88d0, kKey0x200 = 0x1d88dc, kKey0x200Layout2 = 0x1d88f0, kKey0x400 = 0x1d88fc, kKey0x800 = 0x1d890c, kKey0x1000 = 0x1d8920, kKey0x2000 = 0x1d8930, kKey0x2000Layout2 = 0x1d8944, kKey0x4000 = 0x1d8950, kKey0x4000Layout2 = 0x1d8964, kKey0x8000 = 0x1d8970, kKey0x8000Layout2 = 0x1d8980, kButtons = 0x1d8984, kAnalog = 0x1d89c4, kNotPressed = 0x1d89d8, kReturnA0 = 0x1d89dc, kEpilogue = 0x1d89e0
     };
+    const RegVar buttonLayout{call, v1}; // v1, role 7
     const RegVar padReadyBase{call, v0}; // v0, role 2
     const RegVar padReadyAt{call, v0}; // v0, role 3
     const RegVar pad0Input{call, v0}; // v0, role 5
@@ -4269,7 +4274,7 @@ remap:
     alternateBase = call.reg(v0) - 0x3e0;
     alternateAt = padWordOffset + alternateBase;
     alternateButtons = element<&GameBss::alternateButtons>(alternateAt);
-    call.leave(v1, alternateButtons);
+    buttonLayout = alternateButtons;
     call.leave(v0, 0x800);
     if (wide(alternateButtons) == 0)
         goto buttons;
@@ -4350,8 +4355,8 @@ keyAbove0x2000:
     goto buttons;
 key0x100:
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave64(v1, call.reg64(v1) ^ 0x2ull);
+        const bool c = buttonLayout.full() != call.reg64(v0);
+        call.leave64(v1, buttonLayout.full() ^ 0x2ull);
         if (!c)
         {
             call.leave(key, 0x4000);

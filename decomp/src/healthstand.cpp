@@ -1142,6 +1142,7 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
     {
         kSoundPlayHealthStandSparky = 0x185d48, kParticleElectricArc = 0x1e74c0, kMuldi3 = 0x217ae8, kAfterMuldi31 = 0x136e8c, kAfterMuldi32 = 0x136eb8, kAfterMuldi33 = 0x136edc, kAfterMuldi34 = 0x136f04, kAfterParticleElectricArc1 = 0x137010, kAfterSoundPlayHealthStandSparky = 0x137034, kAfterMuldi35 = 0x13712c, kAfterParticleElectricArc2 = 0x137170, kNextArc = 0x137118, kNextStand = 0x136e58
     };
+    const RegVar arcCount{call, t0}; // t0, role 5
     const RegVar germProduct{call, v0}; // v0, role 5,7,9,11,25
     const RegVar arcLen{call, v0}; // v0, role 23
     const RegVar fadeCountdown{call, a0}; // a0, role 11
@@ -1294,7 +1295,7 @@ checkArc:
         const uint32_t x = as<HealthStand>(healthStandRecord + 0x60)->x;
         xBelowY = wide(x) < wide(y);
         call.leave(v0, xBelowY);
-        call.leave(t0, y);
+        arcCount = y;
     }
     if (wide(xBelowY) != 0)
     {
@@ -1319,7 +1320,7 @@ checkArc:
     call.leave(a1, 0x13);
     cornerA3 = as<HealthStand>(healthStandRecord + 0x60)->cornerA;
     call.leave(v1, cornerA3);
-    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), 0x13u));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, arcCount, 0x13u));
     {
         const uint32_t cornerB = as<HealthStand>(healthStandRecord + 0x60)->cornerB;
         const uint32_t cornerAOffset2 = cornerA3 << 4;
@@ -1340,15 +1341,15 @@ checkArc:
         call.leave(t2, cornerBAt);
         call.leave64(t3, colourB);
     }
-    if (static_cast<int64_t>(call.reg64(t0)) >= 0)
+    if (static_cast<int64_t>(arcCount.full()) >= 0)
     {
-        f[1] = call.reg(t0);
+        f[1] = arcCount;
         f[1] = bozo::ps2f::fromInt(f[1]);
          goto arc;
     }
     {
-        const uint32_t halved = call.reg(t0) >> 1;
-        const uint64_t lowBit = call.reg64(t0) & 0x1ull;
+        const uint32_t halved = arcCount >> 1;
+        const uint64_t lowBit = arcCount.full() & 0x1ull;
         const uint64_t halvedRounded = lowBit | wide(halved);
         {
             const uint32_t halfCountInt = static_cast<uint32_t>(halvedRounded);

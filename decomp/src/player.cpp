@@ -430,6 +430,7 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
     {
         kTogglePOV = 0x1082c8, kComboInit = 0x11c718, kComboUpdate = 0x11c750, kToggleWeaponDisplay = 0x13cc70, kPlayerCheckForBrakeDoubleTap = 0x1575b8, kPlayerCheckForTurboDoubleTap = 0x157878, kRtReturnToShell = 0x15bb58, kShellSetPlayerThatPaused = 0x168148, kUpdateOutOfTurboSound = 0x16aad8, kVehicleInitJump = 0x1abd80, kVehicleSaveAndClearPadFlags = 0x1af010, kInputSetActuator = 0x1d80b8, kInputIsCtlAvailable = 0x1d8418, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kInputUsingUSB = 0x1d8d70, kInputFixAnalogValue = 0x1d8da8, kInputScaleAnalogButton = 0x1d9148, kInputStartLgSmallActuatorEffect = 0x1d9870, kInputStopLgSmallActuatorEffect = 0x1d9900, kInputUsingTypeAWheel = 0x1d9bb0, kInputGetLogitechCombo = 0x1d9c00, kInputClearLogitechCombo = 0x1d9c18, kTimerGetFieldCount = 0x1f6a48, kViewToggleSplitScreen = 0x1fe348, kPadFound = 0x156840, kCtlChecked = 0x156858, kFieldsCounted = 0x156868, kPaused = 0x15687c, kPauseSet = 0x156884, kFlagsSaved = 0x15688c, kComboUpdated = 0x1568b0, kComboReset = 0x1568c0, kRead584 = 0x1568cc, kRead585 = 0x1568dc, kRead591 = 0x1568ec, kRead592 = 0x1568fc, kRead593 = 0x15690c, kRead594 = 0x15691c, kWheelChecked = 0x156934, kComboRead = 0x156948, kCombo1Cleared = 0x156984, kCombo2Cleared = 0x1569a4, kCombo34Cleared = 0x1569d4, kCombo5Cleared = 0x156a04, kJumped = 0x156aa4, kRead58e = 0x156acc, kRead58d = 0x156adc, kStick2 = 0x156b04, kUsb58e = 0x156b40, kUsb58d = 0x156ba0, kStick3 = 0x156bf0, kUsbDrift = 0x156c10, kRead586 = 0x156c48, kScaled58e = 0x156c80, kScaled58d = 0x156ce0, kRead586b = 0x156d38, kRead587 = 0x156d64, kRead58f = 0x156d74, kRead590 = 0x156d84, kStick3Aim = 0x156dac, kRead58c = 0x156de0, kBrakeTapped = 0x156dec, kScaled58c = 0x156e20, kTurboTapped = 0x156e7c, kRead58b = 0x156e94, kStick1Turbo = 0x156eac, kRead58bSquare = 0x156f00, kRead58bUp = 0x156f18, kReadTurboSound = 0x156f44, kTurboTappedSound = 0x156f54, kTurboSounded = 0x156f70, kEffectStarted = 0x156fd0, kEffectStopped = 0x156fe8, kRead58a = 0x157028, kRead588 = 0x157064, kRead588Up = 0x1570a4, kScaled588 = 0x1570d0, kScaled58a = 0x157124, kStick1 = 0x157188, kUsbReverse = 0x1571ac, kRead58aDown = 0x157204, kRumbled = 0x1572f4, kReadPov = 0x1573d0, kReadRight = 0x1573e0, kPovToggled = 0x15740c, kReadSplit = 0x157470, kSplitToggled = 0x1574b4, kReadWeaponDisplay = 0x1574c8, kWeaponDisplayToggled = 0x1574f0, kReadL1 = 0x157520, kReadL2 = 0x157530, kReadR1 = 0x157540, kReadR2 = 0x157550, kRead595 = 0x157570, kSplitToggled2 = 0x157594, kCombo1 = 0x156970, kCombo2 = 0x15698c, kCombo3 = 0x1569ac, kCombo4 = 0x1569b8, kCombo5 = 0x1569dc
     };
+    const RegVar buttonsByte1{call, v1}; // v1, role 35
     const RegVar playerPad{call, v0}; // v0, role 1
     const RegVar ctlAvailable{call, v0}; // v0, role 2
     const RegVar fieldCount{call, v0}; // v0, role 3
@@ -808,9 +809,9 @@ combo5:
         if (call.callGuest(8, kInputClearLogitechCombo, kCombo5Cleared, {argIn(a0, padPort7), argIn(a1, 4)})) return;
     }
 combo5Cleared:
-    call.leave(v1, as<Vehicle>(vehicleSaved)->padButtonsByte1);
+    buttonsByte1 = as<Vehicle>(vehicleSaved)->padButtonsByte1;
 checkShoulders:
-    if (call.reg64(v1) == 0)
+    if (buttonsByte1.full() == 0)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(vehicleSaved)->flags478Byte7)));
     }
@@ -846,7 +847,7 @@ checkShoulders:
 checkJump:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave64(v0, call.reg64(v1) & 0xffull);
+        call.leave64(v0, buttonsByte1.full() & 0xffull);
         if (c)
             goto noJump;
     }
@@ -2021,6 +2022,7 @@ TMB_ROUTINE(0x1575b8, "playerCheckForBrakeDoubleTap__7Vehicle", calls, none)
     {
         kPlayerTimeButtonPressed = 0x1577c8, kPlayerTimeButtonReleased = 0x157820, kInputGetPadType = 0x1d8470, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputFixAnalogValue = 0x1d8da8, kAnalogRead = 0x1575e4, kDigitalRead = 0x15760c, kStickRead = 0x157628, kPressTimed = 0x157660, kReleaseTimed = 0x1576a0, kPadTyped = 0x157704
     };
+    const RegVar controllerCombo{call, a0}; // a0, role 8
     const RegVar stickValue{call, v0}; // v0, role 7
     const RegVar stickLow{call, v0}; // v0, role 8
     const RegVar padType{call, v0}; // v0, role 19
@@ -2139,9 +2141,9 @@ released:
     }
     if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed, {argIn(a1, call.reg(a3) + 0x7c0), argIn(a2, call.reg(a3) + 0x7c4), argIn64(a0, thisCar.full()), argIn(a3, call.reg(a3) + 0x7db)})) return;
 releaseTimed:
-    call.leave(a0, as<Vehicle>(vehicleSaved)->controller);
+    controllerCombo = as<Vehicle>(vehicleSaved)->controller;
 checkDoubleTap:
-    brakeDoubleTap = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->brakeDoubleTap)));
+    brakeDoubleTap = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(controllerCombo)->brakeDoubleTap)));
     call.leave64(v0, brakeDoubleTap);
     if (brakeDoubleTap == 0)
     {
@@ -2178,7 +2180,7 @@ checkSet:
         goto done;
 doubleTap:
     {
-        as<Combo>(call.reg(a0))->brakeDoubleTapUsed = 1u;
+        as<Combo>(controllerCombo)->brakeDoubleTapUsed = 1u;
         const uint32_t combo2 = as<Vehicle>(vehicleSaved)->controller;
         // type: combo2 Combo
         const uint32_t padPort3 = as<Combo>(combo2)->padPort;
@@ -2281,6 +2283,7 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
     {
         kPlayerTimeButtonPressed = 0x1577c8, kPlayerTimeButtonReleased = 0x157820, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputFixAnalogValue = 0x1d8da8, kAnalogRead = 0x15789c, kDigitalRead = 0x1578c4, kStickRead = 0x1578e0, kPressTimed = 0x15790c, kReleaseTimed = 0x157948
     };
+    const RegVar controllerCombo{call, a0}; // a0, role 8
     const RegVar stickValue{call, v0}; // v0, role 7
     const RegVar turboHeld{call, v1}; // v1, role 6
     const RegVar turboPressed{call, s0}; // s0, role 1,2,3,4
@@ -2387,9 +2390,9 @@ released:
     }
     if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed, {argIn(a1, call.reg(a3) + 0x7b8), argIn(a2, call.reg(a3) + 0x7bc), argIn64(a0, thisCar.full()), argIn(a3, call.reg(a3) + 0x7d8)})) return;
 releaseTimed:
-    call.leave(a0, as<Vehicle>(self)->controller);
+    controllerCombo = as<Vehicle>(self)->controller;
 result:
-    turboDoubleTap = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->turboDoubleTap)));
+    turboDoubleTap = static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(controllerCombo)->turboDoubleTap)));
     call.leave64(v0, turboDoubleTap);
     turboHeld = 0 < turboPressed.full();
     if (turboDoubleTap != 0)
@@ -2397,7 +2400,7 @@ result:
         call.leave(v0, 1);
         if (turboHeld.full() == 0)
             goto done;
-        as<Combo>(call.reg(a0))->turboDoubleTapUsed = call.reg(v0);
+        as<Combo>(controllerCombo)->turboDoubleTapUsed = call.reg(v0);
     }
     else
     {

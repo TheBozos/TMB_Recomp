@@ -382,6 +382,7 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     {
         kBoundFAngle = 0x1bffc8, kSmoothCanIncreaseToMax = 0x1ee380, kSmoothCanDecreaseToMinusMax = 0x1ee3f0, kAfterBoundFAngle = 0x1ee4b8, kAfterSmoothCanIncreaseToMax = 0x1ee548, kAfterSmoothCanDecreaseToMinusMax = 0x1ee604
     };
+    const RegVar currentValueCell{call, v1}; // v1, role 9
     const RegVar canIncrease{call, v0}; // v0, role 7
     const RegVar canDecrease{call, v0}; // v0, role 9
     const RegVar smoothData{call, s0}; // s0, role 1
@@ -674,14 +675,14 @@ checkCapLow:
         as<FloatCell>(call.reg(v0))->value = f[0];
     }
 capped:
-    call.leave(v1, as<SmoothDat>(smoothDatSaved)->value);
+    currentValueCell = as<SmoothDat>(smoothDatSaved)->value;
     // type: v1 FloatCell
 step:
     {
          // type: v1 FloatCell
          // type: v0 FloatCell
         const uint32_t stepSpeed = as<FloatCell>(call.reg(v0))->value;
-        const uint32_t valueBeforeStep = as<FloatCell>(call.reg(v1))->value;
+        const uint32_t valueBeforeStep = as<FloatCell>(currentValueCell)->value;
         const uint32_t target2 = as<SmoothDat>(smoothDatSaved)->target;
         const uint32_t steppedValue = bozo::fadd(ctx, valueBeforeStep, stepSpeed);
         bozo::fcompare(ctx, bozo::ps2f::eq(steppedValue, target2));
@@ -693,7 +694,7 @@ step:
     if (bozo::fcond(ctx))
         goto arrived;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    oldValue = as<FloatCell>(call.reg(v1))->value;
+    oldValue = as<FloatCell>(currentValueCell)->value;
     f[0] = oldValue;
     if (bozo::fcond(ctx))
     {

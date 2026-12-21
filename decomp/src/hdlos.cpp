@@ -654,6 +654,7 @@ TMB_ROUTINE(0x1d0538, "hdWalkColGrid__Fv", calls, none)
     {
         kHdColGrid = 0x1d0988, kMathfSubVector = 0x1daf28, kFloorf = 0x2139b8, kMemset = 0x21d0b8, kClosestCleared = 0x1d0594, kDelta = 0x1d05b0, kColumnEdge = 0x1d0790, kRowEdge = 0x1d07fc, kPieceTested = 0x1d0928, kPiece = 0x1d0868
     };
+    const RegVar prevPoint{call, v1}; // v1, role 4,8
     const RegVar gridAt{call, v0}; // v0, role 4,6
     const RegVar pieceHit{call, v0}; // v0, role 9
     const RegVar morePieces{call, v0}; // v0, role 10
@@ -765,7 +766,7 @@ delta:
     else
     {
         hdPrevPt_4fbed02 = sdata->hdPrevPt_4fbed0;
-        call.leave(v1, hdPrevPt_4fbed02);
+        prevPoint = hdPrevPt_4fbed02;
         // type: v1 FVector
         prevX = std::bit_cast<uint32_t>(as<FVector>(hdPrevPt_4fbed02)->x);
         gridMinX = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minX);
@@ -787,12 +788,12 @@ clipY:
     if (!bozo::fcond(ctx))
     {
         // type: v1 FVector
-        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->y);
     }
     else
     {
         {
-            const uint32_t prevPtY = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
+            const uint32_t prevPtY = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->y);
             const uint32_t clipMinY = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minY);
             const uint32_t clipMaxY = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->maxY);
             const uint32_t toMinY = bozo::fsub(ctx, clipMinY, prevPtY);
@@ -882,7 +883,7 @@ clamp:
     {
         {
              // type: v1 FVector
-            const uint32_t colStartPrevX = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
+            const uint32_t colStartPrevX = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->x);
             const uint32_t startMinX = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->minX);
             const uint32_t startCellSizeX = std::bit_cast<uint32_t>(as<HierCollisionGrid>(gridAt)->cellSize);
             const uint32_t startOffX = bozo::fsub(ctx, colStartPrevX, startMinX);
@@ -967,7 +968,7 @@ clamp:
                 nextEdgeY = rowEdgeFrac;
             }
             call.leave(v0, colGrid2);
-            call.leave(v1, fVector2);
+            prevPoint = fVector2;
         }
         bozo::fcompare(ctx, bozo::ps2f::lt(f[5], nextEdgeY));
         cellFracStepY = bozo::fdiv(ctx, rowCellSize, rowAbsDeltaY);
@@ -1019,7 +1020,7 @@ capPiece:
         const uint32_t deltaX2 = as<HdWalkColGridFrame>(call.sp())->deltaX;
         const uint32_t pieceStartDy = bozo::fmul(ctx, f[4], segmentDeltaY);
          // type: v1 FVector
-        pieceStartBaseX = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
+        pieceStartBaseX = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->x);
         const uint32_t pieceEndDy = bozo::fmul(ctx, pieceEndFrac, segmentDeltaY);
         const uint32_t pieceStartDx = bozo::fmul(ctx, f[4], deltaX2);
         deltaZ = as<HdWalkColGridFrame>(call.sp())->deltaZ;
@@ -1037,19 +1038,19 @@ capPiece:
         const uint32_t startPosX = bozo::fadd(ctx, pieceStartBaseX, f[0]);
         const uint32_t pieceEndDz = bozo::fmul(ctx, pieceEndFrac, deltaZ);
         as<HdWalkColGridFrame>(call.sp())->pieceStartX = startPosX;
-        const uint32_t pieceStartBaseY = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
+        const uint32_t pieceStartBaseY = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->y);
         const uint32_t startPosY = bozo::fadd(ctx, pieceStartBaseY, f[5]);
         as<HdWalkColGridFrame>(call.sp())->pieceStartY = startPosY;
-        const uint32_t pieceStartBaseZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->z);
+        const uint32_t pieceStartBaseZ = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->z);
         const uint32_t startPosZ = bozo::fadd(ctx, pieceStartBaseZ, pieceStartDz);
         as<HdWalkColGridFrame>(call.sp())->pieceStartZ = startPosZ;
-        const uint32_t pieceEndBaseX = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->x);
+        const uint32_t pieceEndBaseX = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->x);
         const uint32_t endPosX = bozo::fadd(ctx, pieceEndBaseX, f[2]);
         as<HdWalkColGridFrame>(call.sp())->pieceEndX = endPosX;
-        const uint32_t pieceEndBaseY = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->y);
+        const uint32_t pieceEndBaseY = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->y);
         const uint32_t endPosY = bozo::fadd(ctx, pieceEndBaseY, f[6]);
         as<HdWalkColGridFrame>(call.sp())->pieceEndY = endPosY;
-        const uint32_t pieceEndBaseZ = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1))->z);
+        const uint32_t pieceEndBaseZ = std::bit_cast<uint32_t>(as<FVector>(prevPoint)->z);
         const uint32_t endPosZ = bozo::fadd(ctx, pieceEndBaseZ, pieceEndDz);
         as<HdWalkColGridFrame>(call.sp())->pieceEndZ = endPosZ;
         f[0] = endPosZ;

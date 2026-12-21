@@ -63,6 +63,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     {
         kFileReadf = 0x1c21d0, kMathfSetFVector = 0x1dc008, kMemcpy = 0x21d008, kPrintf = 0x21d1c8, kStrcpy = 0x21dcd0, kNamed = 0x153a78, kRead = 0x153a84, kMissingVec1 = 0x153ac4, kMissingVec2 = 0x153adc, kMissingReported = 0x153af4, kConversionReported = 0x153b38, kWrongVec1 = 0x153b6c, kWrongVec2 = 0x153b84, kWrongReported = 0x153ba8, kGroupsTrimmed = 0x153be4, kPointsTrimmed = 0x153c2c, kSpawnTrimmed = 0x153c5c, kPointsCopied = 0x153cc8, kOldSpawnCopied = 0x153d04, kSpawnCopied = 0x153d44, kClearMissing = 0x153aa8, kClearWrong = 0x153b50, kOldSpawnLoop = 0x153cf0, kGroupLoop = 0x153c08, kCheckVersion = 0x153afc, kWrongVersion = 0x153b40, kGroups = 0x153bb0, kGroupCount = 0x153bec, kSpawnCount = 0x153c34, kCopyGroup = 0x153c64, kSpawnCopy = 0x153d20, kNoSpawn = 0x153d4c, kNextGroup = 0x153d54, kDone = 0x153d5c, kEpilogue = 0x153d60
     };
+    const RegVar groupPointCount{call, v1}; // v1, role 15
     const RegVar readResult{call, v0}; // v0, role 3
     const RegVar clearedGroup{call, s0}; // s0, role 1,2,3,4
     const RegVar copyBytes{call, s0}; // s0, role 5,8
@@ -314,20 +315,20 @@ groupCount:
     pointsMsgPage = pointsStrings;
     spawnStrings = 0x4e0000;
     spawnMsgPage = spawnStrings;
-    call.leave(v1, as<PedPointFileGroup>(pedPointFileGroup)->pointCount);
+    groupPointCount = as<PedPointFileGroup>(pedPointFileGroup)->pointCount;
 groupLoop:
     {
         const uint32_t nextByte = pedPointFileGroup + 1;
-        const uint64_t readValue = call.reg64(v1);
+        const uint64_t readValue = groupPointCount.full();
         below49 = readValue < 0x31ull;
-        fieldAt<&PedAttractGroup::pointCount>(pedWorldManager) = call.reg(v1);
+        fieldAt<&PedAttractGroup::pointCount>(pedWorldManager) = groupPointCount;
         call.leave(v0, below49);
         fileCursor = nextByte;
         pedPointFileGroup = fileCursor;
     }
     if (wide(below49) == 0)
     {
-        if (call.callGuest(8, kPrintf, kPointsTrimmed, {argIn64(a1, call.reg64(v1) & 0xffull), argIn(a0, pointsMsgPage + 0x7548), argIn(a2, 0x30)})) return;
+        if (call.callGuest(8, kPrintf, kPointsTrimmed, {argIn64(a1, groupPointCount.full() & 0xffull), argIn(a0, pointsMsgPage + 0x7548), argIn(a2, 0x30)})) return;
     pointsTrimmed:
         // type: s1 TheGame 0x19e2e0
         fieldAt<&PedAttractGroup::pointCount>(pedWorldManager) = 0x30u;

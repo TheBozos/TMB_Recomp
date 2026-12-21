@@ -1776,6 +1776,7 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     {
         kSetFriction = 0x15a188, kInitCS = 0x15a400, kConfigBox = 0x15a4c8, kConfigPyramid = 0x15a8a0, kConfigCylinder = 0x15ab30, kSetCenterOfMass = 0x1ecfc8, kPrintf21d1c8 = 0x21d1c8, kAfterInitCS = 0x159f18, kAfterConfigCylinder = 0x159f94, kAfterSetFriction1 = 0x159fa4, kAfterConfigBox = 0x15a000, kAfterSetFriction2 = 0x15a010, kAfterSetCenterOfMass = 0x15a028, kAfterConfigPyramid = 0x15a050, kAfterSetFriction3 = 0x15a064, kAfterReport = 0x15a080
     };
+    const RegVar nodeKind{call, a0}; // a0, role 3
     const RegVar thisDebris{call, s1}; // s1, role 1
     uint32_t destructible = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1860,7 +1861,7 @@ afterInitCS:
         const uint32_t typeBelowLimit = wide(nodeType) < 0x1a92ull;
         call.leave(v0, typeBelowLimit);
         call.leave(v1, 0x1a91);
-        call.leave(a0, nodeType);
+        nodeKind = nodeType;
         call.leave(a1, hierhead2);
     }
     if (wide(nodeType) == 0x1a91ull)
@@ -1871,7 +1872,7 @@ afterInitCS:
         if (!c)
         {
             {
-                const bool c = call.reg64(a0) == 0x1a90ull;
+                const bool c = nodeKind.full() == 0x1a90ull;
                 call.leave(v0, 0x4e0000);
                 if (c)
                     goto cylinder;
@@ -1882,12 +1883,12 @@ afterInitCS:
         }
     }
     {
-        const bool c = call.reg64(a0) == 0x1a92ull;
+        const bool c = nodeKind.full() == 0x1a92ull;
         call.leave(v0, 0x1a93);
         if (c)
             goto box2;
     }
-    if (call.reg64(a0) == call.reg64(v0))
+    if (nodeKind.full() == call.reg64(v0))
         goto pyramid;
     // type: a1 hierhead
     call.leave(a1, as<hierhead>(call.reg(a1))->word);
@@ -2321,6 +2322,7 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     {
         kGetInteractive = 0x142d88, kInitFromDestructible = 0x159e90, kCreateInstance = 0x15a2f8, kGetExistingInstance = 0x15a348, kPlayRigidDebrisSoundBounce = 0x186348, kHdReparentCsGrid = 0x1c89e8, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollisionBodies = 0x1ed7a8, kResolveCollisionWorld = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kAfterMathfSetFVector1 = 0x15b048, kAfterApplyWorldForce = 0x15b054, kAfterTimerGetUpdateRate = 0x15b05c, kAfterResolveForces = 0x15b07c, kAfterMathfSetFVector2 = 0x15b0bc, kAfterMathfScaleVector = 0x15b118, kAfterDeltaTrans = 0x15b1b0, kAfterMathfCopyVector1 = 0x15b1c8, kAfterMathfCopyMatrix1 = 0x15b1d8, kAfterGetInteractive = 0x15b22c, kAfterGetExistingInstance = 0x15b238, kAfterCreateInstance = 0x15b24c, kAfterInitFromDestructible = 0x15b25c, kAfterResolveCollisionBodies = 0x15b284, kAfterResolveCollisionWorld = 0x15b2d0, kAfterPlayRigidDebrisSoundBounce = 0x15b330, kAfterMathfCopyVector2 = 0x15b390, kAfterMathfCopyMatrix2 = 0x15b3a0, kAfterHdReparentCsGrid = 0x15b3a8, kAfterClearForces = 0x15b3b0, kAfterCollide = 0x15b0a4, kNextPush = 0x15b0d0, kNextContact = 0x15b1e8
     };
+    const RegVar restTicks{call, v1}; // v1, role 24
     const RegVar updateRate{call, v0}; // v0, role 3
     const RegVar restBelow20{call, v0}; // v0, role 28
     const RegVar restBelow2{call, v0}; // v0, role 31
@@ -2725,7 +2727,7 @@ afterPlayRigidDebrisSoundBounce:
     f[0] = c1_64;
     bozo::fcompare(ctx, bozo::ps2f::lt(speedSq, c1_64));
     restCount2 = as<RigidDebris>(self)->restCount;
-    call.leave(v1, restCount2);
+    restTicks = restCount2;
     if (bozo::fcond(ctx))
     {
         restBelow20 = static_cast<int64_t>(wide(restCount2)) < 20;
@@ -2742,13 +2744,13 @@ afterPlayRigidDebrisSoundBounce:
         as<RigidDebris>(self)->restCount = call.reg(v0);
         goto afterMathfCopyMatrix2;
     }
-    restBelow2 = static_cast<int64_t>(call.reg64(v1)) < 2;
+    restBelow2 = static_cast<int64_t>(restTicks.full()) < 2;
     {
         const bool c = restBelow2.full() != 0;
         call.leave(v0, 1);
         if (!c)
         {
-            call.leave(v0, call.reg(v1) - 0x1);
+            call.leave(v0, restTicks - 0x1);
             as<RigidDebris>(self)->restCount = call.reg(v0);
             goto afterMathfCopyMatrix2;
         }

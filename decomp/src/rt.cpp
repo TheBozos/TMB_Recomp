@@ -91,6 +91,9 @@ TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
     {
         kCleanUpVehicles = 0x12fca8, kGameUpdate = 0x12fe28, kGameUpdateShadow = 0x130af8, kSavePlayerCodes = 0x134e58, kRtPauseRT = 0x15ba28, kRtTimeToReturnToShell = 0x15bb80, kHudUpdateHUDPosition = 0x15bd20, kHudUpdate = 0x15bd40, kCameraReset = 0x15bd60, kSkidMarksDraw = 0x169490, kUpdateLevelObjectSound = 0x17b380, kSoundUpdate = 0x1869b8, kMotionBlurInit = 0x1bcec8, kMotionBlurDrawOverlay = 0x1bd478, kAnimationRunGlobal = 0x1bfcb0, kFontDmaFontData = 0x1c3fb8, kHier2pFlushDma = 0x1d28f0, kHier2p = 0x1d29b0, kHier = 0x1d2ea0, kIeGsPutDrawEnv = 0x1d67a8, kIeGsSwapDBuffDc = 0x1d67f0, kIeGsSetHalfOffsetDc = 0x1d6848, kIeGs2CircuitOnOff = 0x1d6a68, kIeGsHalfTexelOffsetOnOff = 0x1d6a70, kInputUpdate = 0x1d7208, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kInputSetSpringSaturation = 0x1d91f0, kParticleUpdateRainViewport = 0x1e87a0, kParticlePrepDraw = 0x1e9178, kParticleClearBuffers = 0x1e92d8, kParticleDraw = 0x1e9540, kTimerEndOfRealTimeProcessing = 0x1f67f0, kTimerSetFrameStart = 0x1f6868, kTimer1Handler = 0x1f6888, kTimerWaitForMinUpdateRate = 0x1f6918, kTimerSetFieldsLastFrame = 0x1f6a58, kTexmPrepTexInfoZero = 0x1f91d0, kViewUpdate = 0x1fccb8, kViewGetDb = 0x1fdb68, kViewGetNumViews = 0x1fdb80, kViewGameIsInRearViewMode = 0x1fdbb0, kSceGsSyncV = 0x203b80, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kAfterViewGetNumViews1 = 0x15b48c, kAfterViewGetNumViews2 = 0x15b494, kAfterInit = 0x15b4a8, kAfterSceGsSyncV = 0x15b4c8, kAfterCameraReset = 0x15b4fc, kAfterTimerEndOfRealTimeProcessing1 = 0x15b510, kAfterTimer1Handler1 = 0x15b518, kAfterTimerWaitForMinUpdateRate1 = 0x15b520, kAfterTimerSetFieldsLastFrame = 0x15b528, kAfterTimerSetFrameStart = 0x15b538, kAfterInputUpdate1 = 0x15b540, kAfterInputGetPlayerPad = 0x15b584, kAfterInputGetInput = 0x15b590, kAfterViewGameIsInRearViewMode1 = 0x15b5d0, kAfterInputSetSpringSaturation = 0x15b600, kAfterViewGetDb1 = 0x15b634, kAfterViewGetDb2 = 0x15b644, kAfterTexmPrepTexInfoZero = 0x15b650, kAfterViewGetNumViews3 = 0x15b658, kAfterViewGetDb3 = 0x15b678, kAfterFlushCache = 0x15b684, kAfterSceGsSyncPath1 = 0x15b690, kAfterIeGsPutDrawEnv = 0x15b6b4, kAfterIeGs2CircuitOnOff = 0x15b6c4, kAfterIeGsSwapDBuffDc = 0x15b6d8, kAfterSceGsSyncPath2 = 0x15b6e4, kAfterIeGsHalfTexelOffsetOnOff = 0x15b700, kAfterIeGsSetHalfOffsetDc1 = 0x15b724, kAfterIeGsSetHalfOffsetDc2 = 0x15b748, kAfterViewUpdate1 = 0x15b750, kAfterHudUpdateHUDPosition1 = 0x15b76c, kAfterHier2pFlushDma = 0x15b788, kAfterHier = 0x15b798, kAfterParticlePrepDraw = 0x15b7a8, kAfterParticleClearBuffers = 0x15b7b0, kAfterViewUpdate2 = 0x15b7cc, kAfterHudUpdateHUDPosition2 = 0x15b7e4, kAfterHier2p1 = 0x15b7ec, kAfterViewUpdate3 = 0x15b7f4, kAfterViewUpdate4 = 0x15b818, kAfterHudUpdateHUDPosition3 = 0x15b830, kAfterHier2p2 = 0x15b838, kAfterViewUpdate5 = 0x15b840, kAfterAnimationRunGlobal1 = 0x15b858, kAfterSoundUpdate = 0x15b860, kAfterUpdateLevelObjectSound = 0x15b874, kAfterRtPauseRT = 0x15b890, kAfterRtTimeToReturnToShell1 = 0x15b898, kAfterUpdate = 0x15b8a8, kAfterParticleUpdateRainViewport = 0x15b8e0, kAfterParticleDraw = 0x15b8e8, kAfterUpdateShadow = 0x15b8f8, kAfterDraw = 0x15b90c, kAfterInputUpdate2 = 0x15b91c, kAfterViewGameIsInRearViewMode2 = 0x15b924, kAfterHudUpdate = 0x15b944, kAfterFontDmaFontData = 0x15b94c, kAfterDrawOverlay = 0x15b958, kAfterSceGsSyncPath3 = 0x15b98c, kAfterTimerEndOfRealTimeProcessing2 = 0x15b994, kAfterTimer1Handler2 = 0x15b99c, kAfterTimerWaitForMinUpdateRate2 = 0x15b9a4, kAfterRtTimeToReturnToShell2 = 0x15b9ac, kAfterSavePlayerCodes = 0x15b9d8, kAfterCleanUpVehicles = 0x15b9e0, kAfterAnimationRunGlobal2 = 0x15b9e8, kResetCamera = 0x15b4f0, kNextPlayerInput = 0x15b568, kNextSpring = 0x15b5f8, kNextView = 0x15b670, kNextFrame = 0x15b620, kPrimeTimer = 0x15b508, kInputChecked = 0x15b5a8, kNextPlayer = 0x15b5b0, kSpringViews = 0x15b5c8, kSpringPads = 0x15b5ec, kStartLoop = 0x15b610, kEvenFrameDb = 0x15b63c, kPrepTex = 0x15b648, kSwapBuffers = 0x15b6bc, kSwapped = 0x15b6dc, kHalfOffset = 0x15b6f8, kWholeOffset = 0x15b72c, kHudPosition = 0x15b764, kScene = 0x15b770, kFlushPair = 0x15b780, kDrawHier = 0x15b790, kParticlesPrepped = 0x15b7b4, kHudPosition1 = 0x15b7dc, kSecondPair = 0x15b7fc, kHudPosition3 = 0x15b828, kViewDrawn = 0x15b844, kAfterScene = 0x15b848, kUpdateGame = 0x15b8a0, kViewParticles = 0x15b8ac, kViewCounted = 0x15b938, kHud = 0x15b93c, kSkipView = 0x15b960, kViewDone = 0x15b964, kNoViews = 0x15b978, kFrameEnd = 0x15b984, kLeave = 0x15b9ec
     };
+    const RegVar theGame{call, a0}; // a0, role 19
+    const RegVar gameDataPage{call, a0}; // a0, role 93
+    const RegVar gameForViews{call, a1}; // a1, role 54
     const RegVar moreCameras{call, v0}; // v0, role 8
     const RegVar button100{call, v0}; // v0, role 19
     const RegVar inRearView{call, v0}; // v0, role 22,81
@@ -450,12 +453,12 @@ nextPlayerInput:
         }
     inputChecked:
         call.leave(a1, sdata->game);
-        call.move(a0, a1);
+        theGame.setFull(call.reg64(a1));
     }
 nextPlayer:
     {
         const uint32_t playerPlusOne = playerIndex + 1;
-        const uint32_t gameHi4 = call.reg(a0) + gameHiOffset;
+        const uint32_t gameHi4 = theGame + gameHiOffset;
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameHi4 + 0x3db8);
         playersLeft = static_cast<int64_t>(wide(playerPlusOne)) < static_cast<int64_t>(wide(playerCount2));
         call.leave(v1, gameHi4);
@@ -463,7 +466,7 @@ nextPlayer:
     }
     {
         const bool c = wide(playersLeft) != 0;
-        call.leave(v0, call.reg(a0) + gameHiOffset);
+        call.leave(v0, theGame + gameHiOffset);
         if (c)
         {
             if (call.checkpoint(32, kNextPlayerInput)) return;
@@ -742,11 +745,11 @@ afterUpdateLevelObjectSound:
 updateGame:
     if (call.callGuest(8, kGameUpdate, kAfterUpdate, {argIn(a0, sdata->game)})) return;
 afterUpdate:
-    call.leave(a1, sdata->game);
+    gameForViews = sdata->game;
 viewParticles:
     {
         const uint32_t viewOffset = viewIndex << 2;
-        const uint32_t viewVehicleBase = call.reg(a1) + 0x1b3dd4u;
+        const uint32_t viewVehicleBase = gameForViews + 0x1b3dd4u;
         // type: viewVehicleAt TheGame 0x1b3dd4
         const uint32_t viewVehicleAt = viewVehicleBase + viewOffset;
         const uint64_t view = viewIndex.full();
@@ -759,7 +762,7 @@ viewParticles:
     }
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
     {
-        const uint32_t vehicle2 = call.reg(v0) + call.reg(a1);
+        const uint32_t vehicle2 = call.reg(v0) + gameForViews;
         const uint32_t cs = as<Vehicle>(vehicle2)->cs;
         call.leave(v1, vehicle2);
         if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport, {argIn(a1, cs)})) return;
@@ -867,11 +870,11 @@ afterRtTimeToReturnToShell2:
          if (call.callGuest(8, kAnimationRunGlobal, kAfterAnimationRunGlobal2)) return;
     }
 afterAnimationRunGlobal2:
-    call.leave(a0, 0x250000);
+    gameDataPage = 0x250000;
 leave:
     {
         const uint64_t savedRa = as<RtMainFrame>(call.sp())->savedRa;
-        const uint32_t rtReturnBase2 = call.reg(a0) + 0x5b10;
+        const uint32_t rtReturnBase2 = gameDataPage + 0x5b10;
         const uint64_t savedFp = as<RtMainFrame>(call.sp())->savedFp;
         const uint32_t gRtReturn3 = element<&GameData::gRtReturn>(rtReturnBase2 + 0x8);
         const uint64_t savedS7 = as<RtMainFrame>(call.sp())->savedS7;
@@ -882,7 +885,7 @@ leave:
         const uint64_t savedS2 = as<RtMainFrame>(call.sp())->savedS2;
         const uint64_t savedS1 = as<RtMainFrame>(call.sp())->savedS1;
         const uint64_t savedS0 = as<RtMainFrame>(call.sp())->savedS0;
-        element<&GameData::gRtReturn>(call.reg(a0) + 0x5b10) = 0; // gRtReturn
+        element<&GameData::gRtReturn>(gameDataPage + 0x5b10) = 0; // gRtReturn
         call.leave(v0, gRtReturn3);
         call.leave(v1, rtReturnBase2);
         call.leave64(s0, savedS0);
@@ -921,6 +924,7 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
     {
         kRtReturnToShell = 0x15bb58, kShellSetPlayerThatPaused = 0x168148, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kAfterInputGetPlayerPad = 0x15ba70, kAfterInputGetInput = 0x15ba7c, kAfterShellSetPlayerThatPaused = 0x15baa4, kNextPlayer = 0x15ba68, kCount = 0x15ba50, kReleased = 0x15baac, kReloadGame = 0x15babc, kPlayerDone = 0x15bac0, kPlayersDone = 0x15bae0, kReturnReason2 = 0x15bb1c, kFinish = 0x15bb3c
     };
+    const RegVar theGame{call, a0}; // a0, role 7
     const RegVar pauseButton{call, v0}; // v0, role 3
     const RegVar cameraViews{call, v1}; // v1, role 1
     const RegVar pauseSelectSlot{call, s0}; // s0, role 1
@@ -1019,11 +1023,11 @@ released:
         element<&GameData::pauseSelect>(pauseSelectAt2) = 0;
     }
 reloadGame:
-    call.leave(a0, sdata->game);
+    theGame = sdata->game;
 playerDone:
     {
         const uint32_t playerPlusOne = playerIndex + 1;
-        const uint32_t cameraAt2 = call.reg(a0) + 0x14c0d0u;
+        const uint32_t cameraAt2 = theGame + 0x14c0d0u;
         const uint32_t viewCount = fieldAt<&Camera::viewCount>(cameraAt2 + 0x43e0);
         playersLeft = static_cast<int64_t>(wide(playerPlusOne)) < static_cast<int64_t>(wide(viewCount));
         call.leave(v0, playersLeft);
@@ -1041,7 +1045,7 @@ playersDone:
     if (pauseWanted.full() != 0)
     {
         {
-            const uint32_t gameHi = call.reg(a0) + 0x1a8000u;
+            const uint32_t gameHi = theGame + 0x1a8000u;
             gameMode = fieldAt<&TheGame::gameMode>(gameHi + 0x6650);
             const uint64_t savedRa = as<RtPauseRTFrame>(call.sp())->savedRa;
             call.leave(v0, gameHi);
@@ -1227,6 +1231,7 @@ TMB_ROUTINE(0x15bc68, "rtShutdown__Fv", calls, none)
     {
         kFreewayCleanupOnShutdown = 0x12e140, kGameTerminateAllBurningMen = 0x134d00, kSavePlayerState = 0x134d58, kJunkyardCleanupOnShutdown = 0x144fd0, kPrisonCleanupOnShutdown = 0x159920, kSuburbCleanupOnShutdown = 0x187510, kParticleKillAllFx = 0x1e7108, kAfterParticleKillAllFx = 0x15bc78, kAfterGameTerminateAllBurningMen = 0x15bc80, kAfterSavePlayerState = 0x15bc88, kLevel2Or3 = 0x15bcbc, kSuburb = 0x15bcd4, kFreeway = 0x15bcdc, kPrison = 0x15bcf4, kJunkyard = 0x15bd08, kOther = 0x15bd14
     };
+    const RegVar levelNumber{call, a0}; // a0, role 4
     const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
     switch (call.from)
     {
@@ -1267,7 +1272,7 @@ afterSavePlayerState:
         const uint32_t levelBelow2 = static_cast<int64_t>(wide(level)) < 2;
         call.leave(v0, levelBelow2);
         call.leave(v1, 1);
-        call.leave(a0, level);
+        levelNumber = level;
         call.leave(a1, game);
     }
     if (wide(level) == 1ull)
@@ -1279,20 +1284,20 @@ afterSavePlayerState:
     else
     {
         call.leave64(ra, as<RtShutdownFrame>(call.sp())->savedRa);
-        if (call.reg64(a0) == 0)
+        if (levelNumber.full() == 0)
             goto suburb;
          call.leave(sp, call.sp() + 0x10);
          return;
     }
 level2Or3:
     {
-        const bool c = call.reg64(a0) == call.reg64(v0);
+        const bool c = levelNumber.full() == call.reg64(v0);
         call.leave(v0, 3);
         if (c)
             goto freeway;
     }
     call.leave64(ra, as<RtShutdownFrame>(call.sp())->savedRa);
-    if (call.reg64(a0) == call.reg64(v0))
+    if (levelNumber.full() == call.reg64(v0))
         goto prison;
      call.leave(sp, call.sp() + 0x10);
      return;

@@ -550,6 +550,10 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
     };
     constexpr uint32_t kMemset = 0x21d0b8, kCorpsesCleared = 0x152e3c, kAccessoriesCleared = 0x152e4c,
                        kCorpseLoop = 0x152e58, kAccessoryLoop = 0x152e90;
+    const RegVar corpseFreeIndex{call, v0}; // v0, role 4
+    const RegVar accessoryFreeAt{call, v0}; // v0, role 6
+    const RegVar corpseFreeAt{call, v1}; // v1, role 3
+    const RegVar accessoryFreeIndex{call, v1}; // v1, role 5
     const uint32_t corpses = sym::CorpseStrategy_s_corpsePool, accessories = sym::CorpseStrategy_s_accessoryPool;
     switch (call.from)
     {
@@ -572,16 +576,16 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
         {
             const uint32_t corpseFreeEnd = corpses + 0x925d;
             [[fallthrough]];
-            call.leave(v0, 0x1d);
-            call.leave(v1, corpseFreeEnd);
+            corpseFreeIndex = 0x1d;
+            corpseFreeAt = corpseFreeEnd;
         }
     case kCorpseLoop:
         // v1 the byte, v0 its index.
         for (;;)
         {
-            call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(v0)));
-            call.leave(v1, call.reg(v1) - 1);
-            call.leave(v0, call.reg(v0) - 1);
+            call.write<uint8_t>(corpseFreeAt, static_cast<uint8_t>(corpseFreeIndex));
+            call.leave(v1, corpseFreeAt - 1);
+            call.leave(v0, corpseFreeIndex - 1);
             if (static_cast<int32_t>(call.reg(v0)) < 0)
                 break;
             if (call.checkpoint(32, kCorpseLoop))
@@ -593,17 +597,17 @@ TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
             as<CorpseStrategy_s_corpsePool>(corpseStrategy_s_corpsePool - 0x8000)->usedCount = 0;
             const uint32_t accessoryFreeEnd = accessories + 0x1e1d;
             [[fallthrough]];
-            call.leave(v0, accessoryFreeEnd);
-            call.leave(v1, 0x1d);
+            accessoryFreeAt = accessoryFreeEnd;
+            accessoryFreeIndex = 0x1d;
             call.leave(a0, accessoryPool);
         }
     case kAccessoryLoop:
         // v0 the byte, v1 its index.
         for (;;)
         {
-            call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(v1)));
-            call.leave(v0, call.reg(v0) - 1);
-            call.leave(v1, call.reg(v1) - 1);
+            call.write<uint8_t>(accessoryFreeAt, static_cast<uint8_t>(accessoryFreeIndex));
+            call.leave(v0, accessoryFreeAt - 1);
+            call.leave(v1, accessoryFreeIndex - 1);
             if (static_cast<int32_t>(call.reg(v1)) < 0)
                 break;
             if (call.checkpoint(32, kAccessoryLoop))
@@ -1427,6 +1431,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         int reg;
         uint32_t offset;
     } kFloats[] = {{25, 0x68}, {24, 0x60}, {23, 0x58}, {22, 0x50}, {21, 0x48}, {20, 0x40}};
+    const RegVar pointIndex{call, a0}; // a0, role 11
     const RegVar corpseBody{call, s1}; // s1, role 1
     const RegVar pointCursor{call, s2}; // s2
     uint32_t nextPoint = pointCursor; // what s2 holds (a resume re-enters here)
@@ -1569,7 +1574,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         [[fallthrough]];
     case kPoint5:
         call.leave(v0, call.read<uint32_t>(corpseSlot + 0x144));
-        call.leave(a0, 0);
+        pointIndex = 0;
         if (static_cast<int32_t>(call.reg(v0)) <= 0)
             break;
         {
@@ -1586,10 +1591,10 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         for (;;)
         {
             {
-                const uint32_t skidPlateEntry = call.reg(a1) + call.reg(a0);
+                const uint32_t skidPlateEntry = call.reg(a1) + pointIndex;
                 // type: v0 CorpseSlot 0x148
                 element<&CorpseSlot::pointActive>(call.reg(v0)) = 0;
-                nextIndex = call.reg(a0) + 1;
+                nextIndex = pointIndex + 1;
                 // type: skidPlateEntry CorpseSlot 0x17a
                 element<&CorpseSlot::pointSkidPlate>(skidPlateEntry) = 0;
                 call.leave(v1, skidPlateEntry);
@@ -1647,6 +1652,9 @@ TMB_ROUTINE(0x152268, "loadAnimConfig__10Pedestrian", calls, none)
         kRowLoop = 0x152338,
         kColumnLoop = 0x152348,
     };
+    const RegVar columnIndex{call, a1}; // a1, role 4
+    const RegVar rowIndex{call, a2}; // a2, role 5
+    const RegVar columnCount{call, t1}; // t1, role 4
     const RegVar rowCount{call, s0}; // s0, role 1,2
     const RegVar entryCursor{call, t0}; // t0
     auto *ctx = call.ctx;
@@ -1709,27 +1717,27 @@ read:
         call.leave(v0, static_cast<int64_t>(columnsByte) < 11 ? 1 : 0);
         if (call.reg(v0) == 0)
             call.leave(s1, 10);
-        call.leave(a2, 0);
+        rowIndex = 0;
         if (static_cast<int64_t>(rowCount.full()) <= 0)
             goto done;
         call.leave(v0, 0x240000);
-        call.move(t1, s1);
+        columnCount.setFull(call.reg64(s1));
         call.leave(t4, sym::Pedestrian_s_animConfig);
         call.move(t5, s0);
         call.leave(t3, 0x78);
         call.leave(t2, 0xc);
     }
 rowLoop:
-    call.leave(a1, 0);
-    call.leave(a3, call.reg(a2) + 1);
-    if (static_cast<int64_t>(call.reg64(t1)) > 0)
+    columnIndex = 0;
+    call.leave(a3, rowIndex + 1);
+    if (static_cast<int64_t>(columnCount.full()) > 0)
     {
     columnLoop:
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t2)));
-        call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a2), call.reg(t3)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, columnIndex, call.reg(t2)));
+        call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, rowIndex, call.reg(t3)));
         {
-            const uint32_t nextColumn = call.reg(a1) + 1;
-            columnBelowLimit = static_cast<int64_t>(wide(nextColumn)) < static_cast<int64_t>(call.reg64(t1)) ? 1 : 0;
+            const uint32_t nextColumn = columnIndex + 1;
+            columnBelowLimit = static_cast<int64_t>(wide(nextColumn)) < static_cast<int64_t>(columnCount.full()) ? 1 : 0;
             const uint32_t pedestrian_s_animConfig = call.reg(v0) + call.reg(v1) + call.reg(t4);
             // The entry copied: 8 bytes then 4 (the original's ldl/ldr, lwl/lwr, sdl/sdr, swl/swr).
             const uint64_t lo = as<PedAnimConfigEntry>(entryCursor)->lo;

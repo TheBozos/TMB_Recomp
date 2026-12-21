@@ -1600,15 +1600,16 @@ TMB_ROUTINE(0x1ea608, "pktAddPlaceHolderTex__FP9Vu1DmaPkt", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, cursor = 5
     };
+    const RegVar packet{call, a0}; // a0, role 1
     [[maybe_unused]] auto *ctx = call.ctx;
     call.leave(cursor, as<Vu1DmaPkt>(vu1DmaPkt)->cursor);
     call.leaveCopy(v1, 0);
     call.leave(v1, 0x10000000);
     tmb::decomp::lifted::st128(call, call.reg(cursor), &call.ctx->r[v1]);
     {
-        const uint32_t cursor2 = as<Vu1DmaPkt>(call.reg(a0))->cursor;
+        const uint32_t cursor2 = as<Vu1DmaPkt>(packet)->cursor;
         const uint32_t cursor3 = cursor2 + 0x10;
-        as<Vu1DmaPkt>(call.reg(a0))->cursor = cursor3;
+        as<Vu1DmaPkt>(packet)->cursor = cursor3;
         call.leave(v0, cursor3);
     }
     return;

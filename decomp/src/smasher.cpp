@@ -104,6 +104,8 @@ TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
     {
         kInitSmasherSound = 0x177d70, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToFrame = 0x1bdf90, kAnimationResetSpeed = 0x1be3a0, kAfterAnimationGetHandle1 = 0x1699f4, kAfterAnimationGetHandle2 = 0x169a08, kAfterAnimationSetToFrame = 0x169a2c, kAfterAnimationResetSpeed = 0x169a34, kAfterAnimationStart = 0x169a40, kNextCar = 0x169a60, kNextCar2 = 0x169a88
     };
+    const RegVar cameraCarCursor{call, v0}; // v0, role 9
+    const RegVar caughtCarCursor{call, v0}; // v0, role 11
     const RegVar carsLeft{call, v1}; // v1, role 7,9
     const RegVar secondAnimHandle{call, s1}; // s1, role 1
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -181,28 +183,28 @@ afterAnimationGetHandle2:
         }
     }
 clearCars:
-    call.leave(v0, self + 0xc);
+    cameraCarCursor = self + 0xc;
     call.leave(a1, self + 0x10);
     call.leave(a0, self + 0x44);
     call.leave(v1, 3);
     while (true)
     {
 nextCar:
-        element<&Smashers::cameraCars>(call.reg(v0)) = 0;
+        element<&Smashers::cameraCars>(cameraCarCursor) = 0;
         carsLeft = call.reg(v1) - 0x1;
-        call.leave(v0, call.reg(v0) - 0x4);
+        call.leave(v0, cameraCarCursor - 0x4);
         if (static_cast<int64_t>(carsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kNextCar)) return;
     }
-    call.leave(v0, call.reg(a1) + 0xc);
+    caughtCarCursor = call.reg(a1) + 0xc;
     call.leave(v1, 3);
     while (true)
     {
 nextCar2:
-        element<&Smashers::caughtCars>(call.reg(v0)) = 0;
+        element<&Smashers::caughtCars>(caughtCarCursor) = 0;
         carsLeft = call.reg(v1) - 0x1;
-        call.leave(v0, call.reg(v0) - 0x4);
+        call.leave(v0, caughtCarCursor - 0x4);
         if (static_cast<int64_t>(carsLeft.full()) < 0)
             break;
         if (call.checkpoint(32, kNextCar2)) return;
@@ -384,6 +386,7 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     {
         kDetachCamera = 0x115b38, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kVehicleStunCar = 0x1af4b8, kAnimationIsRunning = 0x1be660, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kAfterVehicleStunCar = 0x169d80, kAfterAnimationIsRunning = 0x169d98, kAfterInitTakeHitInfo = 0x169ddc, kAfterDispatchHit = 0x169e04, kAfterTransform = 0x169ed0, kAfterMathfAddVector = 0x169ee0, kAfterDetachCamera = 0x169efc, kCheckSlot = 0x169e14, kTakeSlot = 0x169dc8, kFindFree = 0x169e48
     };
+    const RegVar caughtCarCursor{call, v1}; // v1, role 8
     const RegVar animRunning{call, v0}; // v0, role 5
     const RegVar hitInfo{call, v0}; // v0, role 9
     const RegVar slotInRange{call, v0}; // v0, role 12,17
@@ -533,11 +536,11 @@ found:
         slotCursor = smashersSaved + 0x10;
         slot = slotCursor;
         call.leave(a0, 0);
-        call.move(v1, s0);
+        caughtCarCursor.setFull(call.reg64(s0));
         while (true)
         {
     findFree:
-            caughtCars3 = element<&Smashers::caughtCars>(call.reg(v1));
+            caughtCars3 = element<&Smashers::caughtCars>(caughtCarCursor);
             call.leave(v0, caughtCars3);
             freeSlot = call.reg(a0) + 1;
             if (wide(caughtCars3) == 0)
@@ -545,7 +548,7 @@ found:
                 if (call.checkpoint(32, kTakeSlot)) return;
                 goto takeSlot;
             }
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, caughtCarCursor + 4);
             slotInRange = static_cast<int64_t>(freeSlot.full()) < 4;
             slotCursor = slot + 4;
             slot = slotCursor;
@@ -651,6 +654,7 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
     {
         kReattachCamera = 0x115b28, kSmasherCheckForEscapedCars = 0x169f18, kUpdateSmasherSound = 0x178128, kAnimationStart = 0x1bde30, kAnimationResetSpeed = 0x1be3a0, kAnimationIsRunning = 0x1be660, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterTimerGetFieldsLastFrame1 = 0x169b14, kAfterAnimationResetSpeed = 0x169b34, kAfterAnimationStart1 = 0x169b40, kAfterAnimationIsRunning1 = 0x169b60, kAfterSmasherCheckForEscapedCars1 = 0x169b80, kAfterTimerGetFieldsLastFrame2 = 0x169b90, kAfterAnimationStart2 = 0x169bac, kAfterSmasherCheckForEscapedCars2 = 0x169bc8, kAfterTimerGetFieldsLastFrame3 = 0x169bd8, kAfterAnimationStart3 = 0x169bf4, kAfterSmasherCheckForEscapedCars3 = 0x169c0c, kAfterReattachCamera = 0x169c64, kAfterAnimationIsRunning2 = 0x169cb4, kAfterUpdateSmasherSound = 0x169d1c, kReleaseCar = 0x169c30, kFreeCar = 0x169c80
     };
+    const RegVar cameraCar{call, v1}; // v1, role 21
     const RegVar fieldsElapsed{call, v0}; // v0, role 4,11,15
     const RegVar animRunning{call, v0}; // v0, role 8,23
     const RegVar stateIndex{call, a0}; // a0, role 1
@@ -832,7 +836,7 @@ stateRelease:
     slotsLeft = 3;
 releaseCar:
     cameraCars = element<&Smashers::cameraCars>(slot);
-    call.leave(v1, cameraCars);
+    cameraCar = cameraCars;
     // type: v1 Vehicle
     if (wide(cameraCars) == 0)
     {
@@ -850,7 +854,7 @@ releaseCar:
             slotsLeft = slotsLeft - 0x1;
             goto releaseStep;
         }
-        hasCamera = as<Vehicle>(call.reg(v1))->hasCamera;
+        hasCamera = as<Vehicle>(cameraCar)->hasCamera;
         call.leave(v0, hasCamera);
         if (wide(hasCamera) == 0)
         {
@@ -858,7 +862,7 @@ releaseCar:
         }
         else
         {
-            if (call.callGuest(8, kReattachCamera, kAfterReattachCamera, {argIn(a1, as<Vehicle>(call.reg(v1))->viewIndex), argIn(a0, sdata->game)})) return;
+            if (call.callGuest(8, kReattachCamera, kAfterReattachCamera, {argIn(a1, as<Vehicle>(cameraCar)->viewIndex), argIn(a0, sdata->game)})) return;
         afterReattachCamera:
             element<&Smashers::cameraCars>(slot) = 0;
         }

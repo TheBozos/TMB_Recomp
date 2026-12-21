@@ -1227,6 +1227,7 @@ TMB_ROUTINE(0x1de7f0, "Sjis2Ascii__FPUc", calls, v0)
     using namespace memp_reg;
     enum : uint32_t { kSearch = 0x1de87c };
     constexpr uint32_t kSpecial = sym::ascii_special;
+    const RegVar specialIndex{call, a2}; // a2, role 2
     auto ascii = [&](uint32_t at) { return static_cast<uint32_t>(static_cast<int32_t>(call.read<int8_t>(at))); };
     if (call.from == 0)
     {
@@ -1268,15 +1269,15 @@ TMB_ROUTINE(0x1de7f0, "Sjis2Ascii__FPUc", calls, v0)
             call.move(v0, t1);
             return;
         }
-        call.leave(a2, 1);
+        specialIndex = 1;
     }
     else if (call.from != kSearch)
         return;
     for (;;)
     {
-        const uint32_t i = call.reg(a2);
+        const uint32_t i = specialIndex;
         call.leave(a1, kSpecial);
-        if (static_cast<int64_t>(call.reg64(a2)) >= 33)
+        if (static_cast<int64_t>(specialIndex.full()) >= 33)
             break;
         const uint32_t entry = kSpecial + (i << 2);
         // type: entry SjisCodeEntry
@@ -2613,6 +2614,8 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
 {
     using namespace memp_reg;
     enum : uint32_t { kLength = 0x1de8f0, kNext = 0x1de8f8, kConverted = 0x1de918 };
+    const RegVar outByteAt{call, v0}; // v0, role 5
+    const RegVar asciiChar{call, v1}; // v1, role 3
     const RegVar asciiDest{call, s2}; // s2, role 1
     const RegVar tablePage{call, s4}; // s4, role 1
     const RegVar charIndex{call, s1}; // s1
@@ -2655,9 +2658,9 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
         if (call.callGuest(8, draf_memCardSjis2Ascii, kConverted, {argIn64(a0, call.reg64(s0))}))
             return;
     converted:
-        call.move(v1, v0);
+        asciiChar.setFull(call.reg64(v0));
         call.leave(v0, asciiOut + index);
-        if (call.reg64(v1) == 0)
+        if (asciiChar.full() == 0)
         {
             // No ASCII form: ".Kanji." over the whole string, its nul at ascii + 7.
             {
@@ -2666,7 +2669,7 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
                 const uint64_t kanjiText = kanji;
                 call.write<uint64_t>(asciiOut, kanji);
                 const uint32_t nulAt = asciiOut + 7u;
-                call.leave(v0, nulAt);
+                outByteAt = nulAt;
                 call.leave(a1, kanjiTextAt);
                 charIndex = 7;
                 index = charIndex;
@@ -2677,12 +2680,12 @@ TMB_ROUTINE(0x1de8c0, "Sjis2AsciiString__FPUcPc", calls, none)
             return;
     next:
         call.leave(s0, call.reg(s0) + 2);
-        call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(v1)));
+        call.write<uint8_t>(outByteAt, static_cast<uint8_t>(asciiChar));
         charIndex = index + 1;
         index = charIndex;
     }
     call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.write<uint8_t>(call.reg(v0), 0);
+    call.write<uint8_t>(outByteAt, 0);
 }
 TMB_RESUMES(0x1de8c0, 0x1de8f0u, 0x1de8f8u, 0x1de918u);
 

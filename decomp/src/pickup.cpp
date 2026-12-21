@@ -459,13 +459,16 @@ TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
     };
     constexpr uint32_t kNext = 0x156458;
+    const RegVar slotCsCursor{call, v1}; // v1, role 1
+    const RegVar slotCursor{call, a0}; // a0, role 1
+    const RegVar entryWordCursor{call, a1}; // a1, role 1
     if (call.from == 0)
     {
         const uint32_t self = pickups;
-        call.move(a1, a0);
-        call.leave(v1, self + 0x4c);
+        entryWordCursor.setFull(call.reg64(a0));
+        slotCsCursor = self + 0x4c;
         call.leave(a3, 1);
-        call.leave(a0, self + 0x44);
+        slotCursor = self + 0x44;
         call.leave(a2, 0x68);
     }
     else if (call.from != kNext)
@@ -474,23 +477,23 @@ TMB_ROUTINE(0x156440, "ResetAllPickups__7Pickups", calls, none)
     {
         // type: a0 PickupSlot
         // type: v1 PickupSlot 0x8
-        call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+        call.leave(v0, call.read<uint32_t>(entryWordCursor));
         if (call.reg64(v0) != 0)
         {
-            suppressed = as<PickupSlot>(call.reg(a0))->suppressed;
+            suppressed = as<PickupSlot>(slotCursor)->suppressed;
             call.leave(v0, suppressed);
             if (wide(suppressed) == 0)
             {
-                cs = as<PickupSlot>(call.reg(v1) - 0x8)->cs;
+                cs = as<PickupSlot>(slotCsCursor - 0x8)->cs;
                 call.leave(v0, cs);
                 // type: v0 HierCsPool
                 as<HierCsPool>(cs)->drawMe = static_cast<uint8_t>(call.reg(a3));
             }
         }
-        call.leave(v1, call.reg(v1) + 0xc);
-        call.leave(a0, call.reg(a0) + 0xc);
+        call.leave(v1, slotCsCursor + 0xc);
+        call.leave(a0, slotCursor + 0xc);
         call.leave(a2, call.reg(a2) - 1);
-        call.leave(a1, call.reg(a1) + 4);
+        call.leave(a1, entryWordCursor + 4);
         if (static_cast<int32_t>(call.reg(a2)) < 0)
             return;
         if (call.checkpoint(32, kNext))
@@ -514,6 +517,12 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
         kLoadRegenTimes = 0x155ad8, kClear = 0x153dd0, kEntry = 0x153e18, kSlot = 0x153e48, kLoaded = 0x153e80
     };
     constexpr uint32_t kTwo = 0x40000000;
+    const RegVar slotOffset{call, v0}; // v0, role 2
+    const RegVar kindEpNodeCursor{call, a1}; // a1, role 1
+    const RegVar byTypeRowCursor{call, a1}; // a1, role 3
+    const RegVar entryIndex{call, a2}; // a2, role 3,6
+    const RegVar byTypeCountCursor{call, a3}; // a3, role 1
+    const RegVar regenCounterCursor{call, t0}; // t0, role 1
     uint32_t pickups = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -550,21 +559,21 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
         call.leave(v0, self + 0x4c);
         call.leave(a0, self + 0x44);
         call.leave(t4, self + 0x530);
-        call.leave(t0, self + 0x215c);
-        call.leave(a3, self + 0x2114);
-        call.move(a1, s0);
+        regenCounterCursor = self + 0x215c;
+        byTypeCountCursor = self + 0x2114;
+        kindEpNodeCursor.setFull(call.reg64(s0));
     }
     // type: t0 Pickups 0x215c
     // type: a1 Pickups
     // type: a3 Pickups 0x2114
 clear:
-    element<&Pickups::byTypeCount>(call.reg(a3)) = 0;
+    element<&Pickups::byTypeCount>(byTypeCountCursor) = 0;
     call.leave(a2, call.reg(a2) - 1);
-    element<&Pickups::kindEpNode>(call.reg(a1)) = 0;
-    call.leave(a3, call.reg(a3) + 4);
-    element<&Pickups::regenCounter>(call.reg(t0)) = 0;
-    call.leave(a1, call.reg(a1) + 4);
-    call.leave(t0, call.reg(t0) + 4);
+    element<&Pickups::kindEpNode>(kindEpNodeCursor) = 0;
+    call.leave(a3, byTypeCountCursor + 4);
+    element<&Pickups::regenCounter>(regenCounterCursor) = 0;
+    call.leave(a1, kindEpNodeCursor + 4);
+    call.leave(t0, regenCounterCursor + 4);
     if (static_cast<int32_t>(call.reg(a2)) >= 0)
     {
         if (call.checkpoint(32, kClear))
@@ -575,22 +584,22 @@ clear:
     call.move(t3, v1);
     call.move(t2, v0);
     call.move(t1, a0);
-    call.leave(a2, 0);
+    entryIndex = 0;
     call.leave(t5, 0xc);
     call.leave(t0, 0xffffffffu);
     call.leave(t4, 0x44);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, 0u, 0x44u));
 entry:
-    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(t5)));
+    slotOffset.setFull(bozo::mult(ctx->hi, ctx->lo, entryIndex, call.reg(t5)));
     {
-        const uint32_t nextEntry = call.reg(a2) + 1;
+        const uint32_t nextEntry = entryIndex + 1;
         const uint32_t byTypeRowAt = call.reg(v1) + call.reg(t6);
-        const uint32_t pickupSlot = call.reg(t1) + call.reg(v0);
+        const uint32_t pickupSlot = call.reg(t1) + slotOffset;
         // type: pickupSlot PickupSlot
-        const uint32_t pickupSlot3 = call.reg(t3) + call.reg(v0);
+        const uint32_t pickupSlot3 = call.reg(t3) + slotOffset;
         // type: pickupSlot3 PickupSlot 0x4
         as<PickupSlot>(pickupSlot)->suppressed = 0;
-        const uint32_t pickupSlot2 = call.reg(t2) + call.reg(v0);
+        const uint32_t pickupSlot2 = call.reg(t2) + slotOffset;
         // type: pickupSlot2 PickupSlot 0x8
         as<PickupSlot>(pickupSlot3 - 0x4)->kind = 0;
         as<PickupSlot>(pickupSlot2 - 0x8)->cs = 0;
@@ -598,25 +607,25 @@ entry:
         call.leave(v0, pickupSlot2);
         call.leave(v1, pickupSlot3);
         call.leave(a0, pickupSlot);
-        call.leave(a1, rowLastAt);
+        byTypeRowCursor = rowLastAt;
         call.leave(a2, 0x10);
         call.leave(a3, nextEntry);
     }
 slot:
-    call.write<uint32_t>(call.reg(a1), call.reg(t0));
+    call.write<uint32_t>(byTypeRowCursor, call.reg(t0));
     call.leave(a2, call.reg(a2) - 1);
-    call.leave(a1, call.reg(a1) - 4);
+    call.leave(a1, byTypeRowCursor - 4);
     if (static_cast<int32_t>(call.reg(a2)) >= 0)
     {
         if (call.checkpoint(32, kSlot))
             return;
         goto slot;
     }
-    call.move(a2, a3);
+    entryIndex.setFull(call.reg64(a3));
     {
-        const bool more = static_cast<int64_t>(call.reg64(a2)) < 105;
+        const bool more = static_cast<int64_t>(entryIndex.full()) < 105;
         call.leave(v0, more);
-        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(t4)));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, entryIndex, call.reg(t4)));
         if (more)
         {
             if (call.checkpoint(32, kEntry))
@@ -651,6 +660,8 @@ TMB_ROUTINE(0x1556c0, "KillPickups__7Pickups", calls, none)
         kSetFVector = 0x1dc008, kEntry = 0x155710, kCleared = 0x155740, kSlot = 0x155758
     };
     constexpr uint32_t kF20 = 0x80;
+    const RegVar byTypeListCursor{call, v0}; // v0, role 4
+    const RegVar byTypeCountCursor{call, v1}; // v1, role 4
     const RegVar noPickup{call, s2}; // s2, role 1
     const RegVar byTypeRows{call, s4}; // s4, role 1
     const RegVar byTypeStride{call, s5}; // s5, role 1
@@ -728,16 +739,16 @@ cleared:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, entryIndex, byTypeRowSize));
     call.leave(a1, entryIndex + 1);
     call.leave(a0, 0x10);
-    call.leave(v0, call.reg(v1) + byTypeListAtSaved);
+    byTypeListCursor = call.reg(v1) + byTypeListAtSaved;
     // type: v0 Pickups 0x530
-    call.move(v1, s3);
+    byTypeCountCursor.setFull(call.reg64(s3));
     // type: v1 Pickups 0x2114
 slot:
-    element<&Pickups::byTypeList>(call.reg(v0)) = noEntry;
+    element<&Pickups::byTypeList>(byTypeListCursor) = noEntry;
     call.leave(a0, call.reg(a0) - 1);
-    element<&Pickups::byTypeCount>(call.reg(v1)) = 0;
-    call.leave(v0, call.reg(v0) + 4);
-    call.leave(v1, call.reg(v1) + 4);
+    element<&Pickups::byTypeCount>(byTypeCountCursor) = 0;
+    call.leave(v0, byTypeListCursor + 4);
+    call.leave(v1, byTypeCountCursor + 4);
     if (static_cast<int32_t>(call.reg(a0)) >= 0)
     {
         if (call.checkpoint(32, kSlot))
@@ -914,6 +925,8 @@ TMB_ROUTINE(0x155590, "RegenPickup__7Pickupsi", calls, none)
     {
         kRand = 0x21d228, kEntry = 0x1555d0, kDrawn = 0x155634
     };
+    const RegVar kindOffset{call, a1}; // a1, role 1
+    const RegVar byTypeCountBase{call, t2}; // t2, role 1
     const RegVar listPosition{call, a3}; // a3
     const RegVar hiddenCount{call, s0}; // s0
     uint32_t numberGathered = hiddenCount; // what s0 holds (a resume re-enters here)
@@ -942,9 +955,9 @@ TMB_ROUTINE(0x155590, "RegenPickup__7Pickupsi", calls, none)
             self = static_cast<uint32_t>(selfArg);
             call.leave(v0, byTypeCount);
             call.leave(v1, typeCountAt);
-            call.leave(a1, typeOffset);
+            kindOffset = typeOffset;
             listPosition = 0;
-            call.leave(t2, byTypeCountAt);
+            byTypeCountBase = byTypeCountAt;
             hiddenCount = 0;
             numberGathered = hiddenCount;
             call.leave64(s1, selfArg);
@@ -959,7 +972,7 @@ entry:
     call.leave(a0, 0xc);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, listPosition, call.reg(v0)));
     {
-        const uint32_t listEntryAt = call.reg(t1) + call.reg(v1) + call.reg(a1);
+        const uint32_t listEntryAt = call.reg(t1) + call.reg(v1) + kindOffset;
         hidden2 = call.read<uint32_t>(listEntryAt);
         call.leave(v0, listEntryAt);
         call.leave(a2, hidden2);
@@ -976,7 +989,7 @@ entry:
     }
     {
         const bool shown = wide(drawMe) != 0;
-        call.leave(v1, call.reg(t2) + call.reg(a1));
+        call.leave(v1, byTypeCountBase + kindOffset);
         if (!shown)
         {
             {
@@ -984,7 +997,7 @@ entry:
                 const uint32_t gatheredAt = call.sp() + gatheredOffset;
                 const uint32_t gatheredCount = numberGathered + 1;
                 element<&PickupsRegenPickupFrame::hidden>(gatheredAt) = hidden2;
-                const uint32_t typeCountAt2 = call.reg(t2) + call.reg(a1);
+                const uint32_t typeCountAt2 = byTypeCountBase + kindOffset;
                 call.leave(v1, typeCountAt2);
                 hiddenCount = gatheredCount;
                 numberGathered = hiddenCount;
@@ -1074,6 +1087,7 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
         kGroupTestPointIsIn = 0x108c60, kNext = 0x156530, kFound = 0x156544
     };
     constexpr uint32_t kAttractorPoints = 0x155290;
+    const RegVar group{call, v1}; // v1, role 3
     const RegVar hideFlag{call, s2}; // s2, role 1
     const RegVar showFlag{call, s3}; // s3, role 1
     const RegVar entryCsCursor{call, s0}; // s0
@@ -1140,16 +1154,16 @@ next:
     if (call.callGuest(8, kGroupTestPointIsIn, kFound, {argIn64(a0, call.reg64(s4))}))
         return;
 found:
-    call.move(v1, v0);
+    group.setFull(call.reg64(v0));
     {
-        const bool first = call.reg64(v1) == call.reg64(fp);
-        call.leave(v0, call.reg(v1) - 0x24);
+        const bool first = group.full() == call.reg64(fp);
+        call.leave(v0, group - 0x24);
         if (!first)
         {
             {
                 const bool range = call.reg(v0) < 0xe;
                 call.leave(v0, range);
-                if (range || call.reg64(v1) == call.reg64(s7) || call.reg64(v1) == call.reg64(s6))
+                if (range || group.full() == call.reg64(s7) || group.full() == call.reg64(s6))
                 {
                     entryCursor = pickupSlot + 0xc;
                     pickupSlot = entryCursor;
@@ -1239,6 +1253,18 @@ TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
     {
         kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kCsMade = 0x153ef8, kCsListed = 0x153f08, kCsSlot = 0x153ee8, kClearRegen = 0x153f30, kLevel1Fill1 = 0x153fb0, kLevel1Fill2 = 0x153ff0, kLevel0Fill1 = 0x154088, kLevel0Fill2 = 0x1540b0, kLevel3Fill1 = 0x154140, kLevel3Fill2 = 0x154180, kLevel3Fill3 = 0x1541d0, kLevel2Fill1 = 0x154238, kLevel2Fill2 = 0x154280, kLevel6Fill1 = 0x154310, kLevel6Fill2 = 0x154350, kLevel6Fill3 = 0x1543b0, kLevel5Fill1 = 0x154418, kLevel5Fill2 = 0x154458, kLevel4Fill1 = 0x1544f0, kLevel4Fill2 = 0x154530, kLevel4Fill3 = 0x154590, kLevel7Fill1 = 0x154600, kLevel7Fill2 = 0x154640, kLevel7Fill3 = 0x1546a0, kLevel8Fill1 = 0x154710, kLevel8Fill2 = 0x154750, kLevel8Fill3 = 0x1547a0, kLevel9Fill1 = 0x154810, kLevel9Fill2 = 0x154850, kLevel9Fill3 = 0x154898, kLevel10Fill1 = 0x154908, kLevel10Fill2 = 0x154948, kLevel10Fill3 = 0x154988, kLevel11Fill1 = 0x1549f0, kLevel11Fill2 = 0x154a30, kLevel11Fill3 = 0x154a90, kLevel12Fill1 = 0x154b00, kLevel12Fill2 = 0x154b58, kLevel12Fill3 = 0x154bc0, kLevel14Fill1 = 0x154c30, kLevel14Fill2 = 0x154c70, kLevel14Fill3 = 0x154cc0, kLevel20Fill1 = 0x154d30, kLevel20Fill2 = 0x154db0, kLevel20Fill3 = 0x154e08, kLevel15Fill1 = 0x154e78, kLevel15Fill2 = 0x154eb8, kLevel15Fill3 = 0x154f08, kLevel16Fill1 = 0x154f78, kLevel16Fill2 = 0x154fb8, kLevel16Fill3 = 0x155018, kLevel18Fill1 = 0x155080, kLevel18Fill2 = 0x1550b0, kLevel13Fill1 = 0x155110, kLevel17Fill1 = 0x155150, kLevel19Fill1 = 0x1551a8, kMode4Scale = 0x155200, kTweakCopy = 0x155288, kLevel0 = 0x154054, kLevel1 = 0x153f7c, kLevel2 = 0x154200, kLevel3 = 0x1540fc, kLevel4 = 0x1544ac, kLevel5 = 0x1543e0, kLevel6 = 0x1542cc, kLevel7 = 0x1545c0, kLevel8 = 0x1546d0, kLevel9 = 0x1547d0, kLevel10 = 0x1548c8, kLevel11 = 0x1549ac, kLevel12 = 0x154ac0, kLevel13 = 0x1550f4, kLevel14 = 0x154bf0, kLevel15 = 0x154e38, kLevel16 = 0x154f38, kLevel17 = 0x155134, kLevel18 = 0x155048, kLevelDefault = 0x155188, kLevel20 = 0x154cf0
     };
+    const RegVar minFillCursor{call, v1}; // v1, role 7,13,20,22,26,30,37,39,43,47,54,56,60,65,67,71,76,78,82,87,89,92,97,99,102,106,108,112,117,120,124,129,131,135,140,144,148,153,155,159,164,166,170,174,179,181,184
+    const RegVar tweakMinCursor{call, v1}; // v1, role 190
+    const RegVar pickups{call, a0}; // a0, role 0
+    const RegVar regenClearCursor{call, a0}; // a0, role 3
+    const RegVar regenMinCursor{call, a0}; // a0, role 115
+    const RegVar minCountCursor{call, a1}; // a1, role 89,91
+    const RegVar maxCountCursor{call, a2}; // a2, role 19,21
+    const RegVar minRegenTable{call, t0}; // t0, role 4
+    const RegVar regenMaxCursor{call, t0}; // t0, role 10
+    const RegVar maxRegenTable{call, t1}; // t1, role 4
+    const RegVar tweakMaxCursor{call, t1}; // t1, role 10
+    const RegVar theGame{call, t2}; // t2, role 4
     const RegVar createdCs{call, v0}; // v0, role 2
     const RegVar minRegenBase{call, s1}; // s1, role 1
     const RegVar maxRegenBase{call, s2}; // s2, role 1
@@ -1422,11 +1448,11 @@ TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
     }
     call.open64(0x90, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x80}});
     {
-        const uint32_t regenMaxAt = call.reg(a0) + 0x21e4;
-        const uint32_t regenMinAt = call.reg(a0) + 0x21a0;
-        const uint32_t regenNextAt = call.reg(a0) + 0x2228;
-        const uint32_t slotsEndAt = call.reg(a0) + 0x538;
-        const uint32_t firstCsAt = call.reg(a0) + 0x4c;
+        const uint32_t regenMaxAt = pickups + 0x21e4;
+        const uint32_t regenMinAt = pickups + 0x21a0;
+        const uint32_t regenNextAt = pickups + 0x2228;
+        const uint32_t slotsEndAt = pickups + 0x538;
+        const uint32_t firstCsAt = pickups + 0x4c;
         const uint32_t cs = fieldAt<&PickupSlot::cs>(firstCsAt);
         call.leave(v0, cs);
         csSlotCursor = firstCsAt;
@@ -1476,14 +1502,14 @@ csSlot:
         goto csSlot;
     }
     call.leave(t2, sdata->game);
-    call.leave(a0, regenNextAtSaved + 0x40);
+    regenClearCursor = regenNextAtSaved + 0x40;
     call.leave(a3, 0x10);
     while (true)
     {
 clearRegen:
-        element<&Pickups::regenNext>(call.reg(a0)) = 0;
+        element<&Pickups::regenNext>(regenClearCursor) = 0;
         call.leave(a3, call.reg(a3) - 0x1);
-        call.leave(a0, call.reg(a0) - 0x4);
+        call.leave(a0, regenClearCursor - 0x4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
         if (call.checkpoint(32, kClearRegen)) return;
@@ -1515,7 +1541,7 @@ clearRegen:
     }
 level1:
     {
-        const uint32_t gameLevelBase2 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase2 = theGame + 0x1b0000u;
         playerCount = fieldAt<&TheGame::playerCount>(gameLevelBase2 + 0x3db8);
         call.leave(v0, gameLevelBase2);
         call.leave(v1, playerCount);
@@ -1528,7 +1554,7 @@ level1:
             // MAX_REGEN_COUNT;
             // MIN_REGEN_COUNT;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, sym::MIN_REGEN_COUNT.address);
+            minFillCursor = sym::MIN_REGEN_COUNT.address;
             call.leave(a0, 0x2d);
             call.leave(a1, 0x19);
             call.leave(a3, 0x10);
@@ -1536,10 +1562,10 @@ level1:
         while (true)
         {
     level1Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
@@ -1578,8 +1604,8 @@ level1Fill2:
             call.leave(a1, 0x2d);
             call.leave(a2, minRegenSlotAt);
             call.leave(a3, nextFill);
-            call.leave(t0, minRegenCountAt2);
-            call.leave(t1, maxRegenCountAt2);
+            minRegenTable = minRegenCountAt2;
+            maxRegenTable = maxRegenCountAt2;
         }
         if (wide(fillMore) == 0)
             break;
@@ -1588,10 +1614,10 @@ level1Fill2:
     {
         call.write<uint32_t>(minRegenPage - 0x3860, 0x7du);
         call.write<uint32_t>(maxRegenPage - 0x3818, 0x96u);
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(t0) + 0x24) = 0x32u;
-        element<&GameData::MAX_REGEN_COUNT>(call.reg(t1) + 0x24) = 0x4bu;
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(t0) + 0x20) = 0x41u;
-        element<&GameData::MAX_REGEN_COUNT>(call.reg(t1) + 0x20) = 0x5au;
+        element<&GameData::MIN_REGEN_COUNT>(minRegenTable + 0x24) = 0x32u;
+        element<&GameData::MAX_REGEN_COUNT>(maxRegenTable + 0x24) = 0x4bu;
+        element<&GameData::MIN_REGEN_COUNT>(minRegenTable + 0x20) = 0x41u;
+        element<&GameData::MAX_REGEN_COUNT>(maxRegenTable + 0x20) = 0x5au;
         call.leave(v0, 0x32);
         call.leave(v1, 0x4b);
         call.leave(a0, 0x7d);
@@ -1602,7 +1628,7 @@ level1Fill2:
     goto adjustForMode;
 level0:
     {
-        const uint32_t gameLevelBase3 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase3 = theGame + 0x1b0000u;
         playerCount2 = fieldAt<&TheGame::playerCount>(gameLevelBase3 + 0x3db8);
         call.leave(v0, gameLevelBase3);
         call.leave(v1, playerCount2);
@@ -1615,7 +1641,7 @@ level0:
             // MAX_REGEN_COUNT;
             // MIN_REGEN_COUNT;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, sym::MIN_REGEN_COUNT.address);
+            minFillCursor = sym::MIN_REGEN_COUNT.address;
             call.leave(a0, 0x2d);
             call.leave(a1, 0x19);
             call.leave(a3, 0x10);
@@ -1623,10 +1649,10 @@ level0:
         while (true)
         {
     level0Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
@@ -1672,7 +1698,7 @@ level0Fill2:
     goto level5B;
 level3:
     {
-        const uint32_t gameLevelBase4 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase4 = theGame + 0x1b0000u;
         playerCount3 = fieldAt<&TheGame::playerCount>(gameLevelBase4 + 0x3db8);
         playerCountBelow3 = static_cast<int64_t>(wide(playerCount3)) < 3;
         call.leave(v0, playerCountBelow3);
@@ -1694,7 +1720,7 @@ level3:
             // MAX_REGEN_COUNT;
             const uint32_t minRegenCountAt4 = call.reg(v1) - 0x3860;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, minRegenCountAt4);
+            minFillCursor = minRegenCountAt4;
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
             call.leave(a3, 0x10);
@@ -1702,10 +1728,10 @@ level3:
         while (true)
         {
     level3Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
@@ -1718,7 +1744,7 @@ level3:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x19);
         call.leave(a1, 0xc);
         call.leave(a3, 0x10);
@@ -1726,10 +1752,10 @@ level3:
     while (true)
     {
 level3Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -1749,7 +1775,7 @@ level3D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt5 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt5);
+        minFillCursor = minRegenCountAt5;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -1757,10 +1783,10 @@ level3D:
     while (true)
     {
 level3Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -1775,7 +1801,7 @@ level3Fill3:
     goto storeSlot8;
 level2:
     {
-        const uint32_t gameLevelBase5 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase5 = theGame + 0x1b0000u;
         playerCount4 = fieldAt<&TheGame::playerCount>(gameLevelBase5 + 0x3db8);
         call.leave(v0, gameLevelBase5);
         call.leave(v1, playerCount4);
@@ -1788,7 +1814,7 @@ level2:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x6e);
         call.leave(a1, 0x37);
         call.leave(a3, 0x10);
@@ -1796,10 +1822,10 @@ level2:
     while (true)
     {
 level2Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -1856,7 +1882,7 @@ level2Fill2:
     goto level5B;
 level6:
     {
-        const uint32_t gameLevelBase6 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase6 = theGame + 0x1b0000u;
         playerCount5 = fieldAt<&TheGame::playerCount>(gameLevelBase6 + 0x3db8);
         playerCountBelow32 = static_cast<int64_t>(wide(playerCount5)) < 3;
         call.leave(v0, playerCountBelow32);
@@ -1878,7 +1904,7 @@ level6:
             // MAX_REGEN_COUNT;
             const uint32_t minRegenCountAt8 = call.reg(v1) - 0x3860;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, minRegenCountAt8);
+            minFillCursor = minRegenCountAt8;
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
             call.leave(a3, 0x10);
@@ -1886,10 +1912,10 @@ level6:
         while (true)
         {
     level6Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
@@ -1902,7 +1928,7 @@ level6:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x37);
         call.leave(a1, 0x20);
         call.leave(a3, 0x10);
@@ -1910,10 +1936,10 @@ level6:
     while (true)
     {
 level6Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -1939,7 +1965,7 @@ level6D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt10 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt10);
+        minFillCursor = minRegenCountAt10;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -1947,10 +1973,10 @@ level6D:
     while (true)
     {
 level6Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -1965,7 +1991,7 @@ level6Fill3:
     goto storeSlot8;
 level5:
     {
-        const uint32_t gameLevelBase7 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase7 = theGame + 0x1b0000u;
         playerCount6 = fieldAt<&TheGame::playerCount>(gameLevelBase7 + 0x3db8);
         call.leave(v0, gameLevelBase7);
         call.leave(v1, playerCount6);
@@ -1978,7 +2004,7 @@ level5:
             // MAX_REGEN_COUNT;
             // MIN_REGEN_COUNT;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, sym::MIN_REGEN_COUNT.address);
+            minFillCursor = sym::MIN_REGEN_COUNT.address;
             call.leave(a0, 0x28);
             call.leave(a1, 0x14);
             call.leave(a3, 0x10);
@@ -1986,10 +2012,10 @@ level5:
         while (true)
         {
     level5Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
@@ -2051,7 +2077,7 @@ level5B:
     goto adjustForMode;
 level4:
     {
-        const uint32_t gameLevelBase8 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase8 = theGame + 0x1b0000u;
         playerCount7 = fieldAt<&TheGame::playerCount>(gameLevelBase8 + 0x3db8);
         playerCountBelow33 = static_cast<int64_t>(wide(playerCount7)) < 3;
         call.leave(v0, playerCountBelow33);
@@ -2073,7 +2099,7 @@ level4:
             // MAX_REGEN_COUNT;
             const uint32_t minRegenCountAt13 = call.reg(v1) - 0x3860;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, minRegenCountAt13);
+            minFillCursor = minRegenCountAt13;
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
             call.leave(a3, 0x10);
@@ -2081,10 +2107,10 @@ level4:
         while (true)
         {
     level4Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
@@ -2097,7 +2123,7 @@ level4:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x14);
         call.leave(a1, 0xa);
         call.leave(a3, 0x10);
@@ -2105,10 +2131,10 @@ level4:
     while (true)
     {
 level4Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2134,7 +2160,7 @@ level4D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt15 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt15);
+        minFillCursor = minRegenCountAt15;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2142,10 +2168,10 @@ level4D:
     while (true)
     {
 level4Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2160,7 +2186,7 @@ level4Fill3:
     goto storeSlot8;
 level7:
     {
-        const uint32_t gameLevelBase9 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase9 = theGame + 0x1b0000u;
         const uint32_t playerCount8 = fieldAt<&TheGame::playerCount>(gameLevelBase9 + 0x3db8);
         playerCountBelow4 = static_cast<int64_t>(wide(playerCount8)) < 4;
         const uint32_t playerCountBelow2 = static_cast<int64_t>(wide(playerCount8)) < 2;
@@ -2183,7 +2209,7 @@ level7:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt16 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt16);
+        minFillCursor = minRegenCountAt16;
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
         call.leave(a3, 0x10);
@@ -2191,10 +2217,10 @@ level7:
     while (true)
     {
 level7Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2207,7 +2233,7 @@ level7B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x14);
         call.leave(a1, 0xa);
         call.leave(a3, 0x10);
@@ -2215,10 +2241,10 @@ level7B:
     while (true)
     {
 level7Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2244,7 +2270,7 @@ level7D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt18 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt18);
+        minFillCursor = minRegenCountAt18;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2252,10 +2278,10 @@ level7D:
     while (true)
     {
 level7Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2270,7 +2296,7 @@ level7Fill3:
     goto storeSlot8;
 level8:
     {
-        const uint32_t gameLevelBase10 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase10 = theGame + 0x1b0000u;
         const uint32_t playerCount9 = fieldAt<&TheGame::playerCount>(gameLevelBase10 + 0x3db8);
         playerCountBelow42 = static_cast<int64_t>(wide(playerCount9)) < 4;
         const uint32_t playerCountBelow22 = static_cast<int64_t>(wide(playerCount9)) < 2;
@@ -2293,7 +2319,7 @@ level8:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt19 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt19);
+        minFillCursor = minRegenCountAt19;
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
         call.leave(a3, 0x10);
@@ -2301,10 +2327,10 @@ level8:
     while (true)
     {
 level8Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2317,7 +2343,7 @@ level8B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x1e);
         call.leave(a1, 0xf);
         call.leave(a3, 0x10);
@@ -2325,10 +2351,10 @@ level8B:
     while (true)
     {
 level8Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2348,7 +2374,7 @@ level8D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt20 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt20);
+        minFillCursor = minRegenCountAt20;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2356,10 +2382,10 @@ level8D:
     while (true)
     {
 level8Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2374,7 +2400,7 @@ level8Fill3:
     goto storeSlot8;
 level9:
     {
-        const uint32_t gameLevelBase11 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase11 = theGame + 0x1b0000u;
         const uint32_t playerCount10 = fieldAt<&TheGame::playerCount>(gameLevelBase11 + 0x3db8);
         playerCountBelow43 = static_cast<int64_t>(wide(playerCount10)) < 4;
         const uint32_t playerCountBelow23 = static_cast<int64_t>(wide(playerCount10)) < 2;
@@ -2397,7 +2423,7 @@ level9:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt21 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt21);
+        minFillCursor = minRegenCountAt21;
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
         call.leave(a3, 0x10);
@@ -2405,10 +2431,10 @@ level9:
     while (true)
     {
 level9Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2421,7 +2447,7 @@ level9B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x2d);
         call.leave(a1, 0x16);
         call.leave(a3, 0x10);
@@ -2429,10 +2455,10 @@ level9B:
     while (true)
     {
 level9Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2449,7 +2475,7 @@ level9D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt22 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt22);
+        minFillCursor = minRegenCountAt22;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2457,10 +2483,10 @@ level9D:
     while (true)
     {
 level9Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2475,7 +2501,7 @@ level9Fill3:
     goto storeSlot8;
 level10:
     {
-        const uint32_t gameLevelBase12 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase12 = theGame + 0x1b0000u;
         const uint32_t playerCount11 = fieldAt<&TheGame::playerCount>(gameLevelBase12 + 0x3db8);
         playerCountBelow44 = static_cast<int64_t>(wide(playerCount11)) < 4;
         const uint32_t playerCountBelow24 = static_cast<int64_t>(wide(playerCount11)) < 2;
@@ -2498,7 +2524,7 @@ level10:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt23 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt23);
+        minFillCursor = minRegenCountAt23;
         call.leave(a0, 0x3c);
         call.leave(a1, 0x1e);
         call.leave(a3, 0x10);
@@ -2506,10 +2532,10 @@ level10:
     while (true)
     {
 level10Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2522,7 +2548,7 @@ level10B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x1e);
         call.leave(a1, 0xf);
         call.leave(a3, 0x10);
@@ -2530,10 +2556,10 @@ level10B:
     while (true)
     {
 level10Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2548,7 +2574,7 @@ level10D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt24 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt24);
+        minFillCursor = minRegenCountAt24;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2556,10 +2582,10 @@ level10D:
     while (true)
     {
 level10Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2569,7 +2595,7 @@ level10Fill3:
     goto adjustForModeHigh;
 level11:
     {
-        const uint32_t gameLevelBase13 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase13 = theGame + 0x1b0000u;
         playerCount12 = fieldAt<&TheGame::playerCount>(gameLevelBase13 + 0x3db8);
         playerCountBelow34 = static_cast<int64_t>(wide(playerCount12)) < 3;
         call.leave(v0, playerCountBelow34);
@@ -2591,7 +2617,7 @@ level11:
             // MAX_REGEN_COUNT;
             const uint32_t minRegenCountAt25 = call.reg(v1) - 0x3860;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, minRegenCountAt25);
+            minFillCursor = minRegenCountAt25;
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
             call.leave(a3, 0x10);
@@ -2599,10 +2625,10 @@ level11:
         while (true)
         {
     level11Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
@@ -2615,7 +2641,7 @@ level11:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x19);
         call.leave(a1, 0xc);
         call.leave(a3, 0x10);
@@ -2623,10 +2649,10 @@ level11:
     while (true)
     {
 level11Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2652,7 +2678,7 @@ level11D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt27 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt27);
+        minFillCursor = minRegenCountAt27;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2660,10 +2686,10 @@ level11D:
     while (true)
     {
 level11Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2678,7 +2704,7 @@ level11Fill3:
     goto storeSlot8;
 level12:
     {
-        const uint32_t gameLevelBase14 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase14 = theGame + 0x1b0000u;
         playerCount13 = fieldAt<&TheGame::playerCount>(gameLevelBase14 + 0x3db8);
         playerCountBelow35 = static_cast<int64_t>(wide(playerCount13)) < 3;
         call.leave(v0, playerCountBelow35);
@@ -2700,7 +2726,7 @@ level12:
             // MAX_REGEN_COUNT;
             const uint32_t minRegenCountAt28 = call.reg(v1) - 0x3860;
             call.leave(v0, sym::MAX_REGEN_COUNT.address);
-            call.leave(v1, minRegenCountAt28);
+            minFillCursor = minRegenCountAt28;
             call.leave(a0, 0x2d);
             call.leave(a1, 0x16);
             call.leave(a3, 0x10);
@@ -2708,17 +2734,17 @@ level12:
         while (true)
         {
     level12Fill1:
-            element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+            element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
             call.leave(a3, call.reg(a3) - 0x1);
             element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-            call.leave(v1, call.reg(v1) + 4);
+            call.leave(v1, minFillCursor + 4);
             call.leave(v0, call.reg(v0) + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
             if (call.checkpoint(32, kLevel12Fill1)) return;
         }
         {
-            const uint32_t gameModeBase = call.reg(t2) + 0x1a8000u;
+            const uint32_t gameModeBase = theGame + 0x1a8000u;
             call.write<uint32_t>(maxRegenPage - 0x3818, 0x5au);
             const uint32_t difficulty = fieldAt<&TheGame::difficulty>(gameModeBase + 0x6654);
             call.leave(v0, gameModeBase);
@@ -2732,7 +2758,7 @@ level12:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0xf);
         call.leave(a1, 7);
         call.leave(a3, 0x10);
@@ -2740,10 +2766,10 @@ level12:
     while (true)
     {
 level12Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2774,7 +2800,7 @@ level12D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt30 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt30);
+        minFillCursor = minRegenCountAt30;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2782,10 +2808,10 @@ level12D:
     while (true)
     {
 level12Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2800,7 +2826,7 @@ level12Fill3:
     goto storeSlot8;
 level14:
     {
-        const uint32_t gameLevelBase15 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase15 = theGame + 0x1b0000u;
         const uint32_t playerCount14 = fieldAt<&TheGame::playerCount>(gameLevelBase15 + 0x3db8);
         playerCountBelow45 = static_cast<int64_t>(wide(playerCount14)) < 4;
         const uint32_t playerCountBelow25 = static_cast<int64_t>(wide(playerCount14)) < 2;
@@ -2823,7 +2849,7 @@ level14:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt31 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt31);
+        minFillCursor = minRegenCountAt31;
         call.leave(a0, 0x32);
         call.leave(a1, 0x1e);
         call.leave(a3, 0x10);
@@ -2831,10 +2857,10 @@ level14:
     while (true)
     {
 level14Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2847,7 +2873,7 @@ level14B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x1e);
         call.leave(a1, 0xf);
         call.leave(a3, 0x10);
@@ -2855,10 +2881,10 @@ level14B:
     while (true)
     {
 level14Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2878,7 +2904,7 @@ level14D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt32 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt32);
+        minFillCursor = minRegenCountAt32;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -2886,10 +2912,10 @@ level14D:
     while (true)
     {
 level14Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -2904,7 +2930,7 @@ level14Fill3:
     goto storeSlot8;
 level20:
     {
-        const uint32_t gameLevelBase16 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase16 = theGame + 0x1b0000u;
         playerCount15 = fieldAt<&TheGame::playerCount>(gameLevelBase16 + 0x3db8);
         const uint32_t playerCountBelow36 = static_cast<int64_t>(wide(playerCount15)) < 3;
         call.leave(v0, playerCountBelow36);
@@ -2926,7 +2952,7 @@ level20:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt33 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt33);
+        minFillCursor = minRegenCountAt33;
         call.leave(a0, 0x2d);
         call.leave(a1, 0x16);
         call.leave(a3, 0x10);
@@ -2934,17 +2960,17 @@ level20:
     while (true)
     {
 level20Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
         if (call.checkpoint(32, kLevel20Fill1)) return;
     }
     {
-        const uint32_t gameModeBase2 = call.reg(t2) + 0x1a8000u;
+        const uint32_t gameModeBase2 = theGame + 0x1a8000u;
         call.write<uint32_t>(maxRegenPage - 0x3818, 0x5au);
         const uint32_t gameMode = fieldAt<&TheGame::gameMode>(gameModeBase2 + 0x6650);
         call.leave(v1, 0x3e);
@@ -2971,7 +2997,7 @@ level20B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x3c);
         call.leave(a1, 0x1e);
         call.leave(a3, 0x10);
@@ -2979,10 +3005,10 @@ level20B:
     while (true)
     {
 level20Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3008,7 +3034,7 @@ level20D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt35 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt35);
+        minFillCursor = minRegenCountAt35;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -3016,10 +3042,10 @@ level20D:
     while (true)
     {
 level20Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3034,7 +3060,7 @@ level20Fill3:
     goto storeSlot8;
 level15:
     {
-        const uint32_t gameLevelBase17 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase17 = theGame + 0x1b0000u;
         const uint32_t playerCount16 = fieldAt<&TheGame::playerCount>(gameLevelBase17 + 0x3db8);
         playerCountBelow46 = static_cast<int64_t>(wide(playerCount16)) < 4;
         const uint32_t playerCountBelow26 = static_cast<int64_t>(wide(playerCount16)) < 2;
@@ -3057,7 +3083,7 @@ level15:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt36 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt36);
+        minFillCursor = minRegenCountAt36;
         call.leave(a0, 0x3c);
         call.leave(a1, 0x1e);
         call.leave(a3, 0x10);
@@ -3065,10 +3091,10 @@ level15:
     while (true)
     {
 level15Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3081,7 +3107,7 @@ level15B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x19);
         call.leave(a1, 0xc);
         call.leave(a3, 0x10);
@@ -3089,10 +3115,10 @@ level15B:
     while (true)
     {
 level15Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3112,7 +3138,7 @@ level15D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt37 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt37);
+        minFillCursor = minRegenCountAt37;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -3120,10 +3146,10 @@ level15D:
     while (true)
     {
 level15Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3138,7 +3164,7 @@ level15Fill3:
     goto storeSlot8;
 level16:
     {
-        const uint32_t gameLevelBase18 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase18 = theGame + 0x1b0000u;
         const uint32_t playerCount17 = fieldAt<&TheGame::playerCount>(gameLevelBase18 + 0x3db8);
         playerCountBelow47 = static_cast<int64_t>(wide(playerCount17)) < 4;
         const uint32_t playerCountBelow27 = static_cast<int64_t>(wide(playerCount17)) < 2;
@@ -3161,7 +3187,7 @@ level16:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt38 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt38);
+        minFillCursor = minRegenCountAt38;
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
         call.leave(a3, 0x10);
@@ -3169,10 +3195,10 @@ level16:
     while (true)
     {
 level16Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3185,7 +3211,7 @@ level16B:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x28);
         call.leave(a1, 0x1e);
         call.leave(a3, 0x10);
@@ -3193,10 +3219,10 @@ level16B:
     while (true)
     {
 level16Fill2:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3226,7 +3252,7 @@ level16D:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt40 = call.reg(v1) - 0x3860;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, minRegenCountAt40);
+        minFillCursor = minRegenCountAt40;
         call.leave(a0, 0xa);
         call.leave(a1, 5);
         call.leave(a3, 0x10);
@@ -3234,10 +3260,10 @@ level16D:
     while (true)
     {
 level16Fill3:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3252,7 +3278,7 @@ level16Fill3:
     goto storeSlot8;
 level18:
     {
-        const uint32_t gameLevelBase19 = call.reg(t2) + 0x1b0000u;
+        const uint32_t gameLevelBase19 = theGame + 0x1b0000u;
         playerCount18 = fieldAt<&TheGame::playerCount>(gameLevelBase19 + 0x3db8);
         call.leave(v0, gameLevelBase19);
         call.leave(v1, playerCount18);
@@ -3265,7 +3291,7 @@ level18:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x2d);
         call.leave(a1, 0x16);
         call.leave(a3, 0x10);
@@ -3273,10 +3299,10 @@ level18:
     while (true)
     {
 level18Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3325,7 +3351,7 @@ level13:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x1e);
         call.leave(a1, 0x14);
         call.leave(a3, 0x10);
@@ -3333,10 +3359,10 @@ level13:
     while (true)
     {
 level13Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3350,7 +3376,7 @@ level17:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x1e);
         call.leave(a1, 0x14);
         call.leave(a3, 0x10);
@@ -3358,10 +3384,10 @@ level17:
     while (true)
     {
 level17Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3386,7 +3412,7 @@ levelDefault:
         // MAX_REGEN_COUNT;
         // MIN_REGEN_COUNT;
         call.leave(v0, sym::MAX_REGEN_COUNT.address);
-        call.leave(v1, sym::MIN_REGEN_COUNT.address);
+        minFillCursor = sym::MIN_REGEN_COUNT.address;
         call.leave(a0, 0x78);
         call.leave(a1, 0x3c);
         call.leave(a3, 0x10);
@@ -3394,10 +3420,10 @@ levelDefault:
     while (true)
     {
 level19Fill1:
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(v1)) = call.reg(a1);
+        element<&GameData::MIN_REGEN_COUNT>(minFillCursor) = call.reg(a1);
         call.leave(a3, call.reg(a3) - 0x1);
         element<&GameData::MAX_REGEN_COUNT>(call.reg(v0)) = call.reg(a0);
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, minFillCursor + 4);
         call.leave(v0, call.reg(v0) + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
@@ -3408,7 +3434,7 @@ adjustForMode:
 adjustForModeHigh:
     {
         const uint64_t gameModeHigh = call.reg64(v0) | 0x8000ull;
-        const uint32_t gameModeBase3 = call.reg(t2) + static_cast<uint32_t>(gameModeHigh);
+        const uint32_t gameModeBase3 = theGame + static_cast<uint32_t>(gameModeHigh);
         gameMode2 = fieldAt<&TheGame::gameMode>(gameModeBase3 + 0x6650);
         call.leave(v0, gameModeBase3);
         call.leave(a0, 4);
@@ -3423,8 +3449,8 @@ adjustForModeHigh:
         // MAX_REGEN_COUNT;
         const uint32_t minRegenCountAt42 = call.reg(v1) - 0x3860;
         call.leave(a0, 0x64);
-        call.leave(a1, minRegenCountAt42);
-        call.leave(a2, sym::MAX_REGEN_COUNT.address);
+        minCountCursor = minRegenCountAt42;
+        maxCountCursor = sym::MAX_REGEN_COUNT.address;
         call.leave(a3, 0x10);
         call.leave(t0, 0);
         call.leave(t1, 0x4b);
@@ -3432,13 +3458,13 @@ adjustForModeHigh:
     while (true)
     {
 mode4Scale:
-        call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
+        call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(minCountCursor));
         if (call.reg64(a0) == call.reg64(t0))
         {
             ctx->pc = 0x155208;
             bozo_break(rdram, ctx, rt, 0x7);
         }
-        call.leave(v1, element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)));
+        call.leave(v1, element<&GameData::MAX_REGEN_COUNT>(maxCountCursor));
         call.leave(a3, call.reg(a3) - 0x1);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
         call.leave64(v1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(t1)));
@@ -3446,16 +3472,16 @@ mode4Scale:
         bozo::div(ctx->hi1, ctx->lo1, call.reg(v1), call.reg(a0));
         lo = ctx->lo;
         call.leave64(v0, lo);
-        element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)) = static_cast<uint32_t>(lo);
+        element<&GameData::MIN_REGEN_COUNT>(minCountCursor) = static_cast<uint32_t>(lo);
         call.leave64(v1, ctx->lo1);
         if (call.reg64(a0) == call.reg64(t0))
         {
             ctx->pc = 0x155234;
             bozo_break(rdram, ctx, rt, 0x7);
         }
-        call.leave(a1, call.reg(a1) + 4);
-        element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)) = call.reg(v1);
-        call.leave(a2, call.reg(a2) + 4);
+        call.leave(a1, minCountCursor + 4);
+        element<&GameData::MAX_REGEN_COUNT>(maxCountCursor) = call.reg(v1);
+        call.leave(a2, maxCountCursor + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
         if (call.checkpoint(32, kMode4Scale)) return;
@@ -3472,48 +3498,48 @@ applyMultiplier:
         const uint64_t regenMinAtSaved = call.reg64(s6);
         // MIN_REGEN_COUNT;
         call.leave(at, 0x3f800000);
-        call.leave(v1, sym::tweakMinRegenCount.address);
-        call.leave64(a0, regenMinAtSaved);
-        call.leave(a1, sym::MIN_REGEN_COUNT.address);
-        call.leave(a2, sym::MAX_REGEN_COUNT.address);
+        tweakMinCursor = sym::tweakMinRegenCount.address;
+        regenMinCursor.setFull(regenMinAtSaved);
+        minCountCursor = sym::MIN_REGEN_COUNT.address;
+        maxCountCursor = sym::MAX_REGEN_COUNT.address;
         call.leave(a3, 0x10);
-        call.leave64(t0, regenMaxAtSaved);
-        call.leave(t1, sym::tweakMaxRegenCount.address);
+        regenMaxCursor.setFull(regenMaxAtSaved);
+        tweakMaxCursor = sym::tweakMaxRegenCount.address;
         call.leave(t2, 0x3c);
     }
     while (true)
     {
 tweakCopy:
-        call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
+        call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(minCountCursor));
         call.leave(a3, call.reg(a3) - 0x1);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
-        element<&Pickups::regenMin>(call.reg(a0)) = call.reg(v0);
-        call.leave(a0, call.reg(a0) + 4);
-        call.leave(v0, element<&GameData::MAX_REGEN_COUNT>(call.reg(a2)));
+        element<&Pickups::regenMin>(regenMinCursor) = call.reg(v0);
+        call.leave(a0, regenMinCursor + 4);
+        call.leave(v0, element<&GameData::MAX_REGEN_COUNT>(maxCountCursor));
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
-        element<&Pickups::regenMax>(call.reg(t0)) = call.reg(v0);
-        call.leave(t0, call.reg(t0) + 4);
+        element<&Pickups::regenMax>(regenMaxCursor) = call.reg(v0);
+        call.leave(t0, regenMaxCursor + 4);
         {
-            const uint32_t mIN_REGEN_COUNT = element<&GameData::MIN_REGEN_COUNT>(call.reg(a1));
+            const uint32_t mIN_REGEN_COUNT = element<&GameData::MIN_REGEN_COUNT>(minCountCursor);
             minRegenFloat = bozo::ps2f::fromInt(mIN_REGEN_COUNT);
-            const uint32_t mAX_REGEN_COUNT = element<&GameData::MAX_REGEN_COUNT>(call.reg(a2));
+            const uint32_t mAX_REGEN_COUNT = element<&GameData::MAX_REGEN_COUNT>(maxCountCursor);
             maxRegenFloat = bozo::ps2f::fromInt(mAX_REGEN_COUNT);
         }
-        call.leave(a1, call.reg(a1) + 4);
-        call.leave(a2, call.reg(a2) + 4);
+        call.leave(a1, minCountCursor + 4);
+        call.leave(a2, maxCountCursor + 4);
         {
             const uint32_t scaledMin = bozo::fmul(ctx, minRegenFloat, multiplier);
             const uint32_t scaledMax = bozo::fmul(ctx, maxRegenFloat, multiplier);
             const uint32_t tweakMin = bozo::ps2f::toInt(scaledMin);
-            element<&GameBss::tweakMinRegenCount>(call.reg(v1)) = tweakMin;
+            element<&GameBss::tweakMinRegenCount>(tweakMinCursor) = tweakMin;
             const uint32_t tweakMax = bozo::ps2f::toInt(scaledMax);
-            element<&GameBss::tweakMaxRegenCount>(call.reg(t1)) = tweakMax;
+            element<&GameBss::tweakMaxRegenCount>(tweakMaxCursor) = tweakMax;
             f[0] = tweakMax;
             f[1] = scaledMax;
             f[3] = tweakMin;
         }
-        call.leave(v1, call.reg(v1) + 4);
-        call.leave(t1, call.reg(t1) + 4);
+        call.leave(v1, tweakMinCursor + 4);
+        call.leave(t1, tweakMaxCursor + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
         if (call.checkpoint(32, kTweakCopy)) return;
@@ -3792,6 +3818,7 @@ TMB_ROUTINE(0x1557b8, "KillPickup__7Pickupsi", calls, none)
     {
         kRemovePickupsByTypeEntry = 0x1558b0, kChangePickupsByTypeEntry = 0x1559e8, kRemoved = 0x1557e4, kChanged = 0x155830, kShift = 0x155820
     };
+    const RegVar newSlotCount{call, v1}; // v1, role 11
     const RegVar killSlot{call, s0}; // s0, role 1
     const RegVar slotOffset{call, s0}; // s0, role 2
     const RegVar laterIndex{call, s0}; // s0, role 4,5
@@ -3899,11 +3926,11 @@ removed:
     {
         slotCsStart = self + 0x4c;
         slotCsBase = slotCsStart;
-        call.leave(v1, call.reg(v1) - 0x1);
+        newSlotCount = call.reg(v1) - 0x1;
     }
     call.leave(v0, 0xc);
-    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0xcu));
-    as<Pickups>(self)->slotCount = call.reg(v1);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, newSlotCount, 0xcu));
+    as<Pickups>(self)->slotCount = newSlotCount;
     call.leave(v0, call.reg(a0) + slotCsBase);
     // type: v0 PickupSlot 0x8
     as<PickupSlot>(call.reg(v0) - 0x8)->cs = hierCsPool2Saved;
@@ -3933,6 +3960,16 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     {
         kUnchanged = 0x155b18, kScaled = 0x155ba0
     };
+    const RegVar regenNextCursor{call, a1}; // a1, role 1
+    const RegVar minCountCursor{call, a1}; // a1, role 3
+    const RegVar regenMinCursor{call, a2}; // a2, role 1
+    const RegVar scaledNextCursor{call, a2}; // a2, role 3
+    const RegVar pickups{call, a3}; // a3, role 1
+    const RegVar tweakMaxCursor{call, t0}; // t0, role 1
+    const RegVar scaledMinCursor{call, t0}; // t0, role 3
+    const RegVar maxCountCursor{call, t1}; // t1, role 2
+    const RegVar tickScale{call, t2}; // t2, role 1
+    const RegVar tweakMaxWriteCursor{call, t3}; // t3, role 1
     const RegVar regenMaxCursor{call, a0}; // a0
     const RegVar tweakMinCursor{call, v1}; // v1
     [[maybe_unused]] auto *ctx = call.ctx;
@@ -3955,22 +3992,22 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     oldRegenMultiplier = sdata->oldRegenMultiplier;
     f[0] = oldRegenMultiplier;
     bozo::fcompare(ctx, bozo::ps2f::eq(regenMultiplier, oldRegenMultiplier));
-    call.move(a3, a0);
+    pickups.setFull(call.reg64(a0));
     // type: a3 Pickups
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t regenMinAt = call.reg(a3) + 0x21a0;
-            const uint32_t regenNextAt = call.reg(a3) + 0x2228;
-            const uint32_t regenMaxAt = call.reg(a3) + 0x21e4;
+            const uint32_t regenMinAt = pickups + 0x21a0;
+            const uint32_t regenNextAt = pickups + 0x2228;
+            const uint32_t regenMaxAt = pickups + 0x21e4;
             // tweakMaxRegenCount;
             // tweakMinRegenCount;
             tweakMinCursor = sym::tweakMinRegenCount.address;
             regenMaxCursor = regenMaxAt;
-            call.leave(a1, regenNextAt);
-            call.leave(a2, regenMinAt);
+            regenNextCursor = regenNextAt;
+            regenMinCursor = regenMinAt;
             call.leave(a3, 0x10);
-            call.leave(t0, sym::tweakMaxRegenCount.address);
+            tweakMaxCursor = sym::tweakMaxRegenCount.address;
             call.leave(t1, 0x3c);
         }
         while (true)
@@ -3981,16 +4018,16 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
             call.leave(a3, call.reg(a3) - 0x1);
             tweakMinCursor = tweakMinCursor + 4;
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, tweakMinRegenCount, call.reg(t1)));
-            element<&Pickups::regenMin>(call.reg(a2)) = call.reg(v0);
-            call.leave(a2, call.reg(a2) + 4);
-            tweakMaxRegenCount = element<&GameBss::tweakMaxRegenCount>(call.reg(t0));
+            element<&Pickups::regenMin>(regenMinCursor) = call.reg(v0);
+            call.leave(a2, regenMinCursor + 4);
+            tweakMaxRegenCount = element<&GameBss::tweakMaxRegenCount>(tweakMaxCursor);
             call.leave(v0, tweakMaxRegenCount);
-            call.leave(t0, call.reg(t0) + 4);
+            call.leave(t0, tweakMaxCursor + 4);
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, tweakMaxRegenCount, call.reg(t1)));
             element<&Pickups::regenMax>(regenMaxCursor) = call.reg(v0);
-            element<&Pickups::regenNext>(call.reg(a1)) = 0;
+            element<&Pickups::regenNext>(regenNextCursor) = 0;
             regenMaxCursor = regenMaxCursor + 4;
-            call.leave(a1, call.reg(a1) + 4);
+            call.leave(a1, regenNextCursor + 4);
             if (static_cast<int64_t>(call.reg64(a3)) < 0)
                 break;
             if (call.checkpoint(32, kUnchanged)) return;
@@ -4015,49 +4052,49 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
         call.leave(at, 0x42700000);
         tweakMinCursor = sym::tweakMinRegenCount.address;
         regenMaxCursor = regenMaxAt2;
-        call.leave(a1, sym::MIN_REGEN_COUNT.address);
-        call.leave(a2, regenNextAt2);
+        minCountCursor = sym::MIN_REGEN_COUNT.address;
+        scaledNextCursor = regenNextAt2;
         call.leave(a3, 0x10);
-        call.leave(t0, regenMinAt2);
-        call.leave(t1, sym::MAX_REGEN_COUNT.address);
-        call.leave(t2, scaledTicks);
-        call.leave(t3, sym::tweakMaxRegenCount.address);
+        scaledMinCursor = regenMinAt2;
+        maxCountCursor = sym::MAX_REGEN_COUNT.address;
+        tickScale = scaledTicks;
+        tweakMaxWriteCursor = sym::tweakMaxRegenCount.address;
     }
     while (true)
     {
 scaled:
-        call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(call.reg(a1)));
+        call.leave(v0, element<&GameData::MIN_REGEN_COUNT>(minCountCursor));
         call.leave(a3, call.reg(a3) - 0x1);
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
-        element<&Pickups::regenMin>(call.reg(t0)) = call.reg(v0);
-        call.leave(t0, call.reg(t0) + 4);
-        call.leave(v0, element<&GameData::MAX_REGEN_COUNT>(call.reg(t1)));
-        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t2)));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), tickScale));
+        element<&Pickups::regenMin>(scaledMinCursor) = call.reg(v0);
+        call.leave(t0, scaledMinCursor + 4);
+        call.leave(v0, element<&GameData::MAX_REGEN_COUNT>(maxCountCursor));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), tickScale));
         element<&Pickups::regenMax>(regenMaxCursor) = call.reg(v0);
         regenMaxCursor = regenMaxCursor + 4;
         {
-            const uint32_t mIN_REGEN_COUNT = element<&GameData::MIN_REGEN_COUNT>(call.reg(a1));
+            const uint32_t mIN_REGEN_COUNT = element<&GameData::MIN_REGEN_COUNT>(minCountCursor);
             minRegenFloat = bozo::ps2f::fromInt(mIN_REGEN_COUNT);
-            const uint32_t mAX_REGEN_COUNT = element<&GameData::MAX_REGEN_COUNT>(call.reg(t1));
+            const uint32_t mAX_REGEN_COUNT = element<&GameData::MAX_REGEN_COUNT>(maxCountCursor);
             maxRegenFloat = bozo::ps2f::fromInt(mAX_REGEN_COUNT);
         }
-        call.leave(a1, call.reg(a1) + 4);
-        call.leave(t1, call.reg(t1) + 4);
+        call.leave(a1, minCountCursor + 4);
+        call.leave(t1, maxCountCursor + 4);
         {
             const uint32_t scaledMin = bozo::fmul(ctx, minRegenFloat, countScale);
             const uint32_t scaledMax = bozo::fmul(ctx, maxRegenFloat, countScale);
             const uint32_t tweakMin = bozo::ps2f::toInt(scaledMin);
             element<&GameBss::tweakMinRegenCount>(tweakMinCursor) = tweakMin;
             const uint32_t tweakMax = bozo::ps2f::toInt(scaledMax);
-            element<&GameBss::tweakMaxRegenCount>(call.reg(t3)) = tweakMax;
+            element<&GameBss::tweakMaxRegenCount>(tweakMaxWriteCursor) = tweakMax;
             f[0] = tweakMax;
             f[1] = scaledMax;
             f[4] = tweakMin;
         }
         tweakMinCursor = tweakMinCursor + 4;
-        element<&Pickups::regenNext>(call.reg(a2)) = 0;
-        call.leave(t3, call.reg(t3) + 4);
-        call.leave(a2, call.reg(a2) + 4);
+        element<&Pickups::regenNext>(scaledNextCursor) = 0;
+        call.leave(t3, tweakMaxWriteCursor + 4);
+        call.leave(a2, scaledNextCursor + 4);
         if (static_cast<int64_t>(call.reg64(a3)) < 0)
             break;
         if (call.checkpoint(32, kScaled)) return;
@@ -4130,6 +4167,8 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     {
         kAddMessage = 0x112358, kStartAnimation = 0x14c1f8, kSoundPlayPickupSound = 0x186920, kVehicleRestoreHealth = 0x1ae0c8, kMathfRand = 0x1dc248, kPickupMessage = 0x155cc4, kWeaponAnimated = 0x155d78, kFullMessage = 0x155dcc, kSpecialFullMessage = 0x155e90, kSpecialPicked = 0x155f04, kSpecialMessage = 0x155f38, kSpecialAnimated = 0x155f8c, kHealthRestored = 0x156040, kSounded = 0x156290, kWeaponTotal = 0x155d38, kSpecialTotal = 0x155e28, kSpecialCount = 0x155f48, kKindSlot0 = 0x155ce4, kKindWeapon = 0x155d1c, kKindSpecial = 0x155dec, kKindHealth = 0x155f9c, kKindRepair = 0x155fec, kKindUnlock10 = 0x156048, kKindUnlock11 = 0x156098, kKindUnlock12 = 0x1560ec, kKindUnlock13 = 0x15613c, kKindUnlock14 = 0x15618c, kKindUnlock15 = 0x1561dc, kKindUnlock16 = 0x15622c
     };
+    const RegVar ammoCursor{call, v1}; // v1, role 7,14,25
+    const RegVar weaponAmmoSlot{call, v1}; // v1, role 13
     const RegVar randomPick{call, v0}; // v0, role 34
     const RegVar totalAmmo{call, s0}; // s0, role 2,8
     const RegVar ammoAmount{call, s0}; // s0, role 3,4,6,7
@@ -4330,7 +4369,7 @@ kindWeapon:
         const uint32_t weaponAmmoAt = takingCar + 0x22c4;
         const uint32_t weaponOffset = pickupWeapon << 2;
         const uint32_t otherAmmoAt = takingCar + 0x22c8;
-        call.leave(v1, otherAmmoAt);
+        ammoCursor = otherAmmoAt;
         call.leave(a0, 7);
         ammoSlotBase = weaponAmmoAt;
         ammoSlots = ammoSlotBase;
@@ -4344,9 +4383,9 @@ kindWeapon:
 weaponTotal:
         {
             {
-                const uint32_t weaponAmmo2 = as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1];
+                const uint32_t weaponAmmo2 = as<Launcher>(ammoCursor - 0x188)->weaponAmmo[1];
                 slotsLeft = call.reg(a0) - 0x1;
-                const uint32_t nextAmmoAt = call.reg(v1) + 4;
+                const uint32_t nextAmmoAt = ammoCursor + 4;
                 const uint32_t ammoTotal = self + weaponAmmo2;
                 const uint32_t slotsLeftCopy = slotsLeft;
                 self = ammoTotal;
@@ -4413,14 +4452,14 @@ weaponTotal:
 fullMessage:
     call.leave(v0, as<PickupsTakeHitFrame>(call.sp())->taken);
 storeWeapon:
-    call.leave(v1, ammoSlots + weaponSlotOffset);
+    weaponAmmoSlot = ammoSlots + weaponSlotOffset;
     if (ammoAmount.full() == 0)
         call.leave64(v0, 0);
     {
         as<PickupsTakeHitFrame>(call.sp())->taken = call.reg(v0);
-        const uint32_t weaponAmmo4 = as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3];
+        const uint32_t weaponAmmo4 = as<Launcher>(weaponAmmoSlot - 0x190)->weaponAmmo[3];
         const uint32_t weaponAmmo9 = weaponAmmo4 + self;
-        as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3] = weaponAmmo9;
+        as<Launcher>(weaponAmmoSlot - 0x190)->weaponAmmo[3] = weaponAmmo9;
         call.leave(v0, weaponAmmo9);
     }
     goto taken;
@@ -4451,7 +4490,7 @@ kindSpecial:
         self = 0u;
         const uint32_t weaponAmmoAt2 = takingCar + 0x22c4;
         const uint32_t otherAmmoAt2 = takingCar + 0x22c8;
-        call.leave(v1, otherAmmoAt2);
+        ammoCursor = otherAmmoAt2;
         call.leave(a0, 7);
         call.leave(a1, weaponAmmo8);
         ammoSlotBase = weaponAmmoAt2;
@@ -4464,9 +4503,9 @@ kindSpecial:
 specialTotal:
         {
             {
-                const uint32_t weaponAmmo5 = as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1];
+                const uint32_t weaponAmmo5 = as<Launcher>(ammoCursor - 0x188)->weaponAmmo[1];
                 slotsLeft2 = call.reg(a0) - 0x1;
-                const uint32_t nextAmmoAt2 = call.reg(v1) + 4;
+                const uint32_t nextAmmoAt2 = ammoCursor + 4;
                 const uint32_t ammoTotal2 = self + weaponAmmo5;
                 const uint32_t slotsLeftCopy2 = slotsLeft2;
                 self = ammoTotal2;
@@ -4583,7 +4622,7 @@ specialPicked:
         if (call.callGuest(8, kAddMessage, kSpecialMessage, {argIn(a0, game2), argIn(a1, specialMessageId), argIn(a2, 0), argIn(a3, viewIndex), argIn(t0, 0)})) return;
     }
 specialMessage:
-    call.leave(v1, ammoSlots + 4);
+    ammoCursor = ammoSlots + 4;
 countSpecial:
     {
         self = 0u;
@@ -4594,9 +4633,9 @@ countSpecial:
 specialCount:
         {
             {
-                const uint32_t weaponAmmo7 = as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1];
+                const uint32_t weaponAmmo7 = as<Launcher>(ammoCursor - 0x188)->weaponAmmo[1];
                 slotsLeft3 = call.reg(a0) - 0x1;
-                const uint32_t nextAmmoAt3 = call.reg(v1) + 4;
+                const uint32_t nextAmmoAt3 = ammoCursor + 4;
                 const uint32_t ammoTotal3 = self + weaponAmmo7;
                 const uint32_t slotsLeftCopy3 = slotsLeft3;
                 self = ammoTotal3;

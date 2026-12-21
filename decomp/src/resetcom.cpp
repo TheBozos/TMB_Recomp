@@ -957,6 +957,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     {
         kFileReadf = 0x1c21d0, kFileWritef = 0x1c2480, kWrite = 0x1ec920, kRead = 0x1ecbb0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kAfterSprintf1 = 0x1ecdec, kAfterSprintf2 = 0x1ece0c, kAfterFileReadf = 0x1ece28, kAfterPrintf1 = 0x1ece3c, kAfterRead = 0x1ece4c, kAfterPrintf2 = 0x1ece78, kAfterWrite = 0x1ece84, kAfterFileWritef = 0x1ece94, kNotMdr = 0x1ecdb0, kNotRst = 0x1ecdcc, kMakePath = 0x1ecde0, kDefaultRst = 0x1ecdf4, kPathMade = 0x1ece10, kReadIt = 0x1ece44, kReadDone = 0x1ece50, kCheckWrite = 0x1ece60, kFinish = 0x1ece98, kClose = 0x1ece9c
     };
+    const RegVar creatorKind{call, v1}; // v1, role 1
     const RegVar bytesRead{call, v0}; // v0, role 8
     const RegVar thisReset{call, s0}; // s0, role 1
     const RegVar nameText{call, s1}; // s1, role 1,2,3,4
@@ -1013,7 +1014,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
             creator = as<ResetObj>(static_cast<uint32_t>(resetObj))->creator;
             const uint64_t resetSaved = resetObj;
             self = static_cast<uint32_t>(resetSaved);
-            call.leave(v1, creator);
+            creatorKind = creator;
             thisReset.setFull(resetSaved);
         }
     }
@@ -1034,7 +1035,7 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     }
 notMdr:
     {
-        const bool c = call.reg64(v1) != call.reg64(v0);
+        const bool c = creatorKind.full() != call.reg64(v0);
         call.leave(v0, 4);
         if (!c)
         {
@@ -1050,7 +1051,7 @@ notMdr:
     }
 notRst:
     pathText = self + 0x4000;
-    if (call.reg64(v1) != call.reg64(v0))
+    if (creatorKind.full() != call.reg64(v0))
         goto defaultRst;
     {
         const uint32_t nameAt3 = self + 0x4040;

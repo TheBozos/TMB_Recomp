@@ -631,6 +631,7 @@ TMB_ROUTINE(0x1c87a0, "hdGetSphereGridCells__FR8_fvectorfPiRi", calls, none)
     constexpr uint32_t kCorner = 0x1c87f0, kSet = 0x1c8868, kAdded = 0x1c8878, kSetLast = 0x1c8894,
                        kAddedLast = 0x1c88a4, kRowFloor = 0x1c890c, kColumnFloor = 0x1c892c, kScan = 0x1c8968;
     constexpr uint32_t kSign = 0x80000000u;
+    const RegVar wantedCell{call, a2}; // a2, role 7
     const RegVar cellCursor{call, a0}; // a0, role 11
     const RegVar cellsListed{call, a1}; // a1, role 7
     const RegVar cornerIndex{call, s0}; // s0, role 1,2
@@ -821,7 +822,7 @@ columnFloor:
             f[1] = columnsFloat;
             f[20] = cellFloat;
         }
-        call.leave(a2, cellIndex);
+        wantedCell = cellIndex;
         call.leave(a3, 0);
         if (static_cast<int64_t>(wide(cellCount)) < 0)
             goto placed;
@@ -835,7 +836,7 @@ scan:
         const uint32_t listedCell = call.read<uint32_t>(cellCursor);
         scanLeft = call.reg(v1) - 1;
         const uint32_t nextListedAt = cellCursor + 4;
-        cellMismatch = call.reg64(a2) ^ wide(listedCell);
+        cellMismatch = wantedCell.full() ^ wide(listedCell);
         call.leave64(v0, cellMismatch);
         call.leave(v1, scanLeft);
         call.leave(a0, nextListedAt);
@@ -854,7 +855,7 @@ placed:
     {
         {
             const uint32_t cellSlotAt = call.reg(v0) + call.reg(s2);
-            call.write<uint32_t>(cellSlotAt, call.reg(a2));
+            call.write<uint32_t>(cellSlotAt, wantedCell);
             const uint32_t newCount = as<IntCell>(cellCountRef)->value + 1;
             as<IntCell>(cellCountRef)->value = newCount;
             call.leave(v0, cellSlotAt);

@@ -452,6 +452,7 @@ TMB_ROUTINE(0x1683a0, "skidmarkUpdateVehicleSkidmarks__7Vehicle", calls, none)
     {
         kSkidmarkAddSkidMark = 0x168a98, kSkidmarkValidSkidMaterial = 0x168e78, kMathfSetFVector = 0x1dc008, kParticleCreateFx = 0x1e67d0, kParticleGetParticle = 0x1e7088, kParticleKillFx = 0x1e70b0, kMemset = 0x21d0b8, kCleared = 0x1683e0, kSprayKilled = 0x16844c, kSprayOffset = 0x1684b8, kSprayMade = 0x168564, kHaveParticle = 0x168588, kMaterialChecked = 0x168678, kMudOffset = 0x1686cc, kMud0Killed = 0x1686ec, kMud0Made = 0x168720, kMud1Killed = 0x168750, kMud1Made = 0x168784, kRear2Marked = 0x1687a0, kRear3Marked = 0x1687ac, kTire0Marked = 0x1687d0, kTire1Marked = 0x1687dc, kTire2Marked = 0x1687e8, kTire3Marked = 0x16880c, kSplashOffset = 0x168830, kSplash8 = 0x1688f4, kSplash4 = 0x168930, kUnusedKilled = 0x168a10, kDust1Killed = 0x168a44, kDust2Killed = 0x168a5c, kSprayTire = 0x168430, kSplashTire = 0x168898, kResetTire = 0x1689c0, kUnusedTire = 0x1689f0
     };
+    const RegVar sprayParticle{call, a0}; // a0, role 14
     const RegVar fxNone{call, s7}; // s7, role 1
     const RegVar vehicleCs{call, v0}; // v0, role 15
     const RegVar newFx{call, v0}; // v0, role 20,43,47
@@ -747,7 +748,7 @@ sizeParticle:
     {
         if (call.callGuest(8, kParticleGetParticle, kHaveParticle, {argIn(a0, element<&Vehicle::tires>(tire).sprayFx)})) return;
     haveParticle:
-        call.move(a0, v0);
+        sprayParticle.setFull(call.reg64(v0));
         carSpeed = as<Vehicle>(self)->absSpeed;
         material3 = static_cast<uint64_t>(static_cast<int16_t>(element<&Vehicle::tires>(tire).material));
         call.leave64(v0, material3);
@@ -759,7 +760,7 @@ sizeParticle:
         }
         {
             speedMin = bozo::fmul(ctx, carSpeed, f[0]);
-            as<Fx>(call.reg(a0))->speedMin = speedMin;
+            as<Fx>(sprayParticle)->speedMin = speedMin;
             const uint32_t materialShifted2 = call.reg(v1) << 16;
             materialSigned2 = static_cast<uint32_t>(static_cast<int32_t>(materialShifted2) >> 16);
             f[0] = 0x3e99999au; // 0.3f
@@ -772,7 +773,7 @@ sizeParticle:
         }
         speedMax = bozo::fmul(ctx, carSpeed, f[0]);
         f[0] = speedMax;
-        as<Fx>(call.reg(a0))->speedMax = speedMax;
+        as<Fx>(sprayParticle)->speedMax = speedMax;
         sprayTireIndex = sprayTireIndex + 1;
     }
 nextSprayTire:
@@ -2460,6 +2461,10 @@ TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
     {
         kBatchSize = 0x2f, kMaxAge = 0x1e0, kHierSetCsEpNode = 0x1d4ed8, kHierSetCsDrawMe = 0x1d4f28, kHidden = 0x1694f0, kHiddenDone = 0x1694fc, kShown = 0x169514, kCopyMatrix = 0x169520, kMatrixRow = 0x169528, kCorner = 0x169640, kCorners = 0x169628, kIndex = 0x169750, kColor = 0x1697b8, kTexCoord = 0x169850, kMark = 0x1696e8, kBatch = 0x1695b8, kPad = 0x1698f8, kVisible = 0x169504, kLastBatch = 0x1695d0, kBatchTag = 0x1695d4, kStartBatch = 0x169690, kBatchEnd = 0x1698bc, kBatchFlush = 0x1698d0, kAlign = 0x1698e8, kRet = 0x169914, kDone = 0x169930, kRestore = 0x169934
     };
+    const RegVar markOffset{call, a0}; // a0, role 12
+    const RegVar padCursor{call, a0}; // a0, role 19
+    const RegVar colourCursor{call, t2}; // t2, role 7
+    const RegVar markSlot{call, t9}; // t9, role 7
     const RegVar partialBatch{call, v0}; // v0, role 11
     const RegVar marksBase{call, v0}; // v0, role 13
     const RegVar marksRemain{call, v0}; // v0, role 18
@@ -2610,7 +2615,7 @@ matrixRow:
         wordTotal = 2;
         currentMark = skidMarksUsedHead;
         retTagAt = (sym::skidBuffer.address + 0x90);
-        call.leave(t9, skidMarksUsedHead);
+        markSlot = skidMarksUsedHead;
     }
     if (static_cast<int64_t>(marksLeft.full()) <= 0)
         goto align;
@@ -2653,7 +2658,7 @@ batchTag:
         writeCursor = writeAt;
         wordTotal = wordCount;
     }
-    if (call.reg64(t9) == 0xffffffffffffffffull)
+    if (markSlot.full() == 0xffffffffffffffffull)
         goto startBatch;
     marksBase = as<SkidMarksDrawFrame>(call.sp())->marks;
     if (static_cast<int64_t>(batchMarks.full()) <= 0)
@@ -2661,7 +2666,7 @@ batchTag:
     call.leave(a1, 0xc);
     call.leave(a0, 0xffffffff);
     call.leave(a2, marksBase + 0x7708);
-    call.leave(v0, call.reg(t9) << 6);
+    call.leave(v0, markSlot << 6);
 corners:
     {
         const uint32_t wordOffset = wordTotal << 2;
@@ -2692,7 +2697,7 @@ corner:
             break;
         if (call.checkpoint(32, kCorner)) return;
     }
-    listOffset.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(t9), call.reg(a1)));
+    listOffset.setFull(bozo::mult(ctx->hi, ctx->lo, markSlot, call.reg(a1)));
     // type: a2 TheGame 0x17ac78
     {
         const uint32_t ilnkList = listOffset + call.reg(a2);
@@ -2765,7 +2770,7 @@ mark:
         const uint32_t writeAt3 = writeCursor + 0x18;
         const uint32_t markWordOffset = currentMark << 2;
         call.leave(v0, indexWriteAt);
-        call.leave(a0, markWordOffset);
+        markOffset = markWordOffset;
         call.leave(a1, indexByte);
         call.leave(a2, firstMarkFlag);
         tagCursor = tagWriteAt2;
@@ -2801,19 +2806,19 @@ index:
         const uint32_t coloursAt = call.reg(s7) + 0x6168;
         const uint32_t wordCount5 = wordTotal + 1;
         call.write<uint32_t>(tagCursor - 0x4, 0x6e04c002u);
-        const uint32_t colourAt = coloursAt + call.reg(a0);
+        const uint32_t colourAt = coloursAt + markOffset;
         const uint32_t colourWordOffset = wordCount5 << 2;
         const uint32_t alphaIndices = as<SkidMarksDrawFrame>(call.sp())->alphaIndices;
-        const uint32_t ageAt = call.reg(fp) + call.reg(a0);
+        const uint32_t ageAt = call.reg(fp) + markOffset;
         const uint32_t colourWriteAt = colourWordOffset + retTagAt;
         const uint32_t tagWriteAt4 = tagCursor + 4;
         const uint32_t writeAt5 = writeCursor + 4;
-        const uint32_t alphaIndexAt = alphaIndices + call.reg(a0);
+        const uint32_t alphaIndexAt = alphaIndices + markOffset;
         const uint32_t maxAge = kMaxAge;
         tagCursor = tagWriteAt4;
         call.leave(t0, 3);
         writeCursor = writeAt5;
-        call.leave(t2, colourWriteAt);
+        colourCursor = colourWriteAt;
         wordTotal = wordCount5;
         call.leave(t4, alphaIndexAt);
         call.leave(t5, ageAt);
@@ -2855,8 +2860,8 @@ color:
         {
             const uint32_t alphaShifted = skidAlpha << 24;
             const uint64_t colourWithAlpha = wide(markColour) | wide(alphaShifted);
-            call.write<uint32_t>(call.reg(t2), static_cast<uint32_t>(colourWithAlpha));
-            const uint32_t colourWriteAt2 = call.reg(t2) + 4;
+            call.write<uint32_t>(colourCursor, static_cast<uint32_t>(colourWithAlpha));
+            const uint32_t colourWriteAt2 = colourCursor + 4;
             call.leave(v1, alphaShifted);
             call.leave64(a2, colourWithAlpha);
             call.leave(t2, colourWriteAt2);
@@ -2980,14 +2985,14 @@ align:
         if (c)
             goto ret;
     }
-    call.leave(a0, wordBytes + retTagAt);
+    padCursor = wordBytes + retTagAt;
     while (true)
     {
 pad:
         {
-            call.write<uint32_t>(call.reg(a0), 0);
+            call.write<uint32_t>(padCursor, 0);
             const uint32_t wordCount10 = wordTotal + 1;
-            const uint32_t padAt = call.reg(a0) + 4;
+            const uint32_t padAt = padCursor + 4;
             unaligned = wide(wordCount10) & 0x3ull;
             call.leave64(v0, unaligned);
             call.leave(a0, padAt);

@@ -508,6 +508,7 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
     constexpr uint32_t kNext = 0x1d4448;
+    const RegVar slotWord{call, a0}; // a0, role 1
     const RegVar smallWord{call, v0}; // v0, role 2
     const RegVar emptySlot{call, a2}; // a2, role 1
     const RegVar locatorMask{call, a3}; // a3, role 1
@@ -520,7 +521,7 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
             const uint32_t slotsEnd = sym::FxToKill + 0x80;
             const uint32_t firstValue = call.read<uint32_t>(firstSlot);
             call.leave(v0, 0x4c0000);
-            call.leave(a0, firstValue);
+            slotWord = firstValue;
             slotCursor = firstSlot;
             emptySlot = 0xffffffffu;
             locatorMask = 0x3ffff;
@@ -529,11 +530,11 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
     }
     for (;;)
     {
-        smallWord = call.reg64(a0) < 0x40;
-        if (smallWord.full() == 0 && call.reg64(a0) != emptySlot.full())
+        smallWord = slotWord.full() < 0x40;
+        if (smallWord.full() == 0 && slotWord.full() != emptySlot.full())
         {
             {
-                const uint32_t wordAt = call.reg(a0);
+                const uint32_t wordAt = slotWord;
                 // type: word IntCell
                 const uint32_t wordValue = call.read<uint32_t>(wordAt);
                 const uint32_t movedLocator = ((wordValue >> 18) + 0x1d4c) << 18;
@@ -573,6 +574,7 @@ TMB_ROUTINE(0x1d4c88, "hierInit__Fv", calls, none)
         kCsPoolInit = 0x1d4ef8, kSetUpGSCtx = 0x201cd0, kClearCtx = 0x1d4cc0, kClearFx = 0x1d4cf8, kPooled = 0x1d4d1c
     };
     constexpr uint32_t kFrame = 0x10, kFar = 0x45800000, kClip = 0x40a00000, kOne = 0x3f800000;
+    const RegVar fxSlotAt{call, v0}; // v0, role 2
     const RegVar ctxEntry{call, v1}; // v1, role 1
     const RegVar fxLeft{call, v1}; // v1, role 4
     const RegVar ctxEnd{call, a0}; // a0, role 1
@@ -616,12 +618,12 @@ clearCtx:
         goto clearCtx;
     }
     call.leave(a0, 0xffffffff);
-    call.leave(v0, sym::FxToKill + 0x7c);
+    fxSlotAt = sym::FxToKill + 0x7c;
     call.leave(v1, 0x1f);
 clearFx:
-    element<&GameData::fxToKill>(call.reg(v0)) = call.reg(a0);
+    element<&GameData::fxToKill>(fxSlotAt) = call.reg(a0);
     fxLeft = call.reg(v1) - 1;
-    call.leave(v0, call.reg(v0) - 4);
+    call.leave(v0, fxSlotAt - 4);
     if (static_cast<int64_t>(fxLeft.full()) >= 0)
     {
         if (call.checkpoint(32, kClearFx))
@@ -2209,6 +2211,7 @@ TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
     {
         kMathfMulVec = 0x1da1e8, kBspVecTest = 0x201310, kBspPointTest = 0x2015c8, kHierGetMatStackAsm = 0x201eec, kAfterGetMat = 0x1d4b48, kAfterMulVec = 0x1d4b94, kAfterBspVecTest = 0x1d4be0, kAfterBspPointTest = 0x1d4c18, kNextTest = 0x1d4b38, kPointTest = 0x1d4c08, kTestDone = 0x1d4c20, kPick = 0x1d4c3c, kFailed = 0x1d4c4c, kSetNext = 0x1d4c50, kEnd = 0x1d4c58
     };
+    const RegVar chosenNext{call, a0}; // a0, role 12
     const RegVar testCount{call, v0}; // v0, role 2,16
     const RegVar moreTests{call, v0}; // v0, role 3,17
     const RegVar treeOffset{call, v0}; // v0, role 8
@@ -2383,11 +2386,11 @@ pick:
     call.leave(a0, as<hierctrl>(ctrlNode)->passNext);
     goto setNext;
 failed:
-    call.leave(a0, as<hierctrl>(ctrlNode)->failNext);
+    chosenNext = as<hierctrl>(ctrlNode)->failNext;
 setNext:
-    if (call.reg64(a0) != 0)
+    if (chosenNext.full() != 0)
     {
-        call.write<uint32_t>(call.reg(next), call.reg(a0));
+        call.write<uint32_t>(call.reg(next), chosenNext);
     }
 end:
     return finish();
@@ -2453,6 +2456,7 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
     {
         kFogUpdate = 0x1c3850, kFogGetFarClipRange = 0x1c3cc8, kFogAdjust = 0x1c3da8, kHierCsGetList = 0x1d4f20, kHierTraverseAsm = 0x1d51e0, kParticleGetLensFlareInfo = 0x1dfc10, kParticleSetLensFlareNumEntries = 0x1dfc58, kPktInitVu1Dma = 0x1e9ad8, kPktInitReverseAlphaOT = 0x1ea710, kPktAttachAlphaOT = 0x1ea760, kPktCacheForAsm = 0x1ea778, kPlightIsActive = 0x1eb170, kPlightGetParaLight = 0x1eb318, kPlightClosestPts = 0x1ebf88, kTexmGetTextureAddrs = 0x1f90b0, kTexmCacheForAsm = 0x1fa7f0, kTexmRestoreCache = 0x1fa820, kViewGetNumViews = 0x1fdb80, kViewIsRearView = 0x1fdb90, kCtxGetDefaultGSCtx = 0x201d60, kHierCsUpdateAsm = 0x201e98, kHierCacheForAsm = 0x2020e4, kAfterViewIsRearView1 = 0x1d2a18, kAfterFogRear = 0x1d2a2c, kAfterViewGetNumViews1 = 0x1d2a3c, kFogReady = 0x1d2a54, kAfterFogUpdate = 0x1d2a5c, kAfterParticleGetLensFlareInfo = 0x1d2a6c, kAfterPlightIsActive1 = 0x1d2a74, kAfterPlightClosestPts = 0x1d2a84, kAfterOpaqueDma = 0x1d2a9c, kAfterAlphaDma = 0x1d2ab4, kAfterPktInitReverseAlphaOT = 0x1d2ad0, kAfterPktCacheForAsm = 0x1d2ad8, kAfterTexmCacheForAsm = 0x1d2ae0, kAfterPlightGetParaLight = 0x1d2b08, kAfterFogGetFarClipRange = 0x1d2b10, kAfterHierCacheForAsm = 0x1d2b24, kAfterCtxGetDefaultGSCtx = 0x1d2b2c, kAfterPlightIsActive2 = 0x1d2b3c, kAfterTree1Update = 0x1d2b90, kAfterTree1 = 0x1d2ba0, kAfterTree2Update = 0x1d2bcc, kAfterTree2 = 0x1d2bdc, kAfterTree3Update = 0x1d2c08, kAfterTree3 = 0x1d2c18, kCsObjects = 0x1d2c3c, kAfterHierCsGetList = 0x1d2c44, kAfterObjectUpdate = 0x1d2c84, kAfterObject = 0x1d2ccc, kAfterOverrideTexture = 0x1d2d84, kAfterObjectTexture = 0x1d2db8, kFogBack = 0x1d2e18, kAfterViewIsRearView2 = 0x1d2e20, kAfterFogBackRear = 0x1d2e38, kAfterViewGetNumViews2 = 0x1d2e48, kAfterFogBackViews = 0x1d2e64, kAfterParticleSetLensFlareNumEntries = 0x1d2e70, kAfterTexmRestoreCache = 0x1d2e78, kNextCsObject = 0x1d2c68, kNextTexture = 0x1d2d48, kNextAlphaEntry = 0x1d2d20, kNotRearView = 0x1d2a34, kPackets = 0x1d2a88, kTree2 = 0x1d2ba8, kTree3 = 0x1d2be4, kRoot = 0x1d2c20, kObjectLod = 0x1d2ca4, kTraverseObject = 0x1d2cac, kObjectLinked = 0x1d2cd0, kAlphaList = 0x1d2cd8, kAlphaCount = 0x1d2d00, kAlphaEntries = 0x1d2d08, kObjectTexture = 0x1d2d8c, kTextureDone = 0x1d2dbc, kEmptyEntry = 0x1d2df0, kEntryDone = 0x1d2df8, kAttachAlpha = 0x1d2e04, kFogBackViews = 0x1d2e40, kLensFlares = 0x1d2e68
     };
+    const RegVar entryByteOffset{call, a2}; // a2, role 30
     const RegVar cameraPosBase{call, v0}; // v0, role 1
     const RegVar isRearView{call, v0}; // v0, role 2,57
     const RegVar viewCount{call, v0}; // v0, role 4,59
@@ -2988,7 +2992,7 @@ nextAlphaEntry:
             call.leave(v0, hierAlpList4);
             call.leave(v1, hierobject2);
             call.leave(a0, entryLightCount);
-            call.leave(a2, entryOffset);
+            entryByteOffset = entryOffset;
             call.leave(s0, 0);
             call.leave(s3, entryOffset);
         }
@@ -3002,8 +3006,8 @@ nextAlphaEntry:
     nextTexture:
             {
                 const uint32_t slotOffset = hierCsPool << 4;
-                hierAlpList5 = call.reg(t0) + call.reg(a2);
-                hierAlpList2 = call.reg(a2) + call.reg(t0);
+                hierAlpList5 = call.reg(t0) + entryByteOffset;
+                hierAlpList2 = entryByteOffset + call.reg(t0);
                 const uint32_t packetSlots = as<HierAlpList>(hierAlpList5)->packetSlots;
                 // type: hierAlpList2 HierAlpList
                 textureOverrideId = as<HierAlpList>(hierAlpList2)->textureOverrideId;
@@ -4735,6 +4739,9 @@ TMB_ROUTINE(0x1d2ea0, "hier__Fi", calls, none)
     {
         kD0Chcr = 0x10008000, kD0Qwc = 0x10008020, kD0Tadr = 0x10008030, kD1Chcr = 0x10009000, kD1Qwc = 0x10009020, kD1Tadr = 0x10009030, kDStat = 0x1000e010, kFogUpdate = 0x1c3850, kFogGetFarClipRange = 0x1c3cc8, kFogAdjust = 0x1c3da8, kHierCheckVifComplete = 0x1d47c8, kHierCsGetList = 0x1d4f20, kHierFlushObjQ = 0x1d50b0, kHierTraverseAsm = 0x1d51e0, kParticleGetLensFlareInfo = 0x1dfc10, kParticleSetLensFlareNumEntries = 0x1dfc58, kPktInitVu1Dma = 0x1e9ad8, kPktInitReverseAlphaOT = 0x1ea710, kPktAttachAlphaOT = 0x1ea760, kPktCacheForAsm = 0x1ea778, kPlightIsActive = 0x1eb170, kPlightGetParaLight = 0x1eb318, kPlightClosestPts = 0x1ebf88, kTexmGetTextureAddrs = 0x1f90b0, kTexmCacheForAsm = 0x1fa7f0, kTexmRestoreCache = 0x1fa820, kViewGetNumViews = 0x1fdb80, kViewIsRearView = 0x1fdb90, kCtxGetDefaultGSCtx = 0x201d60, kHierCsUpdateAsm = 0x201e98, kHierCacheForAsm = 0x2020e4, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kDisableDmac = 0x2240f8, kEnableDmac = 0x224160, kDmacOff = 0x1d2ed0, kRearViewChecked = 0x1d2f1c, kRearFog = 0x1d2f30, kGotViews = 0x1d2f40, kFogSet = 0x1d2f58, kFogUpdated = 0x1d2f60, kGotFlares = 0x1d2f70, kLightChecked = 0x1d2f78, kLightPoints = 0x1d2f88, kFlushed = 0x1d2f94, kSynced = 0x1d2fa4, kVif1Started = 0x1d2ff4, kObjPacket = 0x1d3048, kAlphaPacket = 0x1d3060, kAlphaOT = 0x1d307c, kPktCached = 0x1d3084, kTexmCached = 0x1d308c, kGotParaLight = 0x1d30a8, kGotFarClip = 0x1d30b0, kHierCached = 0x1d30c4, kGotGsCtx = 0x1d30cc, kLightFlag = 0x1d30dc, kTree1Updated = 0x1d3124, kTree1Drawn = 0x1d3134, kTree2Updated = 0x1d3160, kTree2Drawn = 0x1d3170, kTree3Updated = 0x1d319c, kTree3Drawn = 0x1d31ac, kRootDrawn = 0x1d31d0, kGotList = 0x1d31d8, kNodeUpdated = 0x1d3214, kNodeDrawn = 0x1d325c, kGotTexture = 0x1d330c, kGotTextureById = 0x1d3340, kKick = 0x1d33a4, kKickFlushed = 0x1d33f8, kVifChecked = 0x1d3400, kQueueFlushed = 0x1d3410, kFogBack = 0x1d3420, kRearViewChecked2 = 0x1d3428, kRearFogBack = 0x1d3440, kGotViews2 = 0x1d3450, kFogBackSet = 0x1d346c, kFlaresSet = 0x1d3478, kRestored = 0x1d3480, kNode = 0x1d31f8, kTexture = 0x1d32d0, kBin = 0x1d32a8, kNotRearView = 0x1d2f38, kFlush = 0x1d2f8c, kTree2 = 0x1d313c, kTree3 = 0x1d3178, kRoot = 0x1d31b4, kNodeOtherView = 0x1d3234, kNodeDraw = 0x1d323c, kNextNode = 0x1d3260, kCounts = 0x1d3268, kAlpha = 0x1d328c, kTextureById = 0x1d3314, kNextTexture = 0x1d3344, kEmptyBin = 0x1d3370, kNextBin = 0x1d3378, kNoBins = 0x1d3390, kAttachOT = 0x1d3394, kEnable = 0x1d3418, kNotRearView2 = 0x1d3448, kFlareCount = 0x1d3470
     };
+    const RegVar binByteOffset{call, a2}; // a2, role 43
+    const RegVar alphaListPage{call, a3}; // a3, role 41,47
+    const RegVar alpListsAt{call, t0}; // t0, role 41
     const RegVar isRearView{call, v0}; // v0, role 3,81
     const RegVar viewCount{call, v0}; // v0, role 5,83
     const RegVar fewViews{call, v0}; // v0, role 6,84
@@ -5317,11 +5324,11 @@ alpha:
         goto noBins;
     alpPage = 0x4c0000;
     dmaVu1Page = 0x4c0000;
-    call.move(a3, s3);
+    alphaListPage.setFull(call.reg64(s3));
 bin:
     {
         const uint32_t binOffset = call.reg(a1) << 4;
-        const uint32_t alpListBase = call.reg(a3) + 0xa78;
+        const uint32_t alpListBase = alphaListPage + 0xa78;
         const uint32_t hierAlpList2 = binOffset + alpListBase;
         const uint32_t hierobject2 = as<HierAlpList>(hierAlpList2)->object;
         // type: hierobject2 hierobject
@@ -5329,21 +5336,21 @@ bin:
         call.leave(v0, hierAlpList2);
         call.leave(v1, hierobject2);
         call.leave(a0, lightCount);
-        call.leave(a2, binOffset);
+        binByteOffset = binOffset;
         textureIndex = 0;
         alpBinOffset = binOffset;
     }
     if (wide(lightCount) != 0)
     {
         nextBinNumber = call.reg(a1) + 1;
-        call.leave(t0, call.reg(a3) + 0xa78);
+        alpListsAt = alphaListPage + 0xa78;
         while (true)
         {
     texture:
             {
                 const uint32_t slotOffset = textureIndex << 4;
-                hierAlpList3 = call.reg(t0) + call.reg(a2);
-                hierAlpList = call.reg(a2) + call.reg(t0);
+                hierAlpList3 = alpListsAt + binByteOffset;
+                hierAlpList = binByteOffset + alpListsAt;
                 const uint32_t packetSlots = as<HierAlpList>(hierAlpList3)->packetSlots;
                 // type: hierAlpList HierAlpList
                 textureOverrideId = as<HierAlpList>(hierAlpList)->textureOverrideId;
@@ -5390,19 +5397,19 @@ bin:
                     if (call.callGuest(8, kTexmGetTextureAddrs, kGotTextureById, {argIn(a0, textureIds), argIn(a1, regs), argIn64(a2, pkt2), argIn(a3, hierobject3), argIn(t0, textureRecords)})) return;
                 }
             gotTextureById:
-                call.move(a3, s3);
+                alphaListPage.setFull(call.reg64(s3));
             }
         nextTexture:
             {
                 const uint64_t binOffsetSaved = alpBinOffset.full();
-                const uint32_t alpListBase2 = call.reg(a3) + 0xa78;
+                const uint32_t alpListBase2 = alphaListPage + 0xa78;
                 const uint32_t textureIndexUp = textureIndex + 1;
                 const uint32_t hierAlpList5 = static_cast<uint32_t>(binOffsetSaved) + alpListBase2;
                 const uint32_t hierobject4 = as<HierAlpList>(hierAlpList5)->object;
                 // type: hierobject4 hierobject
                 const uint32_t lightCount2 = std::bit_cast<uint16_t>(as<hierobject>(hierobject4)->lightCount);
                 moreTextures = static_cast<int64_t>(wide(textureIndexUp)) < static_cast<int64_t>(wide(lightCount2));
-                const uint32_t alpListBase3 = call.reg(a3) + 0xa78;
+                const uint32_t alpListBase3 = alphaListPage + 0xa78;
                 call.leave(v0, hierAlpList5);
                 call.leave(v1, moreTextures);
                 call.leave(a0, hierobject4);

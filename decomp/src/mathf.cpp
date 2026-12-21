@@ -180,6 +180,8 @@ TMB_ROUTINE(0x1daff8, "mathfCopyMatrix__FPA3_fT0", calls, none)
     {
         kRow = 0x1db000, kColumn = 0x1db010
     };
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar rowIndex{call, v1}; // v1, role 6
     switch (call.from)
     {
     case kRow: goto row;
@@ -187,12 +189,12 @@ TMB_ROUTINE(0x1daff8, "mathfCopyMatrix__FPA3_fT0", calls, none)
     default: break;
     }
     call.leave(v1, 0);
-    call.leave(v0, 0);
+    rowByteOffset = 0;
 row:
     call.leave(a3, call.reg(v1) + 1);
-    call.leave(v1, call.reg(v0) + call.arg(1));
+    call.leave(v1, rowByteOffset + call.arg(1));
     call.leave(a2, 3);
-    call.leave(v0, call.reg(v0) + call.arg(0));
+    call.leave(v0, rowByteOffset + call.arg(0));
 column:
     call.ctx->fu[0] = call.read<uint32_t>(call.reg(v1));
     step(call, a2, ~0u);
@@ -205,10 +207,10 @@ column:
             return;
         goto column;
     }
-    call.move(v1, a3);
+    rowIndex.setFull(call.reg64(a3));
     {
-        const bool more = static_cast<int32_t>(call.reg(v1)) < 4;
-        call.leave(v0, call.reg(v1) << 4);
+        const bool more = static_cast<int32_t>(rowIndex) < 4;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -354,6 +356,9 @@ TMB_ROUTINE(0x1da318, "mathfMulMatrix__FPA3_fT0T0", calls, none)
     {
         kRow = 0x1da320, kColumn = 0x1da338
     };
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar outAt{call, v0}; // v0, role 2
+    const RegVar rowIndex{call, v1}; // v1, role 4
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -363,12 +368,12 @@ TMB_ROUTINE(0x1da318, "mathfMulMatrix__FPA3_fT0T0", calls, none)
     default: break;
     }
     call.leave(v1, 0);
-    call.leave(v0, 0);
+    rowByteOffset = 0;
 row:
     call.leave(t1, call.reg(v1) + 1);
-    call.leave(a3, call.reg(v0) + call.arg(1));
+    call.leave(a3, rowByteOffset + call.arg(1));
     call.move(v1, a2);
-    call.leave(v0, call.reg(v0) + call.arg(0));
+    outAt = rowByteOffset + call.arg(0);
     call.leave(t0, 3);
 column:
     {
@@ -390,8 +395,8 @@ column:
             f[5] = bElement3;
         }
         call.leave(v1, bColumn + 4);
-        call.write<uint32_t>(call.reg(v0), f[0]);
-        call.leave(v0, call.reg(v0) + 4);
+        call.write<uint32_t>(outAt, f[0]);
+        call.leave(v0, outAt + 4);
     }
     if (static_cast<int32_t>(call.reg(t0)) >= 0)
     {
@@ -399,10 +404,10 @@ column:
             return;
         goto column;
     }
-    call.move(v1, t1);
+    rowIndex.setFull(call.reg64(t1));
     {
-        const bool more = static_cast<int32_t>(call.reg(v1)) < 4;
-        call.leave(v0, call.reg(v1) << 4);
+        const bool more = static_cast<int32_t>(rowIndex) < 4;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -421,41 +426,44 @@ TMB_ROUTINE(0x1da918, "mathfTransposeMatrix__FPA3_fT0", calls, none)
     {
         kRow = 0x1da920, kColumn = 0x1da938
     };
+    const RegVar outAt{call, v0}; // v0, role 2
+    const RegVar srcColumnAt{call, v1}; // v1, role 1
+    const RegVar rowIndex{call, a2}; // a2, role 1,4
     switch (call.from)
     {
     case kRow: goto row;
     case kColumn: goto column;
     default: break;
     }
-    call.leave(a2, 0);
+    rowIndex = 0;
     call.leave(v0, 0);
 row:
     {
-        const uint32_t rowOffset = call.reg(a2) << 2;
-        const uint32_t nextRow = call.reg(a2) + 1;
+        const uint32_t rowOffset = rowIndex << 2;
+        const uint32_t nextRow = rowIndex + 1;
         const uint32_t rowAt = call.reg(v0) + call.arg(0);
         const uint32_t columnAt = call.arg(1) + rowOffset;
-        call.leave(v0, rowAt);
-        call.leave(v1, columnAt);
+        outAt = rowAt;
+        srcColumnAt = columnAt;
         call.leave(a2, 3);
         call.leave(a3, nextRow);
     }
 column:
-    call.ctx->fu[0] = element<&GameData::worldToScreenMat>(call.reg(v1));
+    call.ctx->fu[0] = element<&GameData::worldToScreenMat>(srcColumnAt);
     call.leave(a2, call.reg(a2) - 1);
-    call.leave(v1, call.reg(v1) + 16);
-    call.write<uint32_t>(call.reg(v0), call.ctx->fu[0]);
-    call.leave(v0, call.reg(v0) + 4);
+    call.leave(v1, srcColumnAt + 16);
+    call.write<uint32_t>(outAt, call.ctx->fu[0]);
+    call.leave(v0, outAt + 4);
     if (static_cast<int32_t>(call.reg(a2)) >= 0)
     {
         if (call.checkpoint(32, kColumn))
             return;
         goto column;
     }
-    call.move(a2, a3);
+    rowIndex.setFull(call.reg64(a3));
     {
-        const bool more = static_cast<int32_t>(call.reg(a2)) < 4;
-        call.leave(v0, call.reg(a2) << 4);
+        const bool more = static_cast<int32_t>(rowIndex) < 4;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -573,6 +581,11 @@ TMB_ROUTINE(0x1da5f8, "mathfAddMatrixTP3x3__FPA3_fT0T0", calls, none)
     {
         kRow = 0x1da600, kColumn = 0x1da618
     };
+    const RegVar lhsAt{call, v0}; // v0, role 1
+    const RegVar rowByteOffset{call, v1}; // v1, role 1
+    const RegVar outAt{call, v1}; // v1, role 2
+    const RegVar rowIndex{call, a3}; // a3, role 1,4
+    const RegVar rhsColumnAt{call, a3}; // a3, role 2
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &transposedEntry = f[1]; // f1, role 1
@@ -583,42 +596,42 @@ TMB_ROUTINE(0x1da5f8, "mathfAddMatrixTP3x3__FPA3_fT0T0", calls, none)
     case kColumn: goto column;
     default: break;
     }
-    call.leave(a3, 0);
-    call.leave(v1, 0);
+    rowIndex = 0;
+    rowByteOffset = 0;
 row:
     {
-        const uint32_t rowOffset = call.reg(a3) << 2;
-        const uint32_t nextRow = call.reg(a3) + 1;
+        const uint32_t rowOffset = rowIndex << 2;
+        const uint32_t nextRow = rowIndex + 1;
         const uint32_t thirdColumnAt = call.arg(2) + rowOffset;
-        const uint32_t secondRowAt = call.reg(v1) + call.arg(1);
-        const uint32_t firstRowAt = call.reg(v1) + call.arg(0);
-        call.leave(v0, secondRowAt);
-        call.leave(v1, firstRowAt);
-        call.leave(a3, thirdColumnAt);
+        const uint32_t secondRowAt = rowByteOffset + call.arg(1);
+        const uint32_t firstRowAt = rowByteOffset + call.arg(0);
+        lhsAt = secondRowAt;
+        outAt = firstRowAt;
+        rhsColumnAt = thirdColumnAt;
         call.leave(t0, 2);
         call.leave(t1, nextRow);
     }
 column:
-    entry = call.read<uint32_t>(call.reg(v0));
+    entry = call.read<uint32_t>(lhsAt);
     call.leave(t0, call.reg(t0) - 1);
-    transposedEntry = call.read<uint32_t>(call.reg(a3));
-    call.leave(v0, call.reg(v0) + 4);
-    call.leave(a3, call.reg(a3) + 0x10);
+    transposedEntry = call.read<uint32_t>(rhsColumnAt);
+    call.leave(v0, lhsAt + 4);
+    call.leave(a3, rhsColumnAt + 0x10);
     entrySum = bozo::fadd(ctx, entry, transposedEntry);
     entry = entrySum;
-    call.write<uint32_t>(call.reg(v1), entrySum);
-    call.leave(v1, call.reg(v1) + 4);
+    call.write<uint32_t>(outAt, entrySum);
+    call.leave(v1, outAt + 4);
     if (static_cast<int32_t>(call.reg(t0)) >= 0)
     {
         if (call.checkpoint(32, kColumn))
             return;
         goto column;
     }
-    call.move(a3, t1);
+    rowIndex.setFull(call.reg64(t1));
     {
-        const bool more = static_cast<int32_t>(call.reg(a3)) < 3;
+        const bool more = static_cast<int32_t>(rowIndex) < 3;
         call.leave(v0, more);
-        call.leave(v1, call.reg(a3) << 4);
+        call.leave(v1, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -638,6 +651,10 @@ TMB_ROUTINE(0x1da658, "mathfScaleMatrix3x3__FPA3_fT0f", calls, none)
     {
         kRow = 0x1da660, kColumn = 0x1da670
     };
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar outAt{call, v0}; // v0, role 2
+    const RegVar srcAt{call, v1}; // v1, role 2
+    const RegVar rowIndex{call, v1}; // v1, role 4
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &entry = f[0]; // f0
@@ -648,30 +665,30 @@ TMB_ROUTINE(0x1da658, "mathfScaleMatrix3x3__FPA3_fT0f", calls, none)
     default: break;
     }
     call.leave(v1, 0);
-    call.leave(v0, 0);
+    rowByteOffset = 0;
 row:
     call.leave(a3, call.reg(v1) + 1);
-    call.leave(v1, call.reg(v0) + call.arg(1));
+    srcAt = rowByteOffset + call.arg(1);
     call.leave(a2, 2);
-    call.leave(v0, call.reg(v0) + call.arg(0));
+    outAt = rowByteOffset + call.arg(0);
 column:
-    entry = call.read<uint32_t>(call.reg(v1));
+    entry = call.read<uint32_t>(srcAt);
     call.leave(a2, call.reg(a2) - 1);
-    call.leave(v1, call.reg(v1) + 4);
+    call.leave(v1, srcAt + 4);
     scaledEntry = bozo::fmul(ctx, entry, f[12]);
     entry = scaledEntry;
-    call.write<uint32_t>(call.reg(v0), scaledEntry);
-    call.leave(v0, call.reg(v0) + 4);
+    call.write<uint32_t>(outAt, scaledEntry);
+    call.leave(v0, outAt + 4);
     if (static_cast<int32_t>(call.reg(a2)) >= 0)
     {
         if (call.checkpoint(32, kColumn))
             return;
         goto column;
     }
-    call.move(v1, a3);
+    rowIndex.setFull(call.reg64(a3));
     {
-        const bool more = static_cast<int32_t>(call.reg(v1)) < 3;
-        call.leave(v0, call.reg(v1) << 4);
+        const bool more = static_cast<int32_t>(rowIndex) < 3;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -2229,6 +2246,8 @@ TMB_ROUTINE(0x1dafa8, "mathfCopyMatrixNotAligned__FPA3_fT0", calls, none)
     {
         kRow = 0x1dafb0, kColumn = 0x1dafc0
     };
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar rowIndex{call, v1}; // v1, role 6
     switch (call.from)
     {
     case kRow: goto row;
@@ -2236,12 +2255,12 @@ TMB_ROUTINE(0x1dafa8, "mathfCopyMatrixNotAligned__FPA3_fT0", calls, none)
     default: break;
     }
     call.leave(v1, 0);
-    call.leave(v0, 0);
+    rowByteOffset = 0;
 row:
     call.leave(a3, call.reg(v1) + 1);
-    call.leave(v1, call.reg(v0) + call.arg(1));
+    call.leave(v1, rowByteOffset + call.arg(1));
     call.leave(a2, 3);
-    call.leave(v0, call.reg(v0) + call.arg(0));
+    call.leave(v0, rowByteOffset + call.arg(0));
 column:
     call.ctx->fu[0] = call.read<uint32_t>(call.reg(v1));
     step(call, a2, ~0u);
@@ -2254,10 +2273,10 @@ column:
             return;
         goto column;
     }
-    call.move(v1, a3);
+    rowIndex.setFull(call.reg64(a3));
     {
-        const bool more = static_cast<int64_t>(call.reg64(v1)) < 4;
-        call.leave(v0, call.reg(v1) << 4);
+        const bool more = static_cast<int64_t>(rowIndex.full()) < 4;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -2276,6 +2295,8 @@ TMB_ROUTINE(0x1db048, "mathfCopyMatrixNoTrans__FPA3_fT0", calls, none)
     {
         kRow = 0x1db050, kColumn = 0x1db060
     };
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar rowIndex{call, v1}; // v1, role 6
     switch (call.from)
     {
     case kRow: goto row;
@@ -2283,12 +2304,12 @@ TMB_ROUTINE(0x1db048, "mathfCopyMatrixNoTrans__FPA3_fT0", calls, none)
     default: break;
     }
     call.leave(v1, 0);
-    call.leave(v0, 0);
+    rowByteOffset = 0;
 row:
     call.leave(a3, call.reg(v1) + 1);
-    call.leave(v1, call.reg(v0) + call.arg(1));
+    call.leave(v1, rowByteOffset + call.arg(1));
     call.leave(a2, 2);
-    call.leave(v0, call.reg(v0) + call.arg(0));
+    call.leave(v0, rowByteOffset + call.arg(0));
 column:
     call.ctx->fu[0] = call.read<uint32_t>(call.reg(v1));
     step(call, a2, ~0u);
@@ -2301,10 +2322,10 @@ column:
             return;
         goto column;
     }
-    call.move(v1, a3);
+    rowIndex.setFull(call.reg64(a3));
     {
-        const bool more = static_cast<int64_t>(call.reg64(v1)) < 3;
-        call.leave(v0, call.reg(v1) << 4);
+        const bool more = static_cast<int64_t>(rowIndex.full()) < 3;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -2324,6 +2345,8 @@ TMB_ROUTINE(0x1da598, "mathfAddMatrix3x3__FPA3_fT0T0", calls, none)
     {
         kRow = 0x1da5a0, kColumn = 0x1da5b8
     };
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar rowIndex{call, v1}; // v1, role 7
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &entry = f[0]; // f0
@@ -2334,12 +2357,12 @@ TMB_ROUTINE(0x1da598, "mathfAddMatrix3x3__FPA3_fT0T0", calls, none)
     default: break;
     }
     call.leave(v1, 0);
-    call.leave(v0, 0);
+    rowByteOffset = 0;
 row:
     call.leave(t1, call.reg(v1) + 1);
-    call.leave(a3, call.reg(v0) + call.arg(1));
-    call.leave(v1, call.reg(v0) + call.arg(0));
-    call.leave(v0, call.reg(v0) + call.arg(2));
+    call.leave(a3, rowByteOffset + call.arg(1));
+    call.leave(v1, rowByteOffset + call.arg(0));
+    call.leave(v0, rowByteOffset + call.arg(2));
     call.leave(t0, 2);
 column:
     entry = call.read<uint32_t>(call.reg(a3));
@@ -2357,10 +2380,10 @@ column:
             return;
         goto column;
     }
-    call.move(v1, t1);
+    rowIndex.setFull(call.reg64(t1));
     {
-        const bool more = static_cast<int64_t>(call.reg64(v1)) < 3;
-        call.leave(v0, call.reg(v1) << 4);
+        const bool more = static_cast<int64_t>(rowIndex.full()) < 3;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -2616,6 +2639,9 @@ TMB_ROUTINE(0x1da3a0, "mathfMulMatrixTP__FPA3_fT0T0", calls, none)
     uint32_t aEntry3;
     uint32_t bEntry3;
     constexpr uint32_t kRow = 0x1da3a8, kColumn = 0x1da3c0;
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar outAt{call, v0}; // v0, role 2
+    const RegVar rowIndex{call, v1}; // v1, role 4
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     uint32_t &rhsEntry = f[1]; // f1, role 1
@@ -2623,7 +2649,7 @@ TMB_ROUTINE(0x1da3a0, "mathfMulMatrixTP__FPA3_fT0T0", calls, none)
     {
     case 0:
         call.leave(v1, 0);
-        call.leave(v0, 0);
+        rowByteOffset = 0;
         goto row;
     case kRow:
         goto row;
@@ -2634,9 +2660,9 @@ TMB_ROUTINE(0x1da3a0, "mathfMulMatrixTP__FPA3_fT0T0", calls, none)
     }
 row:
     call.leave(t1, call.reg(v1) + 1);
-    call.leave(a3, call.reg(v0) + call.reg(a1));
+    call.leave(a3, rowByteOffset + call.reg(a1));
     call.move(v1, a2);
-    call.leave(v0, call.reg(v0) + call.reg(a0));
+    outAt = rowByteOffset + call.reg(a0);
     call.leave(t0, 3);
 column:
     {
@@ -2666,11 +2692,11 @@ column:
             const uint32_t fourthTerm = bozo::fmul(ctx, aEntry3, bEntry3);
             const uint32_t partialDot2 = bozo::fadd(ctx, f[0], f[2]);
             const uint32_t rowDot = bozo::fadd(ctx, partialDot2, fourthTerm);
-            call.write<uint32_t>(call.reg(v0), rowDot);
+            call.write<uint32_t>(outAt, rowDot);
             f[0] = rowDot;
             f[1] = fourthTerm;
         }
-        call.leave(v0, call.reg(v0) + 4);
+        call.leave(v0, outAt + 4);
         if (static_cast<int64_t>(call.reg64(t0)) >= 0)
         {
             if (call.checkpoint(32, kColumn))
@@ -2679,9 +2705,9 @@ column:
         }
     }
     {
-        call.move(v1, t1);
-        const bool more = static_cast<int64_t>(call.reg64(v1)) < 4;
-        call.leave(v0, call.reg(v1) << 4);
+        rowIndex.setFull(call.reg64(t1));
+        const bool more = static_cast<int64_t>(rowIndex.full()) < 4;
+        call.leave(v0, rowIndex << 4);
         if (more)
         {
             if (call.checkpoint(32, kRow))
@@ -3738,6 +3764,13 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     {
         kMathfCrossProduct = 0x1da6a8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kAtanf = 0x213530, kSqrtf = 0x2142d0, kAxisCrossed = 0x1dad00, kAxisNormalized = 0x1dad0c, kDotDone = 0x1dad18, kProjected = 0x1dad2c, kRowsAdded = 0x1dad40, kMidpoint = 0x1dad54, kFromMidpoint1 = 0x1dad68, kFromMidpoint2 = 0x1dad7c, kSideCrossed = 0x1dade8, kSideAdded = 0x1dadf8, kRooted = 0x1dae6c, kAngleDone = 0x1dae74, kComponent = 0x1dabd0, kRow = 0x1dabb8, kRowLength = 0x1dac10
     };
+    const RegVar rowByteOffset{call, v0}; // v0, role 1
+    const RegVar matrixBAt{call, v0}; // v0, role 2
+    const RegVar diffRowAt{call, v0}; // v0, role 6
+    const RegVar diffAt{call, v1}; // v1, role 1
+    const RegVar lenSqAt{call, v1}; // v1, role 3
+    const RegVar matrixAAt{call, a0}; // a0, role 1
+    const RegVar lenSqTable{call, a1}; // a1, role 1
     const RegVar rowsMidpoint{call, s0}; // s0, role 1
     const RegVar sideVector{call, s0}; // s0, role 2
     const RegVar toRow{call, s1}; // s1, role 9
@@ -3801,8 +3834,8 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
         const uint32_t rowLenSqAt = call.sp() + offsetof(MathfMatricesToRotAxisFrame, rowLenSq0);
         as<MathfMatricesToRotAxisFrame>(call.sp())->savedF21 = f[21];
         as<MathfMatricesToRotAxisFrame>(call.sp())->savedF20 = f[20];
-        call.leave(v0, 0x0u);
-        call.leave(a1, rowLenSqAt);
+        rowByteOffset = 0x0u;
+        lenSqTable = rowLenSqAt;
         call.leave(s1, 0);
         matrixA.setFull(firstMatrix);
         axisOut.setFull(axis);
@@ -3811,22 +3844,22 @@ TMB_ROUTINE(0x1dab78, "mathfMatricesToRotAxis__FP8_fvectorPA3_fT1", calls, none)
     }
 row:
     call.leave(a2, 2);
-    call.leave(a0, call.reg(v0) + matrixA);
-    call.leave(v1, call.reg(v0) + call.sp());
+    matrixAAt = rowByteOffset + matrixA;
+    diffAt = rowByteOffset + call.sp();
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, call.reg(v0) + matrixB);
+    matrixBAt = rowByteOffset + matrixB;
     while (true)
     {
 component:
-        f[0] = call.read<uint32_t>(call.reg(a0));
+        f[0] = call.read<uint32_t>(matrixAAt);
         call.leave(a2, call.reg(a2) - 0x1);
-        f[1] = call.read<uint32_t>(call.reg(v0));
-        call.leave(a0, call.reg(a0) + 4);
-        call.leave(v0, call.reg(v0) + 4);
+        f[1] = call.read<uint32_t>(matrixBAt);
+        call.leave(a0, matrixAAt + 4);
+        call.leave(v0, matrixBAt + 4);
         rowDiff = bozo::fsub(ctx, f[0], f[1]);
         f[0] = rowDiff;
-        call.write<uint32_t>(call.reg(v1), rowDiff);
-        call.leave(v1, call.reg(v1) + 4);
+        call.write<uint32_t>(diffAt, rowDiff);
+        call.leave(v1, diffAt + 4);
         if (static_cast<int64_t>(call.reg64(a2)) < 0)
             break;
         if (call.checkpoint(32, kComponent)) return;
@@ -3841,32 +3874,32 @@ component:
             goto row;
         }
     }
-    call.move(v1, a1);
-    call.move(v0, sp);
+    lenSqAt.setFull(lenSqTable.full());
+    diffRowAt.setFull(call.reg64(sp));
     call.leave(s1, 2);
     while (true)
     {
 rowLength:
-        f[0] = call.read<uint32_t>(call.reg(v0));
+        f[0] = call.read<uint32_t>(diffRowAt);
         call.leave(s1, call.reg(s1) - 0x1);
         {
-            const uint32_t diffY = call.read<uint32_t>(call.reg(v0) + 4);
+            const uint32_t diffY = call.read<uint32_t>(diffRowAt + 4);
             const uint32_t diffXSq = bozo::fmul(ctx, f[0], f[0]);
-            diffZ = call.read<uint32_t>(call.reg(v0) + 8);
+            diffZ = call.read<uint32_t>(diffRowAt + 8);
             const uint32_t diffYSq = bozo::fmul(ctx, diffY, diffY);
             f[0] = diffXSq;
             f[2] = diffYSq;
         }
-        call.leave(v0, call.reg(v0) + 0x10);
+        call.leave(v0, diffRowAt + 0x10);
         {
             const uint32_t diffZSq = bozo::fmul(ctx, diffZ, diffZ);
             const uint32_t partialDiffSq = bozo::fadd(ctx, f[0], f[2]);
             const uint32_t rowDiffLengthSq = bozo::fadd(ctx, partialDiffSq, diffZSq);
-            call.write<uint32_t>(call.reg(v1), rowDiffLengthSq);
+            call.write<uint32_t>(lenSqAt, rowDiffLengthSq);
             f[0] = rowDiffLengthSq;
             f[1] = diffZSq;
         }
-        call.leave(v1, call.reg(v1) + 4);
+        call.leave(v1, lenSqAt + 4);
         if (static_cast<int64_t>(call.reg64(s1)) < 0)
             break;
         if (call.checkpoint(32, kRowLength)) return;
@@ -3886,7 +3919,7 @@ rowLength:
     {
         const uint32_t rowOffset = call.reg(s1) << 2;
         f[1] = as<MathfMatricesToRotAxisFrame>(call.sp())->rowLenSq2;
-        const uint32_t rowLenSqEntryAt = call.reg(a1) + rowOffset;
+        const uint32_t rowLenSqEntryAt = lenSqTable + rowOffset;
         rowLenSq = call.read<uint32_t>(rowLenSqEntryAt);
         call.leave(v0, rowLenSqEntryAt);
         call.leave(v1, rowOffset);
@@ -3901,7 +3934,7 @@ rowLength:
     }
     else
     {
-        call.leave(v0, call.reg(a1) + call.reg(v0));
+        call.leave(v0, lenSqTable + call.reg(v0));
         f[0] = call.read<uint32_t>(call.reg(v0));
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
@@ -3909,7 +3942,7 @@ rowLength:
             call.leave(a2, 2);
         }
     }
-    call.leave(v0, call.reg(a1) + call.reg(v1));
+    call.leave(v0, lenSqTable + call.reg(v1));
     c1eminus06 = 0x358637bdu; // 1e-06f
     epsilon = c1eminus06;
     f[0] = call.read<uint32_t>(call.reg(v0));

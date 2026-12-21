@@ -1436,6 +1436,7 @@ TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
     {
         kAttractGetClosestPoint = 0x108f70, kAddMessage = 0x112358, kGameGetStartPoint = 0x133ed8, kDispatchHit = 0x142d98, kMathfSubVector = 0x1daf28, kMemset = 0x21d0b8, kAfterMemset = 0x143cac, kAfterMathfSubVector1 = 0x143d40, kAfterMathfSubVector2 = 0x143d80, kAfterAddMessage1 = 0x143dfc, kAfterAttractGetClosestPoint1 = 0x143e14, kAfterGameGetStartPoint1 = 0x143e24, kAfterAddMessage2 = 0x143e54, kAfterDispatchHit1 = 0x143e80, kAfterMathfSubVector3 = 0x143ef8, kAfterMathfSubVector4 = 0x143f38, kAfterAddMessage3 = 0x143f98, kAfterAttractGetClosestPoint2 = 0x143fb0, kAfterGameGetStartPoint2 = 0x143fc0, kAfterAddMessage4 = 0x143ff0, kAfterDispatchHit2 = 0x14401c, kClearFlags = 0x143cc8, kPlayer = 0x143d00, kAiCar = 0x143eb8
     };
+    const RegVar theGame{call, a0}; // a0, role 3,15
     const RegVar flagCursor{call, v0}; // v0, role 3
     const RegVar carHasCamera{call, v0}; // v0, role 12
     const RegVar closestPoint{call, v0}; // v0, role 15,30
@@ -1532,7 +1533,7 @@ afterMemset:
         const uint32_t game = sdata->game;
         call.leave(at, 0x3f800000);
         flagCursor = messageFlagAt;
-        call.leave(a0, game);
+        theGame = game;
     }
     while (true)
     {
@@ -1546,7 +1547,7 @@ clearFlags:
         if (call.checkpoint(32, kClearFlags)) return;
     }
     {
-        const uint32_t gameHi = call.reg(a0) + 0x1b0000u;
+        const uint32_t gameHi = theGame + 0x1b0000u;
         playerCount = fieldAt<&TheGame::playerCount>(gameHi + 0x3db8);
         call.leave(v0, gameHi);
         call.leave(v1, playerCount);
@@ -1560,7 +1561,7 @@ clearFlags:
     call.leave(v1, index << 2);
 player:
     {
-        const uint32_t gameHi2 = call.reg(a0) + gameHighOffset;
+        const uint32_t gameHi2 = theGame + gameHighOffset;
         const uint32_t playerVehicleAt = gameHi2 + call.reg(v1);
         // type: playerVehicleAt TheGame 0x1b0000
         f[1] = 0xc1a00000u;
@@ -1692,10 +1693,10 @@ playerHit:
     }
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1, {argIn64(a1, crashPoint.full()), argIn(a0, sdata->interactives), argIn(a2, 0x190), argIn(a3, 0)})) return;
 afterDispatchHit1:
-    call.leave(a0, sdata->game);
+    theGame = sdata->game;
 nextPlayer:
     {
-        const uint32_t gameHi3 = call.reg(a0) + gameHighOffset;
+        const uint32_t gameHi3 = theGame + gameHighOffset;
         const uint32_t playerPlusOne = index + 1;
         const uint32_t playerCount2 = fieldAt<&TheGame::playerCount>(gameHi3 + 0x3db8);
         playersLeft = static_cast<int64_t>(wide(playerPlusOne)) < static_cast<int64_t>(wide(playerCount2));
@@ -1712,7 +1713,7 @@ nextPlayer:
     }
 aiCars:
     {
-        const uint32_t gameHi4 = call.reg(a0) + 0x1b0000u;
+        const uint32_t gameHi4 = theGame + 0x1b0000u;
         activeAiCount = fieldAt<&TheGame::activeAiCount>(gameHi4 + 0x3dcc);
         call.leave(v0, gameHi4);
         call.leave(v1, activeAiCount);
@@ -1726,7 +1727,7 @@ aiCars:
     call.leave(v1, index << 2);
 aiCar:
     {
-        const uint32_t gameHi5 = call.reg(a0) + gameHighOffset;
+        const uint32_t gameHi5 = theGame + gameHighOffset;
         const uint32_t aiVehicleAt = gameHi5 + call.reg(v1);
         // type: aiVehicleAt TheGame 0x1b0000
         f[1] = 0xc1a00000u;

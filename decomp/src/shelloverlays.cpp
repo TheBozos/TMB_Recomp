@@ -2022,6 +2022,7 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
     };
     constexpr uint32_t kTexts = 0x4e87c0, kTieText = 0x4e87d0 /* "   TIE GAME    " */,
                        kWinsText = 0x4e87e0 /* "PLAYER %d WINS!" */, kVehicleSize = 0x2d00;
+    const RegVar theGame{call, a2}; // a2, role 14
     const RegVar winnerPlayer{call, s0}; // s0, role 2
     const RegVar vehicleOffset{call, s0}; // s0, role 3
     const RegVar menuChoice{call, s2}; // s2, role 1
@@ -2134,7 +2135,7 @@ TMB_ROUTINE(0x1661c0, "wonLastManStandingLevelOverlay__Fv", calls, none)
             call.leave(v1, replayShellHigh);
             call.leave(a0, gameHigh);
             call.leave(a1, aiCar);
-            call.leave(a2, game);
+            theGame = game;
             call.leave(s1, 0);
         }
         if (wide(hasVehicles) == 0)
@@ -2169,9 +2170,9 @@ vehicle:
     {
         // Each vehicle: an active one (+0x580 == 1) cleaned up.
         {
-            const uint32_t vehicle2 = call.reg(a2) + vehicleOffset;
+            const uint32_t vehicle2 = theGame + vehicleOffset;
             state = as<Vehicle>(vehicle2)->state;
-            const uint32_t vehicleGameHigh = call.reg(a2) + gameHighOffset;
+            const uint32_t vehicleGameHigh = theGame + gameHighOffset;
             call.leave(v0, state);
             call.leave(v1, vehicleGameHigh);
             call.leave(a0, vehicle2);
@@ -2312,6 +2313,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
     };
     constexpr uint32_t kTexts = 0x4e8930, kOneText = 0x4e8940 /* "KILLED 1 OPPONENT!" */,
                        kManyText = 0x4e8958 /* "KILLED %d OPPONENTS!" */, kMemCard = 0x19ec0;
+    const RegVar theShell{call, a2}; // a2, role 5
     const RegVar wantsExit{call, v0}; // v0, role 22
     const RegVar shellPartOffset{call, s0}; // s0, role 1,2
     const RegVar menuChoice{call, s1}; // s1, role 1
@@ -2366,7 +2368,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
     {
         const bool saved = saveEndurance != 0;
         shell4 = sdata->shell;
-        call.leave(a2, shell4);
+        theShell = shell4;
         if (!saved)
         {
             {
@@ -2385,7 +2387,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         }
         // The best (+0x1e3c) raised to the kills.
         {
-            bestShellHigh = call.reg(a2) + draf_shelloverlaysShellPart;
+            bestShellHigh = theShell + draf_shelloverlaysShellPart;
             enduranceKills3 = fieldAt<&ShellInfo::enduranceKills>(bestShellHigh + 0x1e38);
             const uint32_t enduranceBest2 = fieldAt<&ShellInfo::enduranceBest>(bestShellHigh + 0x1e3c);
             raiseBest = static_cast<int64_t>(wide(enduranceBest2)) < static_cast<int64_t>(wide(enduranceKills3)) ? 1 : 0;
@@ -2400,7 +2402,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
     screen:
         {
             const uint32_t shellPart = draf_shelloverlaysShellPart;
-            const uint32_t screenShellHigh = call.reg(a2) + shellPart;
+            const uint32_t screenShellHigh = theShell + shellPart;
             unlockPending2 = fieldAt<&ShellInfo::unlockPending>(screenShellHigh + 0x2188);
             call.leave(v0, screenShellHigh);
             call.leave(v1, unlockPending2);
@@ -2409,7 +2411,7 @@ TMB_ROUTINE(0x166ea8, "lostEnduranceOverlay__Fv", calls, none)
         }
         if (wide(unlockPending2) != 0)
         {
-            if (call.callGuest(8, kReset, kCardReset, {argIn(a1, 1), argIn(a0, call.reg(a2) + kMemCard)}))
+            if (call.callGuest(8, kReset, kCardReset, {argIn(a1, 1), argIn(a0, theShell + kMemCard)}))
                 return;
             goto cardReset;
         }
@@ -2602,6 +2604,16 @@ TMB_ROUTINE(0x164ba8, "rank34Players__FPiPf", calls, none)
     {
         kMemset = 0x21d0b8, kCleared = 0x164bf0, kTotals = 0x164c08, kScore = 0x164c78, kCandidate = 0x164df0, kRank = 0x164dd8
     };
+    const RegVar scoreSlotOffset{call, a2}; // a2, role 5
+    const RegVar candidateOffset{call, a2}; // a2, role 6
+    const RegVar playerIndex{call, t1}; // t1, role 2,4
+    const RegVar rankIndex{call, t1}; // t1, role 6
+    const RegVar deathsTotal{call, t2}; // t2, role 3
+    const RegVar bestPlayer{call, t2}; // t2, role 5
+    const RegVar killsTotal{call, t3}; // t3, role 3
+    const RegVar damageTotal{call, t4}; // t4, role 3
+    const RegVar scoreTable{call, t4}; // t4, role 4
+    const RegVar pickedFlags{call, t5}; // t5, role 2
     const RegVar carOffset{call, v0}; // v0, role 11
     const RegVar moreCandidates{call, v0}; // v0, role 16
     const RegVar bestOffset{call, v0}; // v0, role 17
@@ -2660,7 +2672,7 @@ cleared:
     call.leave(t4, 0);
     call.leave(t3, 0);
     call.leave(t2, 0);
-    call.leave(t1, 0);
+    playerIndex = 0;
     if (static_cast<int64_t>(playerTotal.full()) > 0)
     {
         call.leave(t0, sdata->game);
@@ -2668,11 +2680,11 @@ cleared:
         {
     totals:
             {
-                const uint32_t playerOffset = call.reg(t1) << 2;
+                const uint32_t playerOffset = playerIndex << 2;
                 killsSlot = call.sp() + playerOffset;
                 const uint32_t viewVehicles = call.reg(t0) + 0x1b3dd4u;
                 viewVehicleAt = viewVehicles + playerOffset;
-                const uint32_t nextPlayer = call.reg(t1) + 1;
+                const uint32_t nextPlayer = playerIndex + 1;
                 viewVehicle = element<&TheGame::viewVehicle>(viewVehicleAt);
                 morePlayers = static_cast<int64_t>(wide(nextPlayer)) < static_cast<int64_t>(playerTotal.full());
                 call.leave(v0, viewVehicle);
@@ -2709,40 +2721,40 @@ cleared:
                 call.leave(v1, deaths);
                 call.leave(a0, damageDealt);
                 call.leave(a1, kills2);
-                call.leave(t2, totalDeaths);
-                call.leave(t3, totalKills);
-                call.leave(t4, totalDamage);
+                deathsTotal = totalDeaths;
+                killsTotal = totalKills;
+                damageTotal = totalDamage;
             }
             if (wide(morePlayers) == 0)
                 break;
             if (call.checkpoint(32, kTotals)) return;
         }
     }
-    call.leave(t1, 0);
+    playerIndex = 0;
     if (static_cast<int64_t>(playerTotal.full()) <= 0)
         goto toRank;
     call.leave(a3, call.sp() + 0x20);
 score:
     gameBase = sdata->game;
-    if (call.reg64(t4) == 0)
+    if (damageTotal.full() == 0)
     {
         damageTerm = 0;
-        call.leave(a2, call.reg(t1) << 2);
+        call.leave(a2, playerIndex << 2);
     }
     else
     {
         {
-            const uint32_t scoreOffset = call.reg(t1) << 2;
+            const uint32_t scoreOffset = playerIndex << 2;
             const uint32_t damageViewVehicles = gameBase + 0x1b3dd4u;
             const uint32_t damageViewVehicleAt = damageViewVehicles + scoreOffset;
-            f[1] = call.reg(t4);
+            f[1] = damageTotal;
             damageSum = bozo::ps2f::fromInt(f[1]);
             // type: damageViewVehicleAt TheGame 0x1b3dd4
             viewVehicle3 = element<&TheGame::viewVehicle>(damageViewVehicleAt);
             call.leave(v0, viewVehicle3);
             call.leave(v1, damageViewVehicleAt);
             call.leave(a0, 0x2d00);
-            call.leave(a2, scoreOffset);
+            scoreSlotOffset = scoreOffset;
         }
         viewCarOffset.setFull(bozo::mult(ctx->hi, ctx->lo, viewVehicle3, 0x2d00u));
         {
@@ -2761,16 +2773,16 @@ score:
         }
     }
     gameBase = sdata->game;
-    if (call.reg64(t3) == 0)
+    if (killsTotal.full() == 0)
     {
         killTerm = 0;
          goto deathShare;
     }
     {
         const uint32_t killsViewVehicles = gameBase + 0x1b3dd4u;
-        f[1] = call.reg(t3);
+        f[1] = killsTotal;
         killSum = bozo::ps2f::fromInt(f[1]);
-        const uint32_t killsViewVehicleAt = killsViewVehicles + call.reg(a2);
+        const uint32_t killsViewVehicleAt = killsViewVehicles + scoreSlotOffset;
         // type: killsViewVehicleAt TheGame 0x1b3dd4
         viewVehicle4 = element<&TheGame::viewVehicle>(killsViewVehicleAt);
         call.leave(v0, viewVehicle4);
@@ -2794,7 +2806,7 @@ score:
     }
 deathShare:
     deathsGame = sdata->game;
-    if (call.reg64(t2) == 0)
+    if (deathsTotal.full() == 0)
     {
         f[2] = 0;
         f[0] = bozo::fadd(ctx, damageTerm, killTerm);
@@ -2803,9 +2815,9 @@ deathShare:
     {
         {
             const uint32_t deathsViewVehicles = deathsGame + 0x1b3dd4u;
-            deathTotal = call.reg(t2);
+            deathTotal = deathsTotal;
             deathTotal = bozo::ps2f::fromInt(deathTotal);
-            const uint32_t deathsViewVehicleAt = deathsViewVehicles + call.reg(a2);
+            const uint32_t deathsViewVehicleAt = deathsViewVehicles + scoreSlotOffset;
             // type: deathsViewVehicleAt TheGame 0x1b3dd4
             viewVehicle5 = element<&TheGame::viewVehicle>(deathsViewVehicleAt);
             call.leave(at, 0x41200000);
@@ -2833,8 +2845,8 @@ deathShare:
     }
     {
         f[1] = 0x40400000u;
-        const uint32_t scoreAt = call.reg(a3) + call.reg(a2);
-        const uint32_t nextScoreIndex = call.reg(t1) + 1;
+        const uint32_t scoreAt = call.reg(a3) + scoreSlotOffset;
+        const uint32_t nextScoreIndex = playerIndex + 1;
         {
             moreScores = static_cast<int64_t>(wide(nextScoreIndex)) < static_cast<int64_t>(playerTotal.full());
             const uint32_t scoreSum = bozo::fadd(ctx, f[0], f[2]);
@@ -2853,13 +2865,13 @@ deathShare:
         goto score;
     }
 toRank:
-    call.leave(t1, 0);
+    rankIndex = 0;
     if (static_cast<int64_t>(playerTotal.full()) <= 0)
         goto done;
-    call.move(t5, s1);
+    pickedFlags.setFull(call.reg64(s1));
     call.move(a1, s2);
     call.move(a0, s3);
-    call.leave(t4, call.sp() + 0x20);
+    scoreTable = call.sp() + 0x20;
     call.leave(t6, 1);
     call.leave(t3, 0);
 rank:
@@ -2868,11 +2880,11 @@ rank:
     call.leave(t0, 0);
     if (static_cast<int64_t>(playerTotal.full()) <= 0)
         goto noCandidates;
-    call.leave(a3, call.reg(t1) + 1);
-    call.leave(a2, call.reg(t0) << 2);
+    call.leave(a3, rankIndex + 1);
+    candidateOffset = call.reg(t0) << 2;
 candidate:
     {
-        const uint32_t pickedAt = call.reg(t5) + call.reg(a2);
+        const uint32_t pickedAt = pickedFlags + candidateOffset;
         isPicked = call.read<uint32_t>(pickedAt);
         call.leave(v0, pickedAt);
         call.leave(v1, isPicked);
@@ -2884,7 +2896,7 @@ candidate:
     else
     {
         {
-            const uint32_t candidateKillsAt = call.sp() + call.reg(a2);
+            const uint32_t candidateKillsAt = call.sp() + candidateOffset;
             candidateKills = call.read<uint32_t>(candidateKillsAt);
             moreKills = static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(wide(candidateKills));
             call.leave(v0, candidateKills);
@@ -2901,7 +2913,7 @@ candidate:
                 candidateIndex = candidateIndex + 1;
                 goto nextCandidate;
             }
-            call.leave(v0, call.reg(t4) + call.reg(a2));
+            call.leave(v0, scoreTable + candidateOffset);
             playerScore = call.read<uint32_t>(call.reg(v0));
             bozo::fcompare(ctx, bozo::ps2f::le(f[1], playerScore));
             if (!bozo::fcond(ctx))
@@ -2911,7 +2923,7 @@ candidate:
             }
             f[1] = playerScore;
         }
-        call.move(t2, t0);
+        bestPlayer.setFull(call.reg64(t0));
         call.leave(t0, candidateIndex + 1);
     }
 nextCandidate:
@@ -2924,16 +2936,16 @@ nextCandidate:
     }
      goto place;
 noCandidates:
-    call.leave(a3, call.reg(t1) + 1);
+    call.leave(a3, rankIndex + 1);
 place:
-    bestOffset = call.reg(t2) << 2;
-    if (static_cast<int64_t>(call.reg64(t2)) >= 0)
+    bestOffset = bestPlayer << 2;
+    if (static_cast<int64_t>(bestPlayer.full()) >= 0)
     {
-        call.write<uint32_t>(call.reg(a0), call.reg(t2));
-        const uint32_t bestScoreAt = call.reg(t4) + bestOffset;
+        call.write<uint32_t>(call.reg(a0), bestPlayer);
+        const uint32_t bestScoreAt = scoreTable + bestOffset;
         const uint32_t nextOrder = call.reg(a0) + 4;
         bestScore = call.read<uint32_t>(bestScoreAt);
-        const uint32_t bestPickedAt = call.reg(t5) + bestOffset;
+        const uint32_t bestPickedAt = pickedFlags + bestOffset;
         call.write<uint32_t>(bestPickedAt, call.reg(t6));
         call.write<uint32_t>(call.reg(a1), bestScore);
         const uint32_t nextScores = call.reg(a1) + 4;
@@ -3010,6 +3022,8 @@ TMB_ROUTINE(0x167cb0, "getCurrentLevelMenuSelection__Fii", calls, none)
     {
         kPlayRTShellSound = 0x179768, kInputGetInput = 0x1d8770, kPlayerDown = 0x167d20, kPlayerDownSound = 0x167dd0, kPlayerUp = 0x167de4, kPlayerUpSound = 0x167ec8, kPadDown = 0x167f0c, kPadDownSound = 0x167fb8, kPadUp = 0x167fcc, kPadUpSound = 0x16809c, kSkipDown = 0x167d80, kSkipUp = 0x167e58, kPlayer = 0x167cf8, kPadSkipDown = 0x167f78, kPadSkipUp = 0x168048, kSkipFlagged = 0x1680e8
     };
+    const RegVar upLevelNums{call, a3}; // a3, role 12
+    const RegVar downLevelNums{call, t1}; // t1, role 2
     const RegVar pressed{call, v0}; // v0, role 5,12,25,32
     const RegVar nextSelection{call, v0}; // v0, role 6
     const RegVar prevSelection{call, v0}; // v0, role 14,18,34,38
@@ -3106,7 +3120,7 @@ playerDown:
     menuSelection = sdata->gCurrentMenuSelection;
     if (pressed.full() != 0)
     {
-        call.leave(t1, levelNumPage + 0x64e8);
+        downLevelNums = levelNumPage + 0x64e8;
         if (menuEntries.full() == 0)
         {
             ctx->pc = 0x167d30;
@@ -3128,7 +3142,7 @@ playerDown:
             gCurrentMenuSelection2 = hi;
             const uint32_t downSelectionOffset = static_cast<uint32_t>(gCurrentMenuSelection2) << 2;
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection2);
-            const uint32_t downLevelNumAt = downSelectionOffset + call.reg(t1);
+            const uint32_t downLevelNumAt = downSelectionOffset + downLevelNums;
             // type: downLevelNumAt GameData 0x2117e8
             const uint32_t mapMenu2LevelNum2 = element<&GameData::mapMenu2LevelNum>(downLevelNumAt);
             const uint32_t downLevelOffset = mapMenu2LevelNum2 << 2;
@@ -3165,7 +3179,7 @@ playerDown:
                     const uint64_t gCurrentMenuSelection3 = hi2;
                     const uint32_t skipDownSelectionOffset = static_cast<uint32_t>(gCurrentMenuSelection3) << 2;
                     sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection3);
-                    const uint32_t skipDownLevelNumAt = skipDownSelectionOffset + call.reg(t1);
+                    const uint32_t skipDownLevelNumAt = skipDownSelectionOffset + downLevelNums;
                     // type: skipDownLevelNumAt GameData 0x2117e8
                     const uint32_t mapMenu2LevelNum3 = element<&GameData::mapMenu2LevelNum>(skipDownLevelNumAt);
                     const uint32_t skipDownLevelOffset = mapMenu2LevelNum3 << 2;
@@ -3448,7 +3462,7 @@ padUp:
             call.leave64(v0, 0x1a1ccull);
             call.leave(a1, 1);
             call.leave(a2, padUpLockedTable);
-            call.leave(a3, sym::mapMenu2LevelNum.address);
+            upLevelNums = sym::mapMenu2LevelNum.address;
             levelNumBase = 0x440000;
             levelNumPage = levelNumBase;
         }
@@ -3457,7 +3471,7 @@ padUp:
             const uint64_t gCurrentMenuSelection = hi7;
             const uint32_t padUpSelectionOffset = static_cast<uint32_t>(gCurrentMenuSelection) << 2;
             sdata->gCurrentMenuSelection = static_cast<uint32_t>(gCurrentMenuSelection);
-            const uint32_t padUpLevelNumAt = padUpSelectionOffset + call.reg(a3);
+            const uint32_t padUpLevelNumAt = padUpSelectionOffset + upLevelNums;
             // type: padUpLevelNumAt GameData 0x2117e8
             const uint32_t mapMenu2LevelNum8 = element<&GameData::mapMenu2LevelNum>(padUpLevelNumAt);
             const uint32_t padUpLevelOffset = mapMenu2LevelNum8 << 2;
@@ -3495,7 +3509,7 @@ padUp:
                 {
                     const uint64_t padSkipUpSelection = hi8;
                     const uint32_t padSkipUpSelectionOffset = static_cast<uint32_t>(padSkipUpSelection) << 2;
-                    const uint32_t padSkipUpLevelNumAt = padSkipUpSelectionOffset + call.reg(a3);
+                    const uint32_t padSkipUpLevelNumAt = padSkipUpSelectionOffset + upLevelNums;
                     // type: padSkipUpLevelNumAt GameData 0x2117e8
                     const uint32_t mapMenu2LevelNum9 = element<&GameData::mapMenu2LevelNum>(padSkipUpLevelNumAt);
                     const uint32_t padSkipUpLevelOffset = mapMenu2LevelNum9 << 2;
@@ -3616,6 +3630,7 @@ TMB_ROUTINE(0x163bc0, "finishedBestOfBattleLevel__FP13_shellOverlay", calls, non
     {
         kResetMultiPlayerGameStats = 0x160fe0, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kSprintf = 0x21d6f0, kSelected = 0x163c1c, kSized = 0x163c7c, kGrey = 0x163c94, kWinnerText = 0x163cc0, kWinnerShown = 0x163cd4, kHeadingFont = 0x163cdc, kPlayerHeading = 0x163cf4, kWinsHeading = 0x163d0c, kLossesHeading = 0x163d24, kRowColour = 0x163d38, kCarShown = 0x163dc0, kWinsText = 0x163ddc, kWinsShown = 0x163df0, kLossesText = 0x163e0c, kLossesShown = 0x163e20, kFirstItemFont = 0x163e40, kFirstItem = 0x163e54, kSecondItemFont = 0x163e5c, kSecondItem = 0x163e70, kThirdItemFont = 0x163e78, kThirdItem = 0x163e8c, kExitChecked = 0x163e94, kReset = 0x163ebc, kRow = 0x163d58
     };
+    const RegVar theGame{call, a2}; // a2, role 16
     const RegVar shownCarOffset{call, v0}; // v0, role 10
     const RegVar viewCarOffset{call, v0}; // v0, role 23
     const RegVar wantsExit{call, v0}; // v0, role 39
@@ -3804,7 +3819,7 @@ rowColour:
         call.leave64(v0, 0x18000ull);
         call.leave(v1, rowsShellHigh);
         call.leave(a0, numPlayers);
-        call.leave(a2, game3);
+        theGame = game3;
     }
     if (static_cast<int64_t>(wide(numPlayers)) > 0)
     {
@@ -3815,7 +3830,7 @@ rowColour:
     row:
             {
                 const uint32_t playerOffset = player << 2;
-                const uint32_t viewVehicles = call.reg(a2) + 0x1b3dd4u;
+                const uint32_t viewVehicles = theGame + 0x1b3dd4u;
                 const uint32_t viewVehicleAt = viewVehicles + playerOffset;
                 const uint32_t playerTimes16 = player << 4;
                 // type: viewVehicleAt TheGame 0x1b3dd4
@@ -3836,7 +3851,7 @@ rowColour:
                 const uint32_t rowY = rowStep + 0x37;
                 const uint32_t numberFormat = formatPage - 0x5268;
                 const uint32_t nextPlayer = player + 1;
-                const uint32_t vehicle = viewCarOffset + call.reg(a2);
+                const uint32_t vehicle = viewCarOffset + theGame;
                 // type: vehicle Vehicle 0x0
                 const uint32_t vehicleKind2 = as<Vehicle>(vehicle)->vehicleKind;
                 const uint32_t rowCarIndex = static_cast<uint32_t>(static_cast<int32_t>(vehicleKind2) >> 5);
@@ -3987,6 +4002,7 @@ TMB_ROUTINE(0x1647b8, "display34PlayResults__FP13_shellOverlay", calls, none)
     {
         kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kRank34Players = 0x164ba8, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kSprintf = 0x21d6f0, kHeadingColour = 0x164828, kPlayerHeading = 0x164840, kRankHeading = 0x164858, kKillsHeading = 0x164870, kHitPointsHeading = 0x164888, kDeathsHeading = 0x1648a0, kRanked = 0x1648ac, kRowColour = 0x1648d4, kNameText = 0x164954, kNameShown = 0x164978, kRankText = 0x164988, kRankShown = 0x16499c, kKillsText = 0x1649ac, kKillsShown = 0x1649c0, kHitPointsText = 0x1649d0, kHitPointsShown = 0x1649e4, kDeathsText = 0x1649f4, kDeathsShown = 0x164a08, kSelected = 0x164a20, kFirstItemFont = 0x164a2c, kFirstItem = 0x164a40, kSecondItemFont = 0x164a48, kSecondItem = 0x164a5c, kThirdItemFont = 0x164a64, kThirdItem = 0x164a78, kTitleFont = 0x164a80, kTitle = 0x164a94, kExitChecked = 0x164a9c, kPlayersInitialised = 0x164ab4, kLivesInitialised = 0x164abc, kRow = 0x1648f0, kClearStats = 0x164af0
     };
+    const RegVar clearIndex{call, a3}; // a3, role 44
     const RegVar viewCarOffset{call, v0}; // v0, role 20
     const RegVar moreRanks{call, v0}; // v0, role 32
     const RegVar wantsExit{call, v0}; // v0, role 42
@@ -4285,7 +4301,7 @@ exitChecked:
             call.leave(v1, restartShellHigh);
             call.leave(a0, 1);
             call.leave(a1, hasPlayers);
-            call.leave(a3, 0);
+            clearIndex = 0;
         }
         if (wide(hasPlayers) == 0)
             goto restarted;
@@ -4296,8 +4312,8 @@ exitChecked:
     clearStats:
             {
                 game2 = sdata->game;
-                const uint32_t clearOffset = call.reg(a3) << 2;
-                const uint32_t nextClearIndex = call.reg(a3) + 1;
+                const uint32_t clearOffset = clearIndex << 2;
+                const uint32_t nextClearIndex = clearIndex + 1;
                 const uint32_t clearGameHigh = game2 + call.reg(t1);
                 moreToClear = static_cast<int64_t>(wide(nextClearIndex)) < static_cast<int64_t>(playerTotal.full());
                 const uint32_t clearViewVehicleAt = clearGameHigh + clearOffset;
@@ -4397,6 +4413,7 @@ TMB_ROUTINE(0x164eb8, "twoPBattleEnd__FP13_shellOverlay", calls, none)
     {
         kInitForReplay = 0x12f828, kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kInputGetPlayerPad = 0x1d8658, kSprintf = 0x21d6f0, kGrey = 0x164f24, kNoMatchTitle = 0x164f58, kRoundText = 0x164f7c, kTitled = 0x164f90, kPlayerHeading = 0x164fac, kWinsHeading = 0x164fc4, kLossesHeading = 0x164fdc, kRowColour = 0x164ff0, kCarShown = 0x165080, kWinsText = 0x16509c, kWinsShown = 0x1650b0, kLossesText = 0x1650cc, kLossesShown = 0x1650e0, kWinnerPad = 0x165118, kSelected = 0x165124, kFirstItemFont = 0x165130, kFirstItem = 0x165144, kSecondItemFont = 0x16514c, kSecondItem = 0x165160, kThirdItemFont = 0x165168, kThirdItem = 0x16517c, kTitleFont = 0x165184, kWinnerText = 0x1651a0, kWinnerShown = 0x1651b4, kExitPad = 0x1651c4, kExitChecked = 0x1651cc, kStateThreeReplay = 0x165200, kPlayersInitialised = 0x165224, kReplayInitialised = 0x16522c, kLivesInitialised = 0x165234, kRow = 0x165018
     };
+    const RegVar theGame{call, a2}; // a2, role 20
     const RegVar viewCarOffset{call, v0}; // v0, role 22
     const RegVar wantsExit{call, v0}; // v0, role 47
     const RegVar shellPartOffset{call, s0}; // s0, role 1,5
@@ -4588,11 +4605,11 @@ rowColour:
     formatPage = textPage;
     titleFormatBase = 0x4f0000;
     titleFormatPage = titleFormatBase;
-    call.leave(a2, sdata->game);
+    theGame = sdata->game;
 row:
     {
         const uint32_t playerOffset = player << 2;
-        const uint32_t viewVehicles = call.reg(a2) + 0x1b3dd4u;
+        const uint32_t viewVehicles = theGame + 0x1b3dd4u;
         const uint32_t viewVehicleAt = viewVehicles + playerOffset;
         const uint32_t playerTimes16 = player << 4;
         // type: viewVehicleAt TheGame 0x1b3dd4
@@ -4613,7 +4630,7 @@ row:
         const uint32_t rowY = rowStep + 0x37;
         const uint32_t numberFormat = formatPage - 0x5268;
         const uint32_t nextPlayer = player + 1;
-        const uint32_t vehicle = viewCarOffset + call.reg(a2);
+        const uint32_t vehicle = viewCarOffset + theGame;
         // type: vehicle Vehicle 0x0
         const uint32_t vehicleKind = as<Vehicle>(vehicle)->vehicleKind;
         const uint32_t carIndex = static_cast<uint32_t>(static_cast<int32_t>(vehicleKind) >> 5);
@@ -4847,6 +4864,8 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     {
         kInitForReplay = 0x12f828, kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kCheckInputForBack = 0x167720, kSetLevelMenuFont = 0x167870, kSetTitleFont = 0x167ac8, kGetCurrentLevelMenuSelection = 0x167cb0, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kSelected = 0x165c3c, kItem1Font = 0x165c48, kItem1 = 0x165c5c, kItem2Font = 0x165c64, kItem2 = 0x165c78, kItem3Font = 0x165c80, kItem3 = 0x165c94, kItem4Font = 0x165c9c, kItem4 = 0x165cb0, kItem5Font = 0x165cb8, kItem5 = 0x165ccc, kItem6Font = 0x165cd4, kItem6 = 0x165ce8, kItem7Font = 0x165cf0, kItem7 = 0x165d04, kItem8Font = 0x165d0c, kItem8 = 0x165d20, kItem9Font = 0x165d28, kItem9 = 0x165d3c, kItem10Font = 0x165d44, kItem10 = 0x165d58, kHelpSize = 0x165d64, kHelpGreen = 0x165d78, kButtonShown = 0x165d90, kHelpGrey = 0x165da4, kBackShown = 0x165dbc, kTitleFont = 0x165dc4, kTitle = 0x165dd8, kBackChecked = 0x165de0, kExitChecked = 0x165e10, kPlayersInitialised = 0x165f34, kReplayInitialised = 0x165f3c, kLivesInitialised = 0x165f44
     };
+    const RegVar levelLocks{call, a2}; // a2, role 21
+    const RegVar levelNumTable{call, a3}; // a3, role 21
     const RegVar menuLevelNum{call, v0}; // v0, role 24,27,30,33
     const RegVar wantsBack{call, v0}; // v0, role 64
     const RegVar wantsExit{call, v0}; // v0, role 68
@@ -4983,7 +5002,7 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     }
     {
         as<SelectNext34PlayLevelFrame>(call.sp())->titleText = titleText;
-        const uint32_t item5LockedAt = call.reg(a2) + call.reg(v0);
+        const uint32_t item5LockedAt = levelLocks + call.reg(v0);
         // type: item5LockedAt ShellInfo 0x1a1cc
         levelLocked = element<&ShellInfo::levelLocked>(item5LockedAt);
         call.leave(v0, item5LockedAt);
@@ -4991,17 +5010,17 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     }
     if (wide(levelLocked) != call.reg64(a0))
     {
-        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x18));
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x18));
     }
     else
     {
         as<SelectNext34PlayLevelFrame>(call.sp())->item5Text = 0x4e8560u;
-        const uint32_t mapMenu2LevelNum3 = element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x18);
+        const uint32_t mapMenu2LevelNum3 = element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x18);
         menuLevelNum = mapMenu2LevelNum3;
     }
     {
         const uint32_t item6LevelOffset = menuLevelNum << 2;
-        const uint32_t item6LockedAt = call.reg(a2) + item6LevelOffset;
+        const uint32_t item6LockedAt = levelLocks + item6LevelOffset;
         // type: item6LockedAt ShellInfo 0x1a1cc
         levelLocked2 = element<&ShellInfo::levelLocked>(item6LockedAt);
         call.leave(v0, item6LockedAt);
@@ -5009,17 +5028,17 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     }
     if (wide(levelLocked2) != call.reg64(a0))
     {
-        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x1c));
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x1c));
     }
     else
     {
         as<SelectNext34PlayLevelFrame>(call.sp())->item6Text = 0x4e8578u;
-        const uint32_t mapMenu2LevelNum4 = element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x1c);
+        const uint32_t mapMenu2LevelNum4 = element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x1c);
         menuLevelNum = mapMenu2LevelNum4;
     }
     {
         const uint32_t item7LevelOffset = menuLevelNum << 2;
-        const uint32_t item7LockedAt = call.reg(a2) + item7LevelOffset;
+        const uint32_t item7LockedAt = levelLocks + item7LevelOffset;
         // type: item7LockedAt ShellInfo 0x1a1cc
         levelLocked3 = element<&ShellInfo::levelLocked>(item7LockedAt);
         call.leave(v0, item7LockedAt);
@@ -5027,17 +5046,17 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     }
     if (wide(levelLocked3) != call.reg64(a0))
     {
-        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x20));
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x20));
     }
     else
     {
         as<SelectNext34PlayLevelFrame>(call.sp())->item7Text = 0x4e8590u;
-        const uint32_t mapMenu2LevelNum5 = element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x20);
+        const uint32_t mapMenu2LevelNum5 = element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x20);
         menuLevelNum = mapMenu2LevelNum5;
     }
     {
         const uint32_t item8LevelOffset = menuLevelNum << 2;
-        const uint32_t item8LockedAt = call.reg(a2) + item8LevelOffset;
+        const uint32_t item8LockedAt = levelLocks + item8LevelOffset;
         // type: item8LockedAt ShellInfo 0x1a1cc
         levelLocked4 = element<&ShellInfo::levelLocked>(item8LockedAt);
         call.leave(v0, item8LockedAt);
@@ -5045,17 +5064,17 @@ TMB_ROUTINE(0x165ae8, "selectNext34PlayLevel__FP13_shellOverlay", calls, none)
     }
     if (wide(levelLocked4) != call.reg64(a0))
     {
-        call.leave(v0, element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x24));
+        call.leave(v0, element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x24));
     }
     else
     {
         as<SelectNext34PlayLevelFrame>(call.sp())->item8Text = 0x4e85a0u;
-        const uint32_t mapMenu2LevelNum6 = element<&GameData::mapMenu2LevelNum>(call.reg(a3) + 0x24);
+        const uint32_t mapMenu2LevelNum6 = element<&GameData::mapMenu2LevelNum>(levelNumTable + 0x24);
         menuLevelNum = mapMenu2LevelNum6;
     }
     {
         const uint32_t item9LevelOffset = menuLevelNum << 2;
-        const uint32_t item9LockedAt = call.reg(a2) + item9LevelOffset;
+        const uint32_t item9LockedAt = levelLocks + item9LevelOffset;
         // type: item9LockedAt ShellInfo 0x1a1cc
         levelLocked5 = element<&ShellInfo::levelLocked>(item9LockedAt);
         call.leave(v0, item9LockedAt);
@@ -5350,6 +5369,9 @@ TMB_ROUTINE(0x164078, "display34TeamResults__FP13_shellOverlay", calls, none)
     {
         kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kSetMenuFont = 0x167810, kSetTitleFont = 0x167ac8, kGetCurrentMenuSelection = 0x167af8, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kMemset = 0x21d0b8, kSprintf = 0x21d6f0, kRanksCleared = 0x1640b8, kKillsCleared = 0x16410c, kDeathsCleared = 0x164120, kHitPointsCleared = 0x164134, kTitleSize = 0x16425c, kTieColour = 0x1642a4, kTieGrey = 0x1642c0, kTieShown = 0x1642d8, kWhiteColour = 0x16430c, kWhiteWins = 0x164324, kGreenColour = 0x164340, kGreenWins = 0x164358, kTableSize = 0x16436c, kHeadingColour = 0x164380, kTeamHeading = 0x164394, kRankHeading = 0x1643a8, kKillsHeading = 0x1643bc, kHitPointsHeading = 0x1643d4, kDeathsHeading = 0x1643ec, kRowColour = 0x164400, kFirstWhite = 0x164434, kFirstGreen = 0x164450, kFirstRank = 0x164468, kFirstKillsText = 0x16448c, kFirstKills = 0x1644a0, kFirstHitPointsText = 0x1644bc, kFirstHitPoints = 0x1644d0, kFirstDeathsText = 0x1644ec, kFirstDeaths = 0x164500, kSecondGreen = 0x164534, kSecondWhite = 0x164550, kSecondTied = 0x164574, kSecondRank = 0x164590, kSecondKillsText = 0x1645b4, kSecondKills = 0x1645c8, kSecondHitPointsText = 0x1645e4, kSecondHitPoints = 0x1645f8, kSecondDeathsText = 0x164614, kSecondDeaths = 0x164628, kSelected = 0x164634, kFirstItemFont = 0x164640, kFirstItem = 0x164654, kSecondItemFont = 0x16465c, kSecondItem = 0x164670, kThirdItemFont = 0x164678, kThirdItem = 0x16468c, kTitleFont = 0x164694, kTitle = 0x1646a8, kExitChecked = 0x1646b0, kPlayersInitialised = 0x1646c8, kLivesInitialised = 0x1646d0, kPlayer = 0x164158, kCap = 0x164210, kClearStats = 0x164700
     };
+    const RegVar teamDeathsCursor{call, a2}; // a2, role 16
+    const RegVar playerSlot{call, t2}; // t2, role 13
+    const RegVar theGame{call, t3}; // t3, role 13
     const RegVar wantsExit{call, v0}; // v0, role 80
     const RegVar rowCarOffset{call, v0}; // v0, role 87
     const RegVar viewCarOffset{call, v1}; // v1, role 16
@@ -5539,13 +5561,13 @@ deathsCleared:
     teamHitPoints = hitPointsTotalsAt;
     if (call.callGuest(8, kMemset, kHitPointsCleared, {argIn(a1, 0), argIn64(a0, hitPointsTotalsAt.full()), argIn(a2, 8)})) return;
 hitPointsCleared:
-    call.leave(t2, 0);
+    playerSlot = 0;
     if (static_cast<int64_t>(playerTotal.full()) > 0)
     {
         call.leave(t4, sdata->shell);
         teamTextBase = 0x500000;
         teamHeadingPage = teamTextBase;
-        call.leave(t3, sdata->game);
+        theGame = sdata->game;
         rankTextBase = 0x500000;
         rankHeadingPage = rankTextBase;
         killsTextBase = 0x500000;
@@ -5555,8 +5577,8 @@ hitPointsCleared:
         {
     player:
             {
-                const uint32_t playerOffset = call.reg(t2) << 2;
-                const uint32_t viewVehicles = call.reg(t3) + 0x1b3dd4u;
+                const uint32_t playerOffset = playerSlot << 2;
+                const uint32_t viewVehicles = theGame + 0x1b3dd4u;
                 const uint32_t viewVehicleAt = viewVehicles + playerOffset;
                 const uint32_t playerTeams = call.reg(t4) + 0x1a320u;
                 // type: viewVehicleAt TheGame 0x1b3dd4
@@ -5571,14 +5593,14 @@ hitPointsCleared:
             }
             viewCarOffset.setFull(bozo::mult(ctx->hi, ctx->lo, viewVehicle, 0x2d00u));
             {
-                const uint32_t nextPlayer = call.reg(t2) + 1;
+                const uint32_t nextPlayer = playerSlot + 1;
                 const uint32_t teamOffset = playerTeam << 2;
                 morePlayers = static_cast<int64_t>(wide(nextPlayer)) < static_cast<int64_t>(playerTotal.full());
                 const uint32_t teamKillsAt = destinationSaved + teamOffset;
                 const uint32_t teamDeathsAt = teamDeaths + teamOffset;
                 const uint32_t oldTeamKills = call.read<uint32_t>(teamKillsAt);
                 const uint32_t teamHitPointsAt = teamHitPoints + teamOffset;
-                const uint32_t vehicle = viewCarOffset + call.reg(t3);
+                const uint32_t vehicle = viewCarOffset + theGame;
                 // type: vehicle Vehicle 0x0
                 const uint32_t kills = as<Vehicle>(vehicle)->kills;
                 // type: vehicle Vehicle 0x0
@@ -5628,7 +5650,7 @@ hitPointsCleared:
         const uint32_t capShellHigh = shellBase + static_cast<uint32_t>(capShellPart);
         call.leave(v1, capShellHigh);
         call.leave64(a1, killsTotals);
-        call.leave64(a2, deathsTotals);
+        teamDeathsCursor.setFull(deathsTotals);
         call.leave(a3, 1);
     }
     while (true)
@@ -5650,7 +5672,7 @@ cap:
             }
         }
         {
-            const uint32_t teamDeathsTotal = call.read<uint32_t>(call.reg(a2));
+            const uint32_t teamDeathsTotal = call.read<uint32_t>(teamDeathsCursor);
             // type: v1 ShellInfo 0x18000
             livesPerTeam2 = fieldAt<&ShellInfo::livesPerTeam>(call.reg(v1) + 0x2314);
             deathsOverCap = static_cast<int64_t>(wide(livesPerTeam2)) < static_cast<int64_t>(wide(teamDeathsTotal));
@@ -5661,10 +5683,10 @@ cap:
             call.leave(v0, livesPerTeam2 + 1);
             if (!c)
             {
-                call.write<uint32_t>(call.reg(a2), call.reg(v0));
+                call.write<uint32_t>(teamDeathsCursor, call.reg(v0));
             }
         }
-        call.leave(a2, call.reg(a2) + 4);
+        call.leave(a2, teamDeathsCursor + 4);
         teamsLeft = call.reg(a3) - 0x1;
         call.leave(a1, call.reg(a1) + 4);
         if (static_cast<int64_t>(teamsLeft.full()) < 0)
@@ -6089,6 +6111,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     {
         kInitPlayers = 0x15eeb0, kInitPlayerLives = 0x160eb0, kCheckInputForExit = 0x167580, kCheckInputForBack = 0x167720, kSetLevelMenuFont = 0x167870, kSetTitleFont = 0x167ac8, kGetCurrentLevelMenuSelection = 0x167cb0, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kInputGetPlayerPad = 0x1d8658, kSprintf = 0x21d6f0, kTitled = 0x16558c, kWinnerPad = 0x16559c, kSelected = 0x1655a8, kItem1Font = 0x1655b4, kItem1 = 0x1655c8, kItem2Font = 0x1655d0, kItem2 = 0x1655e4, kItem3Font = 0x1655ec, kItem3 = 0x165600, kItem4Font = 0x165608, kItem4 = 0x16561c, kItem5Font = 0x165624, kItem5 = 0x165638, kItem6Font = 0x165640, kItem6 = 0x16565c, kItem7Font = 0x165664, kItem7 = 0x165678, kItem8Font = 0x165680, kItem8 = 0x165694, kItem9Font = 0x16569c, kItem9 = 0x1656b0, kItem10Font = 0x1656b8, kItem10 = 0x1656d4, kItem11Font = 0x1656dc, kItem11 = 0x1656f8, kItem12Font = 0x165700, kItem12 = 0x16571c, kItem13Font = 0x165724, kItem13 = 0x165740, kItem14Font = 0x165748, kItem14 = 0x165764, kItem15Font = 0x16576c, kItem15 = 0x165780, kItem16Font = 0x165788, kItem16 = 0x16579c, kItem17Font = 0x1657a4, kItem17 = 0x1657b8, kItem18Font = 0x1657c0, kItem18 = 0x1657dc, kItem19Font = 0x1657e4, kItem19 = 0x165800, kHelpSize = 0x16580c, kHelpGreen = 0x165820, kButtonShown = 0x165838, kHelpGrey = 0x16584c, kBackShown = 0x165864, kTitleFont = 0x16586c, kTitle = 0x165880, kBackPad = 0x165890, kBackChecked = 0x165898, kExitPad = 0x1658bc, kExitChecked = 0x1658c4, kPlayersInitialised = 0x165a88, kLivesInitialised = 0x165a90, kCopyUnaligned = 0x165320, kCopy = 0x16539c
     };
+    const RegVar levelLocks{call, a3}; // a3, role 27
     const RegVar menuLevelNum{call, v0}; // v0, role 30,33,36,39,43,46,49,52
     const RegVar wantsBack{call, v0}; // v0, role 105
     const RegVar wantsExit{call, v0}; // v0, role 109
@@ -6355,7 +6378,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
         call.leave64(t4, tailWord1);
     }
     {
-        const uint32_t item9LockedAt = call.reg(a3) + item9LevelOffset;
+        const uint32_t item9LockedAt = levelLocks + item9LevelOffset;
         // type: item9LockedAt ShellInfo 0x1a1cc
         levelLocked = element<&ShellInfo::levelLocked>(item9LockedAt);
         call.leave(v0, levelLocked);
@@ -6376,7 +6399,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item10LevelOffset = menuLevelNum << 2;
-        const uint32_t item10LockedAt = call.reg(a3) + item10LevelOffset;
+        const uint32_t item10LockedAt = levelLocks + item10LevelOffset;
         // type: item10LockedAt ShellInfo 0x1a1cc
         levelLocked2 = element<&ShellInfo::levelLocked>(item10LockedAt);
         call.leave(v0, item10LockedAt);
@@ -6396,7 +6419,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item11LevelOffset = menuLevelNum << 2;
-        const uint32_t item11LockedAt = call.reg(a3) + item11LevelOffset;
+        const uint32_t item11LockedAt = levelLocks + item11LevelOffset;
         // type: item11LockedAt ShellInfo 0x1a1cc
         levelLocked3 = element<&ShellInfo::levelLocked>(item11LockedAt);
         call.leave(v0, item11LockedAt);
@@ -6416,7 +6439,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item12LevelOffset = menuLevelNum << 2;
-        const uint32_t item12LockedAt = call.reg(a3) + item12LevelOffset;
+        const uint32_t item12LockedAt = levelLocks + item12LevelOffset;
         // type: item12LockedAt ShellInfo 0x1a1cc
         levelLocked4 = element<&ShellInfo::levelLocked>(item12LockedAt);
         call.leave(v0, item12LockedAt);
@@ -6436,7 +6459,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item13LevelOffset = menuLevelNum << 2;
-        const uint32_t item13LockedAt = call.reg(a3) + item13LevelOffset;
+        const uint32_t item13LockedAt = levelLocks + item13LevelOffset;
         // type: item13LockedAt ShellInfo 0x1a1cc
         levelLocked5 = element<&ShellInfo::levelLocked>(item13LockedAt);
         shellPart = 0x18000ull;
@@ -6455,7 +6478,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     {
         const uint32_t mapMenu2LevelNum6 = element<&GameData::mapMenu2LevelNum>(call.reg(t0) + 0x38);
         const uint32_t item14LevelOffset = mapMenu2LevelNum6 << 2;
-        const uint32_t item14LockedAt = call.reg(a3) + item14LevelOffset;
+        const uint32_t item14LockedAt = levelLocks + item14LevelOffset;
         // type: item14LockedAt ShellInfo 0x1a1cc
         levelLocked6 = element<&ShellInfo::levelLocked>(item14LockedAt);
         call.leave(v0, item14LockedAt);
@@ -6475,7 +6498,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item15LevelOffset = menuLevelNum << 2;
-        const uint32_t item15LockedAt = call.reg(a3) + item15LevelOffset;
+        const uint32_t item15LockedAt = levelLocks + item15LevelOffset;
         // type: item15LockedAt ShellInfo 0x1a1cc
         levelLocked7 = element<&ShellInfo::levelLocked>(item15LockedAt);
         call.leave(v0, item15LockedAt);
@@ -6495,7 +6518,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item16LevelOffset = menuLevelNum << 2;
-        const uint32_t item16LockedAt = call.reg(a3) + item16LevelOffset;
+        const uint32_t item16LockedAt = levelLocks + item16LevelOffset;
         // type: item16LockedAt ShellInfo 0x1a1cc
         levelLocked8 = element<&ShellInfo::levelLocked>(item16LockedAt);
         call.leave(v0, item16LockedAt);
@@ -6515,7 +6538,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item17LevelOffset = menuLevelNum << 2;
-        const uint32_t item17LockedAt = call.reg(a3) + item17LevelOffset;
+        const uint32_t item17LockedAt = levelLocks + item17LevelOffset;
         // type: item17LockedAt ShellInfo 0x1a1cc
         levelLocked9 = element<&ShellInfo::levelLocked>(item17LockedAt);
         call.leave(v0, item17LockedAt);
@@ -6535,7 +6558,7 @@ TMB_ROUTINE(0x1652b8, "selectNextMultPlayBattleLevel__FP13_shellOverlay", calls,
     }
     {
         const uint32_t item18LevelOffset = menuLevelNum << 2;
-        const uint32_t item18LockedAt = call.reg(a3) + item18LevelOffset;
+        const uint32_t item18LockedAt = levelLocks + item18LevelOffset;
         // type: item18LockedAt ShellInfo 0x1a1cc
         levelLocked10 = element<&ShellInfo::levelLocked>(item18LockedAt);
         const uint32_t winnerShellHigh = shellRecord + static_cast<uint32_t>(shellPart);
@@ -8033,6 +8056,8 @@ TMB_ROUTINE(0x163500, "displayDialog__F13_shellOverlay", calls, none)
     {
         kD2Chcr = 0x1000a000, kD2Qwc = 0x1000a020, kD2Tadr = 0x1000a030, kDStat = 0x1000e010, kSetCameraPOV = 0x113180, kHudUpdateHUDPosition = 0x15bd20, kFinishedBestOfBattleLevel = 0x163bc0, kAllDeadMultPlayBattleLevel = 0x163f18, kDisplay34TeamResults = 0x164078, kDisplay34PlayResults = 0x1647b8, kTwoPBattleEnd = 0x164eb8, kSelectNextMultPlayBattleLevel = 0x1652b8, kSelectNext34PlayLevel = 0x165ae8, kChooseNextLevel = 0x165f88, kWonStoryOverlay = 0x1660d8, kWonLastManStandingLevelOverlay = 0x1661c0, kLostLevelOverlay = 0x166590, kPauseLevelOverlay = 0x166960, kLostEnduranceOverlay = 0x166ea8, kWonEnduranceOverlay = 0x167130, kWonLevelOverlay = 0x167278, kWonChallengeLevelOverlay = 0x167418, kInitMapMenu2LevelNum = 0x167988, kSndStopAllSounds = 0x1bb9f0, kSndPauseAllSoundsInGroup = 0x1bba08, kFontDmaFontData = 0x1c3fb8, kFontSetDefaultColor = 0x1c4320, kFontSetDefaultSize = 0x1c4398, kHier = 0x1d2ea0, kIeGsSwapDBuffDc = 0x1d67f0, kIeGsSetHalfOffsetDc = 0x1d6848, kIeGsHalfTexelOffsetOnOff = 0x1d6a70, kInputUpdate = 0x1d7208, kParticleUpdateRainViewport = 0x1e87a0, kParticleDraw = 0x1e9540, kViewCreate = 0x1fca00, kViewUpdate = 0x1fccb8, kViewGetCurView = 0x1fd230, kViewGetDb = 0x1fdb68, kViewGetNumViews = 0x1fdb80, kViewSetNumViews = 0x1fdb88, kViewIsRearLargeActive = 0x1fdc40, kViewToggleRearViewConfig = 0x1fdc58, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kSceGsSyncV = 0x203b80, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kAfterInitMapMenu2LevelNum = 0x163540, kAfterSceGsSyncV1 = 0x163568, kAfterViewIsRearLargeActive1 = 0x163588, kAfterViewCreate1 = 0x163614, kAfterViewIsRearLargeActive2 = 0x16365c, kAfterViewGetNumViews = 0x163668, kAfterViewSetNumViews1 = 0x163674, kAfterHudUpdateHUDPosition = 0x1636c8, kAfterSndPauseAllSoundsInGroup = 0x1636ec, kAfterSndStopAllSounds = 0x163704, kAfterInputUpdate = 0x163720, kAfterViewGetDb = 0x163728, kAfterFlushCache1 = 0x163734, kAfterSceGsSyncPath1 = 0x163740, kAfterIeGsSwapDBuffDc = 0x163758, kAfterSceGsSyncPath2 = 0x163764, kAfterIeGsHalfTexelOffsetOnOff = 0x16376c, kAfterIeGsSetHalfOffsetDc1 = 0x163788, kAfterIeGsSetHalfOffsetDc2 = 0x1637a4, kAfterViewUpdate = 0x1637ac, kAfterHier = 0x1637b4, kAfterPauseLevelOverlay1 = 0x1637e4, kAfterPauseLevelOverlay2 = 0x1637f4, kAfterLostLevelOverlay = 0x163804, kAfterWonLevelOverlay = 0x163814, kAfterWonChallengeLevelOverlay = 0x163824, kAfterFinishedBestOfBattleLevel = 0x163834, kAfterTwoPBattleEnd = 0x163844, kAfterAllDeadMultPlayBattleLevel = 0x163854, kAfterSelectNextMultPlayBattleLevel = 0x163864, kAfterWonStoryOverlay = 0x163874, kAfterDisplay34PlayResults = 0x163884, kAfterDisplay34TeamResults = 0x163894, kAfterSelectNext34PlayLevel = 0x1638a4, kAfterLostEnduranceOverlay = 0x1638b4, kAfterWonEnduranceOverlay = 0x1638c4, kAfterWonLastManStandingLevelOverlay = 0x1638d4, kAfterChooseNextLevel = 0x1638e4, kAfterParticleUpdateRainViewport = 0x163924, kAfterParticleDraw = 0x16392c, kAfterSceGsSyncPath3 = 0x163938, kAfterFontDmaFontData = 0x163940, kAfterViewGetCurView1 = 0x163960, kAfterViewGetCenter = 0x163970, kAfterViewGetCurView2 = 0x163978, kAfterViewGetWH = 0x163988, kAfterSceGsSyncPath4 = 0x163a10, kAfterFlushCache2 = 0x163a18, kAfterSceGsSyncV2 = 0x163a64, kAfterFontSetDefaultColor = 0x163ad4, kAfterFontSetDefaultSize = 0x163adc, kAfterViewCreate2 = 0x163b30, kAfterSetCameraPOV = 0x163b60, kAfterViewSetNumViews2 = 0x163b78, kAfterViewToggleRearViewConfig = 0x163b8c, kSaveCamera = 0x163628, kSaveHud = 0x163690, kFrame = 0x163718, kRestoreHud = 0x163ab0, kCameraBack = 0x163b40, kRearCheck = 0x163570, kWhichView = 0x163590, kShellPlayer = 0x1635a4, kShellView = 0x1635b4, kFullScreen = 0x1635cc, kRearLarge = 0x163654, kOneView = 0x163660, kSounds = 0x1636d8, kStopSounds = 0x1636f4, kFrames = 0x163708, kNoHalfOffset = 0x163790, kPause = 0x1637dc, kPause2 = 0x1637ec, kLost = 0x1637fc, kWon = 0x16380c, kWonChallenge = 0x16381c, kBestOfBattle = 0x16382c, kTwoPBattle = 0x16383c, kAllDead = 0x16384c, kNextBattle = 0x16385c, kWonStory = 0x16386c, kPlayResults = 0x16387c, kTeamResults = 0x16388c, kNext34Play = 0x16389c, kLostEndurance = 0x1638ac, kWonEndurance = 0x1638bc, kWonLastMan = 0x1638cc, kChooseNext = 0x1638dc, kDrawRest = 0x1638e8, kFrameDone = 0x163a88, kNextHud = 0x163abc, kFontBack = 0x163acc, kViewBack = 0x163af0, kViewsBack = 0x163b70, kDone = 0x163b90
     };
+    const RegVar cameraIndex{call, a2}; // a2, role 13
+    const RegVar spriteMidY{call, a2}; // a2, role 63
     const RegVar syncedField{call, v0}; // v0, role 3,85
     const RegVar rearIsLarge{call, v0}; // v0, role 5,20
     const RegVar numViews{call, v0}; // v0, role 21
@@ -8360,7 +8385,7 @@ fullScreen:
         if (call.callGuest(8, kViewCreate, kAfterViewCreate1, {argIn64(a1, view4), argIn64(a2, viewEntryHead), argIn64(a3, viewEntryTail)})) return;
     }
 afterViewCreate1:
-    call.leave(a2, 0);
+    cameraIndex = 0;
     if (static_cast<int64_t>(playerTotal.full()) > 0)
     {
         call.leave(a3, sdata->game);
@@ -8369,10 +8394,10 @@ afterViewCreate1:
         {
     saveCamera:
             {
-                const uint32_t cameraOffset = call.reg(a2) << 2;
+                const uint32_t cameraOffset = cameraIndex << 2;
                 const uint32_t savedCameraAt = savedCamerasAt + cameraOffset;
                 const uint32_t cameras = call.reg(a3) + 0x14c0d0u;
-                const uint32_t nextCameraIndex = call.reg(a2) + 1;
+                const uint32_t nextCameraIndex = cameraIndex + 1;
                 const uint32_t cameraAt = cameras + cameraOffset;
                 moreCameras = static_cast<int64_t>(wide(nextCameraIndex)) < static_cast<int64_t>(playerTotal.full());
                 // type: cameraAt TheGame 0x14c0d0
@@ -8687,9 +8712,9 @@ afterViewGetWH:
     tmb::decomp::lifted::st128(call, (spritePacket + 0x40), &call.ctx->r[v1]);
     {
         const uint32_t spriteRightFixed = call.reg(t0) << 4;
-        const uint32_t spriteBottom = call.reg(a2) + 0x70;
+        const uint32_t spriteBottom = spriteMidY + 0x70;
         const uint32_t spriteLeftFixed = call.reg(a3) << 4;
-        const uint32_t spriteTop = call.reg(a2) - 0x70;
+        const uint32_t spriteTop = spriteMidY - 0x70;
         const uint32_t spriteBottomFixed = spriteBottom << 4;
         const uint32_t spriteTopFixed = spriteTop << 4;
         call.write<uint32_t>(spritePacket + 0x34, spriteTopFixed);

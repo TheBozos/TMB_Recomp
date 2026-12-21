@@ -429,14 +429,15 @@ TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
     using namespace drs_prison;
     constexpr uint32_t kLoop = 0x157ab0;
     constexpr uint32_t kFourThirds = 0x3faaaaab /* 1.33333f */, kUnlockX = 0xc37145a2 /* -241.272f */, kUnlockY = 0x448c424e /* 1122.07f */, kUnlockZ = 0xc309f1ec /* -137.945f */;
+    const RegVar thisPrison{call, v0}; // v0, role 1
     const RegVar animCursor{call, v1}; // v1, role 1
     const RegVar animsLeft{call, a0}; // a0, role 1,2
     const RegVar levelSoundAt{call, a3}; // a3, role 1
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
     {
-        call.move(v0, a0);
-        const uint32_t prison = call.reg(v0);
+        thisPrison.setFull(call.reg64(a0));
+        const uint32_t prison = thisPrison;
         // type: prison Prison
         as<Prison>(prison)->islandNode = 0;
         levelSoundAt = prison + kLevelSound;
@@ -459,7 +460,7 @@ TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
         if (call.checkpoint(32, kLoop))
             return;
     }
-    const uint32_t prison = call.reg(v0);
+    const uint32_t prison = thisPrison;
     // type: prison Prison
     // type: a3 PrisonLevelSound
     islandSpeed = kFourThirds;
@@ -1904,6 +1905,7 @@ TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
         kGate50Paused = 0x15887c,
         kGate5cChecked = 0x158890,
     };
+    const RegVar theGame{call, a1}; // a1, role 12
     const RegVar moreSlots{call, v0}; // v0, role 18
     const RegVar belowAiCount{call, v0}; // v0, role 20
     const RegVar slotVehicle{call, a0}; // a0, role 17
@@ -2048,7 +2050,7 @@ aiSet:
             aiVehicle = call.read<uint32_t>(aiSlotBase + 0x28c0);
             call.leave(v0, aiVehicle);
             call.leave(v1, slotOffset);
-            call.leave(a1, game);
+            theGame = game;
             call.leave(a2, game);
             call.leave(s0, aiSlotBase);
         }
@@ -2064,7 +2066,7 @@ aiSet:
         }
     }
 aiCounted:
-    call.leave(v0, call.reg(a1) + 0x1b0000);
+    call.leave(v0, theGame + 0x1b0000);
     // type: v0 TheGame 0x1b0000
     fieldAt<&TheGame::aiCarCount>(call.reg(v0) + 0x3dc0) = slotIndex;
     goto switch8;
@@ -2079,10 +2081,10 @@ enable:
     call.leave(v1, slotIndex << 2);
 enableLoop:
     {
-        const uint32_t slot = call.reg(a1) + gamePage + call.reg(v1);
+        const uint32_t slot = theGame + gamePage + call.reg(v1);
         call.leave(v0, slot);
         slotVehicle = call.read<uint32_t>(slot + 0x28c0);
-        call.leave(v1, call.reg(a1) + gamePage);
+        call.leave(v1, theGame + gamePage);
         if (slotVehicle == 0)
             goto enableNext;
         call.leave(a1, 2);
@@ -2723,6 +2725,9 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     {
         kNode30 = 0x158ce8, kNode31 = 0x158d20, kNode34 = 0x158e38, kNode35 = 0x158ec0, kNode43 = 0x158f20, kNode44 = 0x158f58
     };
+    const RegVar pathPointCursor{call, v1}; // v1, role 4,6,10,12
+    const RegVar pointCursor{call, a0}; // a0, role 6,8
+    const RegVar pathSlot{call, t1}; // t1, role 3,5,7,9,11,13
     const auto finish = [&] { call.close64(0x30, {{s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
     switch (call.from)
     {
@@ -2968,13 +2973,13 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             const uint32_t group44 = groupsBase3 + 0x44c0;
             const uint32_t group30NextGroups = groupsBase3 + 0x2f90;
             const uint32_t group30PathPoints = groupsBase3 + 0x2f38;
-            call.leave(v1, group30PathPoints);
+            pathPointCursor = group30PathPoints;
             call.leave(a0, group30NextGroups);
             call.leave(a1, group31);
             call.leave(a2, 0x20);
             call.leave(a3, group32);
             call.leave(t0, 0x23);
-            call.leave(t1, 0x1c);
+            pathSlot = 0x1c;
             call.leave(t2, group33);
             call.leave(t3, group34);
             call.leave(t6, group35);
@@ -2988,11 +2993,11 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
         {
     node30:
             {
-                const uint32_t nextGroupAt = call.reg(a0) + call.reg(t1);
-                as<AttractGroup>(call.reg(v1) - 0x58)->pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t0)));
-                const uint32_t pathIndex = call.reg(t1) + 1;
+                const uint32_t nextGroupAt = call.reg(a0) + pathSlot;
+                as<AttractGroup>(pathPointCursor - 0x58)->pathPoint[28] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t0)));
+                const uint32_t pathIndex = pathSlot + 1;
                 element<&AttractGroup::pathNextGroup>(nextGroupAt) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
-                const uint32_t pathPointAt = call.reg(v1) + 2;
+                const uint32_t pathPointAt = pathPointCursor + 2;
                 morePath = static_cast<int64_t>(wide(pathIndex)) < 36;
                 call.leave(v0, morePath);
                 call.leave(v1, pathPointAt);
@@ -3007,22 +3012,22 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             // type: attractGroup18 AttractGroup
             const uint32_t group18NextGroups = static_cast<uint32_t>(attractGroup18) + 0xb0;
             const uint32_t group18PathPoints = static_cast<uint32_t>(attractGroup18) + 0x60;
-            call.leave(v1, group18PathPoints);
+            pathPointCursor = group18PathPoints;
             call.leave(a0, group18NextGroups);
             call.leave(a1, 0x21);
             call.leave(a2, 0x28);
             call.leave64(t0, attractGroup18);
-            call.leave(t1, 0x20);
+            pathSlot = 0x20;
         }
         while (true)
         {
     node31:
             {
-                const uint32_t nextGroupAt2 = call.reg(a0) + call.reg(t1);
-                as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
-                const uint32_t pathIndex2 = call.reg(t1) + 1;
+                const uint32_t nextGroupAt2 = call.reg(a0) + pathSlot;
+                as<AttractGroup>(pathPointCursor - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+                const uint32_t pathIndex2 = pathSlot + 1;
                 element<&AttractGroup::pathNextGroup>(nextGroupAt2) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
-                const uint32_t pathPointAt2 = call.reg(v1) + 2;
+                const uint32_t pathPointAt2 = pathPointCursor + 2;
                 morePath2 = static_cast<int64_t>(wide(pathIndex2)) < 36;
                 call.leave(v0, morePath2);
                 call.leave(v1, pathPointAt2);
@@ -3090,12 +3095,12 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathPoint[51] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x25u));
             as<AttractSystem>(static_cast<uint32_t>(attractGroup22) - 0x9ce0)->groups[34].pathNextGroup[51] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x23u));
             call.leave(v1, 0x23);
-            call.leave(a0, group22PathPoints);
+            pointCursor = group22PathPoints;
             call.leave(a1, group22NextGroups);
             call.leave(a2, 0x25);
             call.leave(a3, 0x2b);
             call.leave64(t0, attractGroup22);
-            call.leave(t1, 0x24);
+            pathSlot = 0x24;
             call.leave(t4, 0x2b);
             call.leave(t5, 0x25);
         }
@@ -3103,11 +3108,11 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
         {
     node34:
             {
-                const uint32_t nextGroupAt3 = call.reg(a1) + call.reg(t1);
-                as<AttractGroup>(call.reg(a0) - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t5)));
-                const uint32_t pathIndex3 = call.reg(t1) + 1;
+                const uint32_t nextGroupAt3 = call.reg(a1) + pathSlot;
+                as<AttractGroup>(pointCursor - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(t5)));
+                const uint32_t pathIndex3 = pathSlot + 1;
                 element<&AttractGroup::pathNextGroup>(nextGroupAt3) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(t4)));
-                const uint32_t pathPointAt3 = call.reg(a0) + 2;
+                const uint32_t pathPointAt3 = pointCursor + 2;
                 morePath3 = static_cast<int64_t>(wide(pathIndex3)) < 50;
                 call.leave(v0, morePath3);
                 call.leave(a0, pathPointAt3);
@@ -3139,22 +3144,22 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathPoint[50] = std::bit_cast<int16_t>(static_cast<uint16_t>(0x26u));
             as<AttractSystem>(static_cast<uint32_t>(attractGroup23) - 0x9e70)->groups[35].pathNextGroup[50] = std::bit_cast<int8_t>(static_cast<uint8_t>(0x22u));
             call.leave(v1, 0x22);
-            call.leave(a0, group23PathPoints);
+            pointCursor = group23PathPoints;
             call.leave(a1, group23NextGroups);
             call.leave(a2, 0x2c);
             call.leave(a3, 0x26);
             call.leave64(t0, attractGroup23);
-            call.leave(t1, 0x24);
+            pathSlot = 0x24;
         }
         while (true)
         {
     node35:
             {
-                const uint32_t nextGroupAt4 = call.reg(a1) + call.reg(t1);
-                as<AttractGroup>(call.reg(a0) - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a3)));
-                const uint32_t pathIndex4 = call.reg(t1) + 1;
+                const uint32_t nextGroupAt4 = call.reg(a1) + pathSlot;
+                as<AttractGroup>(pointCursor - 0x68)->pathPoint[36] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a3)));
+                const uint32_t pathIndex4 = pathSlot + 1;
                 element<&AttractGroup::pathNextGroup>(nextGroupAt4) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a2)));
-                const uint32_t pathPointAt4 = call.reg(a0) + 2;
+                const uint32_t pathPointAt4 = pointCursor + 2;
                 morePath4 = static_cast<int64_t>(wide(pathIndex4)) < 50;
                 call.leave(v0, morePath4);
                 call.leave(a0, pathPointAt4);
@@ -3177,23 +3182,23 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             const uint32_t group24NextGroups = static_cast<uint32_t>(attractGroup24) + 0xb0;
             as<AttractSystem>(static_cast<uint32_t>(attractPoint19) - 0x5c0)->points[27].linkCount = std::bit_cast<int8_t>(static_cast<uint8_t>(4u));
             const uint32_t group24PathPoints = static_cast<uint32_t>(attractGroup24) + 0x60;
-            call.leave(v1, group24PathPoints);
+            pathPointCursor = group24PathPoints;
             call.leave(a0, 0x22);
             call.leave(a1, group24NextGroups);
             call.leave(a2, 0x1b);
             call.leave64(t0, attractGroup24);
-            call.leave(t1, 0x20);
+            pathSlot = 0x20;
             call.leave64(t8, attractPoint19);
         }
         while (true)
         {
     node43:
             {
-                const uint32_t nextGroupAt5 = call.reg(a1) + call.reg(t1);
-                as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
-                const uint32_t pathIndex5 = call.reg(t1) + 1;
+                const uint32_t nextGroupAt5 = call.reg(a1) + pathSlot;
+                as<AttractGroup>(pathPointCursor - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+                const uint32_t pathIndex5 = pathSlot + 1;
                 element<&AttractGroup::pathNextGroup>(nextGroupAt5) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
-                const uint32_t pathPointAt5 = call.reg(v1) + 2;
+                const uint32_t pathPointAt5 = pathPointCursor + 2;
                 morePath5 = static_cast<int64_t>(wide(pathIndex5)) < 36;
                 call.leave(v0, morePath5);
                 call.leave(v1, pathPointAt5);
@@ -3208,22 +3213,22 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
             // type: attractGroup20 AttractGroup
             const uint32_t group20NextGroups = static_cast<uint32_t>(attractGroup20) + 0xb0;
             const uint32_t group20PathPoints = static_cast<uint32_t>(attractGroup20) + 0x60;
-            call.leave(v1, group20PathPoints);
+            pathPointCursor = group20PathPoints;
             call.leave(a0, group20NextGroups);
             call.leave(a1, 0x23);
             call.leave(a2, 0x1a);
             call.leave64(t0, attractGroup20);
-            call.leave(t1, 0x20);
+            pathSlot = 0x20;
         }
         while (true)
         {
     node44:
             {
-                const uint32_t nextGroupAt6 = call.reg(a0) + call.reg(t1);
-                as<AttractGroup>(call.reg(v1) - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
-                const uint32_t pathIndex6 = call.reg(t1) + 1;
+                const uint32_t nextGroupAt6 = call.reg(a0) + pathSlot;
+                as<AttractGroup>(pathPointCursor - 0x60)->pathPoint[32] = std::bit_cast<int16_t>(static_cast<uint16_t>(call.reg(a2)));
+                const uint32_t pathIndex6 = pathSlot + 1;
                 element<&AttractGroup::pathNextGroup>(nextGroupAt6) = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a1)));
-                const uint32_t pathPointAt6 = call.reg(v1) + 2;
+                const uint32_t pathPointAt6 = pathPointCursor + 2;
                 morePath6 = static_cast<int64_t>(wide(pathIndex6)) < 36;
                 call.leave(v0, morePath6);
                 call.leave(v1, pathPointAt6);
@@ -3285,6 +3290,8 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     {
         kStartShocking = 0x1592c8, kAnimationStart = 0x1bde30, kAnimationLoop = 0x1be2c0, kAnimationSetSpeed = 0x1be2e0, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kParticleElectricArc = 0x1e74c0, kPlightDestroy = 0x1eb130, kPlightSetPosition = 0x1eb180, kPlightSetRange = 0x1eb2d8, kPlightCreateWeapLight = 0x1eb990, kNoSymbol21d228 = 0x21d228, kRestarted = 0x15933c, kSparkHeight = 0x159398, kWarmupSpark = 0x1593bc, kLightMade = 0x1593fc, kLightPlaced = 0x159414, kPedStarted = 0x159438, kPedLooped = 0x159444, kPedSpeed = 0x159458, kPedSpeedSet = 0x159464, kBoltRoll = 0x1594bc, kFromPoint = 0x1594dc, kArcColourCount = 0x15956c, kArcWidth = 0x159584, kArcValue = 0x15958c, kArcMade = 0x1595c8, kSparkRoll = 0x1595f8, kSparkMade = 0x159624, kJoltStarted = 0x15965c, kJoltOnce = 0x159668, kJoltSpeed = 0x159680, kNextChair = 0x15968c, kRangeSet = 0x15971c, kLightDestroyed = 0x15976c, kDone = 0x15977c, kPed = 0x159420, kChair = 0x1594a8
     };
+    const RegVar pedTimer{call, v1}; // v1, role 2
+    const RegVar sparkLight{call, v1}; // v1, role 32
     const RegVar pointIndex{call, v0}; // v0, role 20
     const RegVar moreChairs{call, v0}; // v0, role 35
     const RegVar pedRecord{call, s0}; // s0, role 2,4
@@ -3395,7 +3402,7 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     state = as<ElectrocutionPeds>(self)->state;
     call.leave(a0, state);
     timer = as<ElectrocutionPeds>(self)->timer;
-    call.leave(v1, timer);
+    pedTimer = timer;
     if (wide(state) == 0)
     {
         call.leave(v0, static_cast<int64_t>(wide(timer)) < 601);
@@ -3403,7 +3410,7 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
             goto done;
          goto warmupCheck;
     }
-    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 601);
+    call.leave(v0, static_cast<int64_t>(pedTimer.full()) < 601);
 warmupCheck:
     {
         const bool c = call.reg64(v0) != 0;
@@ -3414,7 +3421,7 @@ warmupCheck:
     {
         pointX2 = 0x4017ae14u; // 2.37f
         f[1] = pointX2;
-        const uint32_t timer3 = call.reg(v1) - 0x1;
+        const uint32_t timer3 = pedTimer - 0x1;
         pointY = 0x44b27333u; // 1427.6f
         f[0] = pointY;
         as<ElectrocutionPeds>(self)->state = call.reg(v0);
@@ -3731,11 +3738,11 @@ chair:
     call.leave(v0, s_fadeSpeed);
     if (static_cast<int64_t>(wide(sparkLight_8444)) > 0)
     {
-        call.leave(v1, sparkLight_8444 - s_fadeSpeed);
-        sdata->sparkLight_844 = call.reg(v1);
+        sparkLight = sparkLight_8444 - s_fadeSpeed;
+        sdata->sparkLight_844 = sparkLight;
     }
     {
-        const uint32_t sparkLevelInt = call.reg(v1);
+        const uint32_t sparkLevelInt = sparkLight;
         const uint32_t sparkLevelFloat = bozo::ps2f::fromInt(sparkLevelInt);
         const uint32_t s_plightIntensity_843 = sdata->s_plightIntensity_843;
         const uint32_t raisedIntensity = bozo::fadd(ctx, s_plightIntensity_843, sparkLevelFloat);

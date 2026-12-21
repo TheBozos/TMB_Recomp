@@ -2291,6 +2291,7 @@ TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
     {
         kCurrentCar = 0x13a6a0, kTargetCar = 0x13a740
     };
+    const RegVar targetModel{call, v0}; // v0, role 6
     const RegVar distanceOut{call, a1}; // a1, role 0
     const RegVar selfDriver{call, a0}; // a0
     const RegVar ownModel{call, a2}; // a2
@@ -2419,13 +2420,13 @@ targetCars:
     // type: a2 HierCsPool
     ownX = as<HierCsPool>(ownModel)->positionX;
     f[10] = 0;
-    call.leave(v0, as<Vehicle>(carCursor)->cs);
+    targetModel = as<Vehicle>(carCursor)->cs;
 targetCar:
     {
          // type: v0 HierCsPool
          // type: v1 Vehicle
-        const uint32_t positionY3 = as<HierCsPool>(call.reg(v0))->positionY;
-        const uint32_t positionX3 = as<HierCsPool>(call.reg(v0))->positionX;
+        const uint32_t positionY3 = as<HierCsPool>(targetModel)->positionY;
+        const uint32_t positionX3 = as<HierCsPool>(targetModel)->positionX;
         const uint32_t relY2 = bozo::fsub(ctx, positionY3, ownY);
         const uint32_t relX2 = bozo::fsub(ctx, positionX3, ownX);
         const uint32_t aheadY2 = bozo::fmul(ctx, relY2, headingY);
@@ -2503,6 +2504,7 @@ TMB_ROUTINE(0x13a860, "updateCurrentWaypointInArea__13HighwayDriver", calls, non
     {
         kIsValid = 0x139708, kChangeWaypoints = 0x13a580, kHandleEndOfHighway = 0x13aa48, kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a898, kRowIndexed = 0x13a8bc, kChanged = 0x13a9c8, kValidated = 0x13a9e8, kEnded = 0x13a9f8, kNextLane = 0x13a970, kLane = 0x13a920, kRow = 0x13a8f0
     };
+    const RegVar rowIndex{call, a1}; // a1, role 5
     const RegVar laneWaypoint{call, v0}; // v0, role 1
     const RegVar rowWaypoint{call, v0}; // v0, role 2
     const RegVar waypointValid{call, v0}; // v0, role 14
@@ -2596,7 +2598,7 @@ rowIndexed:
         const uint32_t lanes = as<Highway>(highway3)->lanes;
         call.leave(v0, rowsEmpty);
         call.leave(v1, lastRow);
-        call.leave(a1, loMinus1);
+        rowIndex = loMinus1;
         laneCount = lanes;
     }
     if (wide(rowsEmpty) != 0)
@@ -2605,12 +2607,12 @@ rowIndexed:
     call.move(t2, v1);
 row:
     call.leave(a0, hi - 0x1);
-    if (static_cast<int64_t>(call.reg64(a1)) < 0)
+    if (static_cast<int64_t>(rowIndex.full()) < 0)
         goto rowBefore;
     {
         const uint32_t lastLane = hi + 1;
         pastLastLane = static_cast<int64_t>(wide(lastLane)) < static_cast<int64_t>(call.reg64(a0));
-        const uint32_t nextRowIndex = call.reg(a1) + 1;
+        const uint32_t nextRowIndex = rowIndex + 1;
         call.leave(v0, pastLastLane);
         call.leave(a2, nextRowIndex);
         call.leave(t0, lastLane);

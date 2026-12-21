@@ -651,6 +651,7 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9
     };
+    const RegVar halfLineOffset{call, v1}; // v1, role 2
     const RegVar bufferId{call, a1}; // a1, role 0
     const RegVar fieldFlag{call, a2}; // a2, role 0
     {
@@ -665,13 +666,13 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
         call.leave64(t1, incognitoEntertainmentGS);
     }
     if (fieldFlag.full() != 0)
-        call.leave64(v1, 0x16ull);
+        halfLineOffset.setFull(0x16ull);
     {
         const uint64_t giftag1Cleared = giftag1Lo & 0xffffffffffff8000ull;
         const uint64_t giftag0Cleared = giftag0Lo & 0xffffffffffff8000ull;
         drawEnv0At = static_cast<uint32_t>(incognitoEntertainmentGS) + 0x80;
-        giftag0Lo2 = giftag0Cleared | call.reg64(v1);
-        const uint64_t giftag1Lo2 = giftag1Cleared | call.reg64(v1);
+        giftag0Lo2 = giftag0Cleared | halfLineOffset.full();
+        const uint64_t giftag1Lo2 = giftag1Cleared | halfLineOffset.full();
         const uint32_t drawEnv1At = static_cast<uint32_t>(incognitoEntertainmentGS) + 0x1f0;
         as<IncognitoEntertainmentGs>(static_cast<uint32_t>(incognitoEntertainmentGS))->giftag1Lo = giftag1Lo2;
         call.leave(v0, drawEnv0At);
@@ -748,6 +749,7 @@ TMB_ROUTINE(0x1d6848, "ieGsSetHalfOffsetDc__24IncognitoEntertainmentGSiPQ224Inco
     {
         kTimerGetUpdateRate = 0x1f6a40, kViewIsRearViewLarge = 0x1fdc20, kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1d6888, kAfterViewIsRearViewLarge = 0x1d6968, kAfterTimerGetUpdateRate = 0x1d69ec, kView1Or2 = 0x1d68d4, kManyViews = 0x1d6920, kRearView = 0x1d6960, kCentreX = 0x1d6970, kStoreXY = 0x1d698c, kCentreXY = 0x1d69ac, kHalfLine = 0x1d69dc, kFinish = 0x1d6a10
     };
+    const RegVar xyOffsetX{call, v1}; // v1, role 7
     const RegVar rearViewLarge{call, v0}; // v0, role 9
     const RegVar updateRate{call, v0}; // v0, role 13
     const RegVar halfView{call, s0}; // s0, role 1
@@ -914,13 +916,13 @@ centreX:
         const uint32_t centredX = 0x800u - halfBufWidth;
         const uint32_t halfHeight4 = highHalf4 >> 1;
         const uint32_t offsetX4 = centredX << 4;
-        call.leave(v1, offsetX4);
+        xyOffsetX = offsetX4;
         call.leave(a0, halfHeight4);
     }
 storeXY:
     {
-        as<ViewDb>(drawEnvAt + 0x20)->lowHalf = call.reg(v1);
-        as<ViewDb>(firstDrawEnv + 0x20)->lowHalf = call.reg(v1);
+        as<ViewDb>(drawEnvAt + 0x20)->lowHalf = xyOffsetX;
+        as<ViewDb>(firstDrawEnv + 0x20)->lowHalf = xyOffsetX;
         // type: s3 ViewportDef
         const uint32_t centerYLow2 = as<ViewportDef>(viewportDef)->centerYLow;
         const uint32_t originY = centerYLow2 - call.reg(a0);

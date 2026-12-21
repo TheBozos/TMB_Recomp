@@ -201,20 +201,20 @@ TMB_ROUTINE(0x19dde8, "setSliderPositions__Fv", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
-    constexpr uint32_t kSfxScale = 0x4f95c8, kMusicScale = 0x4f95cc, kAmbientScale = 0x4f95d0;
+    constexpr uint32_t kSfxScale = 0x3ea6fb58 /* 0.326136f */, kMusicScale = 0x3e8f8000 /* 0.280273f */, kAmbientScale = 0x40bf5555 /* 5.97917f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     asFloat = bozo::ps2f::fromInt(sdata->uiSFXVolume);
-    sfxScale = call.read<uint32_t>(kSfxScale);
+    sfxScale = kSfxScale;
     f[5] = sfxScale;
     asFloat2 = bozo::ps2f::fromInt(sdata->uiMusicVolume);
     const uint32_t shell = sdata->shell;
-    musicScale = call.read<uint32_t>(kMusicScale);
+    musicScale = kMusicScale;
     f[4] = musicScale;
     asFloat3 = bozo::ps2f::fromInt(sdata->uiAmbient);
     positionX = bozo::fmul(ctx, asFloat, sfxScale);
     f[1] = positionX;
-    ambientScale = call.read<uint32_t>(kAmbientScale);
+    ambientScale = kAmbientScale;
     f[3] = ambientScale;
     positionX2 = bozo::fmul(ctx, asFloat2, musicScale);
     f[2] = positionX2;
@@ -879,7 +879,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
         kRolled = 0x19c16c, kWander = 0x19c190, kFirst = 0x19c1a4, kSecond = 0x19c1bc, kLine = 0x19c1c8,
         kMoved = 0x19c1e4
     };
-    constexpr uint32_t kLow = 0x4f955c, kHigh = 0x4f9560; // -0.1, 0.1
+    constexpr uint32_t kLow = 0xbdcccccd /* -0.1f */, kHigh = 0x3dcccccd /* 0.1f */; // -0.1, 0.1
     constexpr uint32_t kMinus15 = 0xbfc00000, kPlus15 = 0x3fc00000, kMinusHalf = 0xbf000000, kHalf = 0x3f000000;
     uint32_t nextColumn = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t countDone = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -938,8 +938,8 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     }
     if (step == 3)
     {
-        f[12] = call.read<uint32_t>(kLow);
-        f[13] = call.read<uint32_t>(kHigh);
+        f[12] = kLow;
+        f[13] = kHigh;
         if (call.callGuest(8, kRandf, kFirst))
             return;
         step = 4;
@@ -2543,7 +2543,7 @@ TMB_ROUTINE(0x19c940, "printGameDescription__Fi", calls, none)
         kSetColor = 0x1c4258, kFitSizes = 0x1c45d0, kSetCursor = 0x1c47b8, kPrintCentered = 0x1c4568,
         kPrintHighScore = 0x19cb20,
         kColored = 0x19c96c, kSized = 0x19c98c, kPrinted3 = 0x19ca3c,
-        kTable = 0x4ec640, kScale = 0x4f9564, // 0.9f (gp - 0x590c)
+        kTable = 0x4ec640, kScale = 0x3f666666 /* 0.9f */, // 0.9f (gp - 0x590c)
         // The table's targets (mode 1..7) and the cursor calls' return addresses.
         kMode1 = 0x19c9b4, kMode2 = 0x19c9e8, kMode3 = 0x19ca1c, kMode4 = 0x19ca9c, kMode5 = 0x19cb04,
         kMode6 = 0x19ca68, kMode7 = 0x19cad0
@@ -2574,7 +2574,7 @@ TMB_ROUTINE(0x19c940, "printGameDescription__Fi", calls, none)
     if (from == kColored)
     {
         call.leave(s1, 0x140);
-        scale = call.read<uint32_t>(kScale);
+        scale = kScale;
         f[12] = scale;
         call.leave(a0, 0);
         call.leave(a1, 0x2c);

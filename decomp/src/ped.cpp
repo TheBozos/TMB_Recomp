@@ -382,7 +382,7 @@ TMB_ROUTINE(0x1526e8, "takeHit__Q214CorpseStrategy6CorpseR8_fvectorT1f", calls, 
     };
     constexpr uint32_t kScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kScaled = 0x152720,
                        kResolved = 0x152740;
-    constexpr uint32_t kSixty = 0x42700000, kRestitution = 0x4f8cf0, kFriction = 0x4f8cf4;
+    constexpr uint32_t kSixty = 0x42700000, kRestitution = 0x3f333333 /* 0.7f */, kFriction = 0x3f266666 /* 0.65f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -403,9 +403,9 @@ TMB_ROUTINE(0x1526e8, "takeHit__Q214CorpseStrategy6CorpseR8_fvectorT1f", calls, 
     case kScaled:
         f[12] = 0;
         call.move(a0, s0);
-        f[13] = call.read<uint32_t>(kRestitution);
+        f[13] = kRestitution;
         call.move(a2, s2);
-        f[14] = call.read<uint32_t>(kFriction);
+        f[14] = kFriction;
         call.move(a3, s1);
         call.leave(a1, call.sp());
         if (call.callGuest(8, kResolveCollision, kResolved))
@@ -432,7 +432,7 @@ TMB_ROUTINE(0x152d28, "takeHit__Q214CorpseStrategy9AccessoryR8_fvectorT1f", call
     };
     constexpr uint32_t kScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kScaled = 0x152d60,
                        kResolved = 0x152d80;
-    constexpr uint32_t kSixty = 0x42700000, kRestitution = 0x4f8d0c, kFriction = 0x4f8d10;
+    constexpr uint32_t kSixty = 0x42700000, kRestitution = 0x3f333333 /* 0.7f */, kFriction = 0x3f266666 /* 0.65f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -453,9 +453,9 @@ TMB_ROUTINE(0x152d28, "takeHit__Q214CorpseStrategy9AccessoryR8_fvectorT1f", call
     case kScaled:
         f[12] = 0;
         call.leave(a0, call.reg(s0) + 0x10);
-        f[13] = call.read<uint32_t>(kRestitution);
+        f[13] = kRestitution;
         call.move(a2, s2);
-        f[14] = call.read<uint32_t>(kFriction);
+        f[14] = kFriction;
         call.move(a3, s1);
         call.leave(a1, call.sp());
         if (call.callGuest(8, kResolveCollision, kResolved))
@@ -1427,7 +1427,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
     constexpr uint32_t kPlaced = 0x152594, kTurned = 0x1525a4, kShaped = 0x1525c8, kCentred = 0x1525e0,
                        kReady = 0x1525e8, kPoint0 = 0x152608, kPoint1 = 0x152620, kPoint2 = 0x15263c,
                        kPoint3 = 0x152654, kPoint4 = 0x152668, kPoint5 = 0x152680, kLoop = 0x152698;
-    constexpr uint32_t kHigh = 0x4f8ce4, kLow = 0x4f8ce8, kInset = 0x4f8cec;
+    constexpr uint32_t kHigh = 0x3eb33333 /* 0.35f */, kLow = 0xbeb33333 /* -0.35f */, kInset = 0x3e4ccccd /* 0.2f */;
     constexpr uint32_t kHalf = 0x3f000000, kTen = 0x41200000, kSign = 0x80000000u;
     static constexpr struct
     {
@@ -1490,14 +1490,14 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         [[fallthrough]];
     }
     case kPlaced:
-        f[22] = call.read<uint32_t>(kHigh);
+        f[22] = kHigh;
         call.leave(a0, corpseSlot + 0x100);
         call.leave(a1, hierCsPool + 0x20);
         if (call.callGuest(8, kCopyMatrix, kTurned))
             return;
         [[fallthrough]];
     case kTurned:
-        f[25] = call.read<uint32_t>(kLow);
+        f[25] = kLow;
         as<RigidBody>(corpseSlot)->frame = hierCsPool;
         f[12] = f[20];
         call.leave(at, kTen);
@@ -1512,7 +1512,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         f[14] = bozo::fmul(ctx, f[24], f[21]);
         call.move(a0, s1);
         f[12] = f[23];
-        f[21] = call.read<uint32_t>(kInset);
+        f[21] = kInset;
         f[13] = f[23];
         if (call.callGuest(8, kSetCenterOfMass, kCentred))
             return;

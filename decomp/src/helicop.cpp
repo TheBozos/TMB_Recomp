@@ -52,7 +52,7 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
     {
         kAtan2f = 0x213ca0, kBoundFAngle = 0x1bffc8, kTurned = 0x139534, kBounded = 0x139540
     };
-    constexpr uint32_t kTinyY = 0x4f80d8;
+    constexpr uint32_t kTinyY = 0x3c23d70a /* 0.01f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -78,7 +78,7 @@ TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, f0)
             f[13] = difference;
         }
         if (bozo::fcond(ctx))
-            f[13] = call.read<uint32_t>(kTinyY);
+            f[13] = kTinyY;
         if (call.callGuest(8, kAtan2f, kTurned))
             return;
         [[fallthrough]];

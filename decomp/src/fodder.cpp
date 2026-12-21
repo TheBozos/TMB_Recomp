@@ -1220,7 +1220,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         kStarted = 0x12b538
     };
     constexpr uint32_t kPoints = 0x1591b0, kVehicles = 0x14c0d0;
-    constexpr uint32_t kTooClose = 0x4f7e5c; // 1000000.0f
+    constexpr uint32_t kTooClose = 0x49742400 /* 1e+06f */; // 1000000.0f
     constexpr uint32_t kF20 = 0x70;
     uint32_t vehicleIndex = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t kVehiclesSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -1313,7 +1313,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         {
             const uint32_t s1Value = kVehicles;
             kVehiclesSaved = s1Value;
-            f[20] = call.read<uint32_t>(kTooClose);
+            f[20] = kTooClose;
             const uint32_t v1Value2 = game + kVehicles;
             call.leave(v0, 0);
             call.leave(v1, v1Value2);

@@ -415,7 +415,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
     };
-    constexpr uint32_t kManhatDist = 0x1dbb28, kMeasured = 0x186a80, kScale = 0x4f91d0;
+    constexpr uint32_t kManhatDist = 0x1dbb28, kMeasured = 0x186a80, kScale = 0x4223a2e9 /* 40.9091f */;
     uint32_t floatCell = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t intCell = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -452,7 +452,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
     {
          // type: distance FloatCell
         const uint32_t value2 = as<FloatCell>(distance)->value;
-        const uint32_t scale = call.read<uint32_t>(kScale);
+        const uint32_t scale = kScale;
         const uint32_t difference = bozo::fsub(ctx, value2, f[0]);
         as<FloatCell>(distance)->value = f[0];
         const uint32_t product = bozo::fmul(ctx, difference, scale);
@@ -2972,11 +2972,11 @@ TMB_ROUTINE(0x17dd68, "playPizzaManHatSound__Fv", calls, none)
     {
         at = 1, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, sp = 29, ra = 31
     };
-    constexpr uint32_t kX = 0x4f9130, kY = 0x43e90000, kZ = 0x42480000, kPlayed = 0x17dda8;
+    constexpr uint32_t kX = 0x4493a000 /* 1181f */, kY = 0x43e90000, kZ = 0x42480000, kPlayed = 0x17dda8;
     if (call.from == 0)
     {
         uint32_t *f = call.ctx->fu;
-        f[0] = call.read<uint32_t>(kX);
+        f[0] = kX;
         call.open64(0x20, {{ra, 0x10}});
         f[1] = kY;
         call.move(a0, sp);
@@ -3486,15 +3486,15 @@ TMB_ROUTINE(0x17db38, "playTunnelDoorOpenSound__Fv", calls, none)
     {
         at = 1, a0 = 4, a1 = 5, sp = 29, ra = 31
     };
-    constexpr uint32_t kX = 0x4f90fc, kY = 0x4f9100, kZ = 0x42200000, kMixed = 0x17db84, kPlayed = 0x17dba4;
+    constexpr uint32_t kX = 0x4439c000 /* 743f */, kY = 0x43bd8000 /* 379f */, kZ = 0x42200000, kMixed = 0x17db84, kPlayed = 0x17dba4;
     switch (call.from)
     {
     case 0:
     {
         uint32_t *f = call.ctx->fu;
-        f[0] = call.read<uint32_t>(kX);
+        f[0] = kX;
         call.open64(0x30, {{ra, 0x20}});
-        f[1] = call.read<uint32_t>(kY);
+        f[1] = kY;
         call.leave(at, kZ);
         f[2] = kZ;
         call.move(a0, sp);
@@ -3534,15 +3534,15 @@ TMB_ROUTINE(0x17dcf0, "playTunnelDoorCloseSound__Fv", calls, none)
     {
         at = 1, a0 = 4, a1 = 5, sp = 29, ra = 31
     };
-    constexpr uint32_t kX = 0x4f9128, kY = 0x4f912c, kZ = 0x42200000, kMixed = 0x17dd3c, kPlayed = 0x17dd5c;
+    constexpr uint32_t kX = 0x4439c000 /* 743f */, kY = 0x43bd8000 /* 379f */, kZ = 0x42200000, kMixed = 0x17dd3c, kPlayed = 0x17dd5c;
     switch (call.from)
     {
     case 0:
     {
         uint32_t *f = call.ctx->fu;
-        f[0] = call.read<uint32_t>(kX);
+        f[0] = kX;
         call.open64(0x30, {{ra, 0x20}});
-        f[1] = call.read<uint32_t>(kY);
+        f[1] = kY;
         call.leave(at, kZ);
         f[2] = kZ;
         call.move(a0, sp);
@@ -3582,15 +3582,15 @@ TMB_ROUTINE(0x17dbb0, "playRooftopRampySignSound__Fv", calls, none)
     {
         at = 1, v0 = 2, a0 = 4, a1 = 5, sp = 29, ra = 31
     };
-    constexpr uint32_t kX = 0x4f9104, kY = 0x4f9108, kZ = 0xc2600000, kMixed = 0x17dbfc, kPlayed = 0x17dc20;
+    constexpr uint32_t kX = 0xc5042000 /* -2114f */, kY = 0x43ab8000 /* 343f */, kZ = 0xc2600000, kMixed = 0x17dbfc, kPlayed = 0x17dc20;
     switch (call.from)
     {
     case 0:
     {
         uint32_t *f = call.ctx->fu;
-        f[0] = call.read<uint32_t>(kX);
+        f[0] = kX;
         call.open64(0x30, {{ra, 0x20}});
-        f[1] = call.read<uint32_t>(kY);
+        f[1] = kY;
         call.leave(at, kZ);
         f[2] = kZ;
         call.move(a0, sp);
@@ -7720,7 +7720,7 @@ TMB_ROUTINE(0x174a90, "updateAsylumLevelSound__16AsylumLevelSound", calls, none)
 {
     uint32_t posY;
     using namespace draj_reg;
-    constexpr uint32_t kY = 0x4f8fbc;
+    constexpr uint32_t kY = 0x44bcc000 /* 1510f */;
     constexpr uint32_t kXMinus15 = 0xc1700000, kZMinus50 = 0xc2480000; // -15.0f, -50.0f
     constexpr uint32_t kMixed = 0x174b04;
     constexpr draj_LevelLoop kLoop{0xb, 0x174b48, 0x174b78, 0x174ba0};
@@ -7733,7 +7733,7 @@ TMB_ROUTINE(0x174a90, "updateAsylumLevelSound__16AsylumLevelSound", calls, none)
         call.leave(v1, shellState);
         uint32_t *f = call.ctx->fu;
         f[2] = kXMinus15;
-        posY = call.read<uint32_t>(kY);
+        posY = kY;
         f[0] = posY;
         call.leave(v0, draj_kFullVolume);
         call.leave(at, kZMinus50);
@@ -8260,7 +8260,7 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
     uint32_t soundCloakStamp;
     using namespace draj_reg;
     constexpr uint32_t kNinety = 0x4e8ab0;           // 90.0 (a double)
-    constexpr uint32_t kCloakBend = 0x4f8f10, kUncloakBend = 0x4f8f14;
+    constexpr uint32_t kCloakBend = 0x46fffe00 /* 32767f */, kUncloakBend = 0x46fffe00 /* 32767f */;
     constexpr uint32_t k90 = 0x42b40000, k1024 = 0x44800000; // 90.0f, 1024.0f
     constexpr uint32_t kCounted = 0x16cd90, kConverted = 0x16cdbc, kCompared = 0x16cdcc;
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -8328,7 +8328,7 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
         call.leave(at, k1024);
         {
             const uint32_t f1Value = k1024;
-            const uint32_t cloakBend = call.read<uint32_t>(kCloakBend);
+            const uint32_t cloakBend = kCloakBend;
             const uint32_t quotient = bozo::fdiv(ctx, asFloat, f[4]);
             const uint32_t product = bozo::fmul(ctx, quotient, f1Value);
             const uint32_t product2 = bozo::fmul(ctx, quotient, cloakBend);
@@ -8351,7 +8351,7 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
         call.leave(at, k1024);
         {
             const uint32_t f0Value = k1024;
-            const uint32_t uncloakBend = call.read<uint32_t>(kUncloakBend);
+            const uint32_t uncloakBend = kUncloakBend;
             const uint32_t quotient2 = bozo::fdiv(ctx, asFloat2, f[2]);
             const uint32_t product3 = bozo::fmul(ctx, quotient2, f0Value);
             const uint32_t product4 = bozo::fmul(ctx, quotient2, uncloakBend);
@@ -8455,7 +8455,7 @@ TMB_ROUTINE(0x16de40, "updateFodderVehicleEngine__12VehicleSoundfif", calls, non
     uint32_t gRPMUpMaxDelta2;
     using namespace draj_reg;
     constexpr uint32_t kPlayFodderVehicleEngine = 0x16f8a8; // playFodderVehicleEngine__12VehicleSoundPUiiii
-    constexpr uint32_t kRpmScale = 0x4f8f48, kPitchScale = 0x4f8f4c;
+    constexpr uint32_t kRpmScale = 0x4223a2e9 /* 40.9091f */, kPitchScale = 0x46fffe00 /* 32767f */;
     constexpr uint32_t k1024 = 0x44800000; // 1024.0f
     constexpr uint32_t kStarted = 0x16df30, kUpdated = 0x16df74;
     uint32_t vehicleSound = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -8472,7 +8472,7 @@ TMB_ROUTINE(0x16de40, "updateFodderVehicleEngine__12VehicleSoundfif", calls, non
     if (call.from != 0)
         return;
     call.open64(0x30, {{s0, 0}, {ra, 0x10}});
-    rpmScale = call.read<uint32_t>(kRpmScale);
+    rpmScale = kRpmScale;
     f[2] = rpmScale;
     as<VehicleSoundUpdateFodderVehicleEngineFrame>(call.sp())->savedF20 = f[20];
     call.move(s0, a0);
@@ -8533,7 +8533,7 @@ TMB_ROUTINE(0x16de40, "updateFodderVehicleEngine__12VehicleSoundfif", calls, non
     soundTopSpeed = as<VehicleSound>(self)->soundTopSpeed;
     // The pitch.
     call.leave(v1, 0x7fff);
-    pitchScale = call.read<uint32_t>(kPitchScale);
+    pitchScale = kPitchScale;
     quotient = bozo::fdiv(ctx, f[20], soundTopSpeed);
     const uint32_t loop = as<VehicleSound>(self)->soundEngineLoop;
     call.leave(a0, loop);
@@ -8605,7 +8605,7 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
     using namespace draj_reg;
     constexpr uint32_t kSubVector = 0x1daf28; // mathfSubVector__FP8_fvectorT0T0
     constexpr uint32_t kAtan2f = 0x213ca0;    // atan2f
-    constexpr uint32_t kDegreesPerRadian = 0x4f91d4;
+    constexpr uint32_t kDegreesPerRadian = 0x42652ee1 /* 57.2958f */;
     constexpr uint32_t k360 = 0x43b40000, k180 = 0x43340000, kZero = 0;
     constexpr uint32_t kSubtracted = 0x186f54, kAngled = 0x186f68;
     R5900Context *ctx = call.ctx;
@@ -8625,7 +8625,7 @@ TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, v0)
         as<CalculatePanAngleFrame>(frame)->savedF21 = f[21];
         as<CalculatePanAngleFrame>(frame)->savedF20 = f[20];
         f[21] = f[2];
-        degreesPerRadian = call.read<uint32_t>(kDegreesPerRadian);
+        degreesPerRadian = kDegreesPerRadian;
         f[22] = degreesPerRadian;
         const uint32_t heading = as<Vehicle>(call.reg(a0))->cs;
         // type: heading HierCsPool

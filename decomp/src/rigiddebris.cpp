@@ -366,7 +366,7 @@ TMB_WAITS(0x15a3a0);
 TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
 {
     using namespace drr_r;
-    constexpr uint32_t kTested = 0x15afa8, kDamping = 0x4f8eb0;
+    constexpr uint32_t kTested = 0x15afa8, kDamping = 0x3f7ae148 /* 0.98f */;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -404,7 +404,7 @@ TMB_ROUTINE(0x15af60, "sphereCollis__11RigidDebris", calls, none)
     // type: cs HierCsPool
     call.leave(v0, cs);
     call.leave(a0, debris + 0x80);
-    f[12] = call.read<uint32_t>(kDamping);
+    f[12] = kDamping;
     call.move(a1, a0);
     {
         const uint32_t sum = bozo::fadd(ctx, as<HierCsPool>(cs)->positionZ, f[20]);
@@ -599,7 +599,7 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
 {
     uint32_t gravity;
     using namespace drr_r;
-    constexpr uint32_t kMassScale = 0x4f8ea4, kMassScale2 = 0x4f8ea8;
+    constexpr uint32_t kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */;
     constexpr uint32_t kBlocked = 0x15ada4, kReset = 0x15adac, kLoop = 0x15adc0;
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -609,9 +609,9 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
     {
     case 0:
         {
-            const uint32_t massScale = call.read<uint32_t>(kMassScale);
+            const uint32_t massScale = kMassScale;
             const uint32_t f0Value = f[15];
-            const uint32_t massScale2 = call.read<uint32_t>(kMassScale2);
+            const uint32_t massScale2 = kMassScale2;
             const uint32_t product = bozo::fmul(ctx, f0Value, massScale);
             f[0] = product;
             f[1] = massScale;
@@ -695,7 +695,7 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
     using namespace drr_r;
     enum : uint32_t
     {
-        kMassScale = 0x4f8e8c, kMassScale2 = 0x4f8e90, kHalf = 0x3f000000,
+        kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */, kHalf = 0x3f000000,
         kBlocked = 0x15a908, kReset = 0x15a914, kP0 = 0x15a948, kP1 = 0x15a95c, kP2 = 0x15a974, kP3 = 0x15a98c,
         kP4 = 0x15a9a4, kClear = 0x15a9c0
     };
@@ -715,8 +715,8 @@ TMB_ROUTINE(0x15a8a0, "configPyramid__11RigidDebrisfff", calls, none)
     {
         {
             const uint32_t f0Value = f[14];
-            const uint32_t massScale = call.read<uint32_t>(kMassScale);
-            const uint32_t massScale2 = call.read<uint32_t>(kMassScale2);
+            const uint32_t massScale = kMassScale;
+            const uint32_t massScale2 = kMassScale2;
             const uint32_t product = bozo::fmul(ctx, f0Value, massScale);
             f[0] = product;
             f[1] = massScale;
@@ -822,7 +822,7 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
     using namespace drr_r;
     enum : uint32_t
     {
-        kMassScale = 0x4f8e94, kMassScale2 = 0x4f8e98,
+        kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */,
         kShaped = 0x15aa90, kReset = 0x15aa9c, kP0 = 0x15aab4, kP1 = 0x15aac8, kClear = 0x15aae0
     };
     auto *ctx = call.ctx;
@@ -832,10 +832,10 @@ TMB_ROUTINE(0x15aa20, "configPole__11RigidDebrisffff", calls, none)
     {
     case 0:
     {
-        f[0] = call.read<uint32_t>(kMassScale);
+        f[0] = kMassScale;
         call.open64(0x70, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
         const uint32_t sp = call.sp();
-        massScale2 = call.read<uint32_t>(kMassScale2);
+        massScale2 = kMassScale2;
         f[1] = massScale2;
         call.leave(a1, 2);
         product = bozo::fmul(ctx, f[15], f[0]);
@@ -919,7 +919,7 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
     using namespace drr_r;
     enum : uint32_t
     {
-        kMassScale = 0x4f8e7c, kMassScale2 = 0x4f8e80,
+        kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */,
         kBlocked = 0x15a548, kReset = 0x15a550, kClear = 0x15a628, kCleared = 0x15a610
     };
     // The corners after the first, in order: where (from this), x, y and z registers, the call's return.
@@ -942,11 +942,11 @@ TMB_ROUTINE(0x15a4c8, "configBox__11RigidDebrisfffffff", calls, none)
     {
     case 0:
     {
-        f[0] = call.read<uint32_t>(kMassScale);
+        f[0] = kMassScale;
         call.open64(0x70, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         const uint32_t sp = call.sp();
         {
-            const uint32_t massScale2 = call.read<uint32_t>(kMassScale2);
+            const uint32_t massScale2 = kMassScale2;
             const uint32_t product = bozo::fmul(ctx, f[18], f[0]);
             as<RigidDebrisConfigBoxFrame>(sp)->savedF25 = f[25];
             as<RigidDebrisConfigBoxFrame>(sp)->savedF24 = f[24];
@@ -1046,7 +1046,7 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
     using namespace drr_r;
     enum : uint32_t
     {
-        kDeltaTrans = 0x1ed088, kNormalize = 0x1da778, kResolveCollision = 0x1edc98, kLift = 0x4f8eac,
+        kDeltaTrans = 0x1ed088, kNormalize = 0x1da778, kResolveCollision = 0x1edc98, kLift = 0x3ecccccd /* 0.4f */,
         kTwo = 0x40000000, kSixty = 0x42700000, kOneAndHalf = 0x3fc00000,
         kCopied = 0x15ae30, kScaled = 0x15ae54, kMoved = 0x15ae60, kImpulse = 0x15aea0, kNormalised = 0x15aed4,
         kResolved = 0x15aef4
@@ -1138,7 +1138,7 @@ impulse:
     call.move(a1, 29);
     {
         const uint32_t f1Value = std::bit_cast<uint32_t>(as<FVector>(hitter)->z);
-        const uint32_t lift = call.read<uint32_t>(kLift);
+        const uint32_t lift = kLift;
         const uint32_t difference = bozo::fsub(ctx, f1Value, f[0]);
         as<FVector>(hitter)->z = std::bit_cast<float>(static_cast<uint32_t>(difference));
         const uint32_t sum = bozo::fadd(ctx, as<RigidDebrisTakeHit2Frame>(call.sp())->dirZ, lift);
@@ -1326,8 +1326,8 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
     using namespace drr_r;
     enum : uint32_t
     {
-        kInitCS = 0x15a400, kConfigBox = 0x15a4c8, kTwoTenths = 0x4f8e54, kMinusTwoTenths = 0x4f8e58,
-        kFriction = 0x4f8e5c, kFriction2 = 0x4f8e60, kNoConfig = 0x4e7870, // "No configuration set for RigidDebris typ..."
+        kInitCS = 0x15a400, kConfigBox = 0x15a4c8, kTwoTenths = 0x3e4ccccd /* 0.2f */, kMinusTwoTenths = 0xbe4ccccd /* -0.2f */,
+        kFriction = 0x3f4ccccd /* 0.8f */, kFriction2 = 0x3f333333 /* 0.7f */, kNoConfig = 0x4e7870, // "No configuration set for RigidDebris typ..."
         kMinusOne = 0xbf800000, kOne = 0x3f800000, kSeven = 0x40e00000, kEight = 0x41000000, kThreeAndHalf = 0x40600000,
         kPlaced = 0x15a0d4, kBoxed = 0x15a12c, kRubbed = 0x15a13c, kCentred = 0x15a154, kReported = 0x15a164
     };
@@ -1380,11 +1380,11 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
         }
         f[20] = 0;
         call.move(a0, s1);
-        twoTenths = call.read<uint32_t>(kTwoTenths);
+        twoTenths = kTwoTenths;
         f[21] = twoTenths;
         f[12] = kMinusOne;
         f[14] = 0u;
-        f[13] = call.read<uint32_t>(kMinusTwoTenths);
+        f[13] = kMinusTwoTenths;
         f[15] = kOne;
         f[17] = kSeven;
         call.leave(at, kEight);
@@ -1395,8 +1395,8 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
     }
         [[fallthrough]];
     case kBoxed:
-        f[12] = call.read<uint32_t>(kFriction);
-        f[13] = call.read<uint32_t>(kFriction2);
+        f[12] = kFriction;
+        f[13] = kFriction2;
         call.move(a0, s1);
         if (call.callGuest(8, drr_kSetFriction, kRubbed))
             return;
@@ -1437,7 +1437,7 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
     using namespace drr_r;
     enum : uint32_t
     {
-        kMassScale = 0x4f8e84, kMassScale2 = 0x4f8e88,
+        kMassScale = 0xc200ae14 /* -32.17f */, kMassScale2 = 0x3ff33333 /* 1.9f */,
         kBlocked = 0x15a718, kReset = 0x15a72c, kP0 = 0x15a748, kP1 = 0x15a75c, kP2 = 0x15a774, kP3 = 0x15a790,
         kEndA = 0x15a7c0, kEndB = 0x15a824
     };
@@ -1466,9 +1466,9 @@ TMB_ROUTINE(0x15a6a0, "configTent__11RigidDebrisfffif", calls, none)
     case 0:
     {
         {
-            const uint32_t massScale = call.read<uint32_t>(kMassScale);
+            const uint32_t massScale = kMassScale;
             const uint32_t f0Value = f[15];
-            const uint32_t massScale2 = call.read<uint32_t>(kMassScale2);
+            const uint32_t massScale2 = kMassScale2;
             const uint32_t product = bozo::fmul(ctx, f0Value, massScale);
             f[0] = product;
             f[1] = massScale;

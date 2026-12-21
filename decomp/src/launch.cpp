@@ -181,7 +181,7 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
     constexpr uint32_t kBoundFAngle = 0x1bffc8, kSetVector = 0x1dc008;
     constexpr uint32_t kBounded = 0x14c008, kSetAhead = 0x14c078, kSetSide = 0x14c0bc, kSetBehind = 0x14c0f8,
                        kSetBehindBack = 0x14c124;
-    constexpr uint32_t kQuarterPi = 0x4f8b18, kThreeQuarterPi = 0x4f8b1c;
+    constexpr uint32_t kQuarterPi = 0x3f490fdb /* 0.785398f */, kThreeQuarterPi = 0x4016cbe4 /* 2.35619f */;
     constexpr uint32_t kMinusTwo = 0xc0000000, kFive = 0x40a00000, kTen = 0x41200000;
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -236,7 +236,7 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
         const uint32_t target = vehicle;
         headingDiff = as<LauncherComputeWarningShotFrame>(call.sp())->headingDiff;
         f[0] = headingDiff;
-        quarterPi = call.read<uint32_t>(kQuarterPi);
+        quarterPi = kQuarterPi;
         f[1] = quarterPi;
         f[2] = headingDiff & 0x7fffffffu;
         uint32_t returnAt;
@@ -272,7 +272,7 @@ TMB_ROUTINE(0x14bfc0, "ComputeWarningShot__8LauncherP7VehicleT1f", calls, none)
         }
         else
         {
-            threeQuarterPi = call.read<uint32_t>(kThreeQuarterPi);
+            threeQuarterPi = kThreeQuarterPi;
             f[0] = threeQuarterPi;
             const bool side = less(f[2], f[0]);
             call.leave(a0, self + 0x6d0);
@@ -362,7 +362,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
     };
     constexpr uint32_t kManhatDist = 0x1dbb28, kLoop = 0x14bf08, kMeasured = 0x14bf34;
     constexpr uint32_t kFirst = 1; // the first vehicle, entered from the entry
-    constexpr uint32_t kFarthest = 0x4f8b14, kVehicleSize = 0x2d00, kFifty = 0x42480000;
+    constexpr uint32_t kFarthest = 0x461c4000 /* 10000f */, kVehicleSize = 0x2d00, kFifty = 0x42480000;
     uint32_t vehicleCountSaved = call.reg(s3); // what s3 holds (a resume re-enters here)
     uint32_t self = call.reg(fp); // what fp holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -383,7 +383,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                 const uint64_t a2Value = call.reg64(a2);
                 as<LauncherGetClosestCarFrame>(call.sp())->savedF20 = f[20];
                 const uint32_t vehicleCount = fieldAt<&TheGame::vehicleCount>(v0Value + 0x3db4);
-                f[20] = call.read<uint32_t>(kFarthest);
+                f[20] = kFarthest;
                 vehicleCountSaved = vehicleCount;
                 const uint64_t s5Value = a2Value;
                 const uint64_t s6Value = a1Value;

@@ -442,7 +442,7 @@ TMB_ROUTINE(0x10cb70, "getHeadingToTarget__10AttractPedP8_fvectorT1", calls, f0)
     {
         kAtan2f = 0x213ca0, kBoundFAngle = 0x1bffc8, kAngle = 0x10cbac, kBounded = 0x10cbb8
     };
-    constexpr uint32_t kFrame = 0x20, kSmallDy = 0x4f73a4;
+    constexpr uint32_t kFrame = 0x20, kSmallDy = 0x3c23d70a /* 0.01f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -475,7 +475,7 @@ TMB_ROUTINE(0x10cb70, "getHeadingToTarget__10AttractPedP8_fvectorT1", calls, f0)
         const bool flat = bozo::fcond(ctx);
         f[12] = bozo::fsub(ctx, f1Value, f0Value2);
         if (flat)
-            f[13] = call.read<uint32_t>(kSmallDy);
+            f[13] = kSmallDy;
         if (call.callGuest(8, kAtan2f, kAngle))
             return;
     }
@@ -1412,7 +1412,7 @@ TMB_ROUTINE(0x10b600, "standerUpdate__10AttractPed", calls, none)
         kSetSpeed = 0x1be2e0, kFound = 0x10b628, kSeen = 0x10b650, kFacing = 0x10b670, kStanding = 0x10b690,
         kGotId = 0x10b6a8, kDone = 0x10b6f4
     };
-    constexpr uint32_t kFrame = 0x50, kNear = 0x4f72d4, kFov = 0x4f72d8;
+    constexpr uint32_t kFrame = 0x50, kNear = 0x44992000 /* 1225f */, kFov = 0x3fb2b8c3 /* 1.39626f */;
     uint32_t node = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t animation = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t self = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -1458,7 +1458,7 @@ found:
     {
         closestDistance = as<AttractPedStanderUpdateFrame>(call.sp())->closestDistance;
         f[1] = closestDistance;
-        near2 = call.read<uint32_t>(kNear);
+        near2 = kNear;
         f[0] = near2;
         bozo::fcompare(ctx, bozo::ps2f::lt(closestDistance, near2));
         const bool near = bozo::fcond(ctx);
@@ -1466,7 +1466,7 @@ found:
         if (!near)
             goto stand;
     }
-    f[12] = call.read<uint32_t>(kFov);
+    f[12] = kFov;
     call.leave(a2, call.reg(v0) + 0x1d0);
     call.move(a0, s2);
     if (call.callGuest(8, kInFOV, kSeen))

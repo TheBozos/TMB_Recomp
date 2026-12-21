@@ -145,7 +145,7 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
     {
         kAtan2f = 0x213ca0, kBoundFAngle = 0x1bffc8, kAtan = 0x12a344, kAngle = 0x12a34c, kBounded = 0x12a358
     };
-    constexpr uint32_t kZeroDy = 0x4f7df0;
+    constexpr uint32_t kZeroDy = 0x3c23d70a /* 0.01f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -172,7 +172,7 @@ TMB_ROUTINE(0x12a310, "GetHeading__7EnvHeliP8_fvectorT1", calls, none)
         const bool zero = bozo::fcond(ctx);
         f[12] = bozo::fsub(ctx, f1Value, f0Value2);
         if (zero)
-            f[13] = call.read<uint32_t>(kZeroDy);
+            f[13] = kZeroDy;
         [[fallthrough]];
     }
     case kAtan:
@@ -266,7 +266,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         kMulTransVec = 0x1da298, kAddVector = 0x1daef0, kSmoothEasyIn = 0x1ee1c8, kReparentCsGrid = 0x1c89e8,
         kTurned = 0x129e58, kAdded = 0x129e6c, kEased = 0x129e84, kReparented = 0x129e90
     };
-    constexpr uint32_t kEaseRate = 0x4f7dd0, kEaseLimit = 0x4f7dd4;
+    constexpr uint32_t kEaseRate = 0x3c23d70a /* 0.01f */, kEaseLimit = 0x3a83126f /* 0.001f */;
     uint32_t *f = call.ctx->fu;
     switch (call.from)
     {
@@ -297,8 +297,8 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         call.leave(v0, cs);
         // type: v0 HierCsPool
         f[13] = sdata->HELI_HEIGHT;
-        f[14] = call.read<uint32_t>(kEaseRate);
-        f[15] = call.read<uint32_t>(kEaseLimit);
+        f[14] = kEaseRate;
+        f[15] = kEaseLimit;
         f[12] = as<HierCsPool>(cs)->positionZ;
         if (call.callGuest(8, kSmoothEasyIn, kEased))
             return;
@@ -333,7 +333,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
     {
         kManhatDist2D = 0x1dbbf0, kLoop = 0x129fc8, kMeasured = 0x129fd4, kNext = 0x129ff0
     };
-    constexpr uint32_t kFarthest = 0x4f7dd8;
+    constexpr uint32_t kFarthest = 0x461c4000 /* 10000f */;
     uint32_t index = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t bestIndex = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -350,7 +350,7 @@ TMB_ROUTINE(0x129f90, "GetClosestAttractPt__7EnvHeli", calls, none)
                 as<EnvHeliGetClosestAttractPtFrame>(call.sp())->savedF20 = f[20];
                 const uint64_t envHeli = call.reg64(a0);
                 const uint32_t s3Value = static_cast<uint32_t>(envHeli) + 0xa0;
-                f[20] = call.read<uint32_t>(kFarthest);
+                f[20] = kFarthest;
                 const uint32_t cs = as<EnvHeli>(static_cast<uint32_t>(envHeli))->cs;
                 part = 0;
                 const uint64_t s1Value = envHeli;

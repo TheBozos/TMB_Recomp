@@ -451,7 +451,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
         kMuldi3 = 0x217ae8, kSqrtf = 0x2142d0, kSinf = 0x213aa0, kCosf = 0x2138b0,
         kFirst = 0x1df8d0, kRooted = 0x1df934, kSecond = 0x1df94c, kSine = 0x1df990, kCosine = 0x1df9a0
     };
-    constexpr uint32_t kFrame = 0x50, kMultiplier = 0x41c64e6d, kAngleScale = 0x4fa690, kMantissa = 0x7fffff;
+    constexpr uint32_t kFrame = 0x50, kMultiplier = 0x41c64e6d, kAngleScale = 0x40c90fdb /* 6.28319f */, kMantissa = 0x7fffff;
     static constexpr struct
     {
         int reg;
@@ -545,7 +545,7 @@ second:
             f[1] = 0x3fc00000;
             const uint32_t v1Value = (static_cast<uint32_t>(seed >> 9) & kMantissa) | 0x3f800000u;
             {
-                const uint32_t angleScale = call.read<uint32_t>(kAngleScale);
+                const uint32_t angleScale = kAngleScale;
                 sdata->seed = seed;
                 const uint32_t f20Value = v1Value;
                 const uint32_t difference3 = bozo::fsub(ctx, f20Value, 0x3fc00000u);
@@ -939,7 +939,7 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
     {
         kNumViews = 0x1fdb80, kOverloadScale = 0x1f6b50, kViews = 0x1e85d8, kScale = 0x1e85ec, kScaleAgain = 0x1e8608
     };
-    constexpr uint32_t kOverloaded = 0x4fa738, kCap = 0x4fa73c, kCapPlain = 0x4fa740, kOne = 0x3f800000,
+    constexpr uint32_t kOverloaded = 0x3f19999a /* 0.6f */, kCap = 0x46fffe00 /* 32767f */, kCapPlain = 0x46fffe00 /* 32767f */, kOne = 0x3f800000,
                        kFactor = 0x40200000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -960,14 +960,14 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
             return;
         [[fallthrough]];
     case kScale:
-        overloaded = call.read<uint32_t>(kOverloaded);
+        overloaded = kOverloaded;
         f[1] = overloaded;
         bozo::fcompare(ctx, bozo::ps2f::le(overloaded, f[0]));
         if (!bozo::fcond(ctx))
         {
             {
                 const uint32_t quotient = bozo::fdiv(ctx, f[21], f[20]);
-                capPlain = call.read<uint32_t>(kCapPlain);
+                capPlain = kCapPlain;
                 bozo::fcompare(ctx, bozo::ps2f::lt(quotient, capPlain));
                 f[0] = capPlain;
                 f[1] = quotient;
@@ -984,7 +984,7 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
         {
             const uint32_t factor = kFactor;
             const uint32_t difference = bozo::fsub(ctx, f[1], f[0]);
-            cap = call.read<uint32_t>(kCap);
+            cap = kCap;
             const uint32_t product = bozo::fmul(ctx, difference, factor);
             const uint32_t product2 = bozo::fmul(ctx, product, f[21]);
             const uint32_t quotient2 = bozo::fdiv(ctx, product2, f[20]);
@@ -1107,7 +1107,7 @@ TMB_ROUTINE(0x1e8db0, "particleCreateFlyingFrags__FP8_fvectorfii", calls, none)
         kCreateFx = 0x1e6610, kNext = 0x1e8df0, kGot = 0x1e8df8, kDirection = 0x1e8e08, kMatrix = 0x1e8e14,
         kScaled = 0x1e8e24, kCreated = 0x1e8e54
     };
-    constexpr uint32_t kSpread = 0x4fa74c, kOne = 0x3f800000, kNone = 0xffffffffu;
+    constexpr uint32_t kSpread = 0x3ecccccd /* 0.4f */, kOne = 0x3f800000, kNone = 0xffffffffu;
     uint32_t fx = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] {
@@ -1147,7 +1147,7 @@ next:
         return;
 got:
     {
-        f[12] = call.read<uint32_t>(kSpread);
+        f[12] = kSpread;
         const uint64_t fx2 = call.reg64(v0);
         fx = static_cast<uint32_t>(fx2);
         // type: fx2 Fx
@@ -2205,7 +2205,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
     {
         kCopyVector = 0x1daf88, kCopied = 0x1dfccc
     };
-    constexpr uint32_t kMost = 74, kFlare = 0x30, kRed = 0x4fa694, kGreen = 0x4fa698, kBlue = 0x4fa69c,
+    constexpr uint32_t kMost = 74, kFlare = 0x30, kRed = 0x3b808080 /* 0.00392157f */, kGreen = 0x3b808080 /* 0.00392157f */, kBlue = 0x3b808080 /* 0.00392157f */,
                        k255 = 0x437f0000;
     uint32_t fxSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -2256,15 +2256,15 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
             call.write<uint32_t>(flare + 0x10, drawSize);
              // Each channel is a byte, never negative: the original's unsigned conversion is the plain one.
             const uint32_t asFloat = bozo::ps2f::fromInt(colour & 0xff);
-            const uint32_t red = call.read<uint32_t>(kRed);
+            const uint32_t red = kRed;
             const uint32_t product = bozo::fmul(ctx, asFloat, red);
             call.write<uint32_t>(flare + 0x20, product);
             const uint32_t asFloat2 = bozo::ps2f::fromInt((colour >> 8) & 0xff);
-            const uint32_t green = call.read<uint32_t>(kGreen);
+            const uint32_t green = kGreen;
             const uint32_t product2 = bozo::fmul(ctx, asFloat2, green);
             call.write<uint32_t>(flare + 0x24, product2);
             const uint32_t asFloat3 = bozo::ps2f::fromInt((colour >> 16) & 0xff);
-            const uint32_t blue = call.read<uint32_t>(kBlue);
+            const uint32_t blue = kBlue;
             f[0] = asFloat3;
             f[1] = blue;
         }
@@ -3068,7 +3068,7 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
         kAddVector = 0x1daef0, kMatrixFromZ = 0x1df9d8, kCopyMatrix = 0x1daff8, kPostInitFx = 0x1e64a0,
         kInitDone = 0x1e6668, kRandomDone = 0x1e66a4, kScaled = 0x1e66bc, kZeroed = 0x1e66ec, kPlaced = 0x1e671c,
         kZDone = 0x1e6740, kMatrixMade = 0x1e674c, kCopied = 0x1e6768, kPosted = 0x1e67a0,
-        kRandomLength = 0x4fa6f4 // 0.4f (gp - 0x477c)
+        kRandomLength = 0x3ecccccd /* 0.4f */ // 0.4f (gp - 0x477c)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -3119,7 +3119,7 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
         call.leave(s0, call.reg(s1) + 0x2d00);
         if (call.reg64(v0) != 0)
         {
-            f[12] = call.read<uint32_t>(kRandomLength);
+            f[12] = kRandomLength;
             call.move(a0, s0);
             if (call.callGuest(8, kRandomVector, kRandomDone))
                 return;

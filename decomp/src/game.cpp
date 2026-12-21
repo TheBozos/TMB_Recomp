@@ -761,13 +761,13 @@ TMB_ROUTINE(0x130ec8, "GetBestAIToBait__7TheGame", calls, none)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
-    constexpr uint32_t kNext = 0x130f00, kWorst = 0x4f7ef8, kPi = 0x4f7efc, kThousand = 0x447a0000;
+    constexpr uint32_t kNext = 0x130f00, kWorst = 0x461c4000 /* 10000f */, kPi = 0x40490fdb /* 3.14159f */, kThousand = 0x447a0000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (call.from != kNext)
     {
         {
-            f[2] = call.read<uint32_t>(kWorst);
+            f[2] = kWorst;
             const uint32_t v0Value = theGame + 0x1b0000;
             // type: v0Value TheGame 0x1b0000
             aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value + 0x3dc0);
@@ -780,7 +780,7 @@ TMB_ROUTINE(0x130ec8, "GetBestAIToBait__7TheGame", calls, none)
         call.leave(v0, 0x1b28c0);
         call.leave(at, kThousand);
         f[4] = kThousand;
-        f[3] = call.read<uint32_t>(kPi);
+        f[3] = kPi;
         call.leave(a0, call.arg(0) + 0x1b28c0);
         call.move(a2, v1);
         call.leave(t0, 5);
@@ -1134,7 +1134,7 @@ TMB_ROUTINE(0x131b60, "SetCameraOffsets__7TheGamei", calls, none)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
     };
-    constexpr uint32_t kPi = 0x4f7f04, kOneEighty = 0x43340000;
+    constexpr uint32_t kPi = 0x40490fdb /* 3.14159f */, kOneEighty = 0x43340000;
     constexpr uint32_t kCameraSetOffsets = 0x114ad0;      // SetCameraOffsets__6Cameraiffffff
     constexpr uint32_t kCheckCameraCollisions = 0x1135b0; // CheckCameraCollisions__6Cameraibbf
     enum : uint32_t
@@ -1153,7 +1153,7 @@ TMB_ROUTINE(0x131b60, "SetCameraOffsets__7TheGamei", calls, none)
     }
     f[16] = sdata->cameraPitch;
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-    pi = call.read<uint32_t>(kPi);
+    pi = kPi;
     f[0] = pi;
     call.leave(v0, kGameCamera);
     call.leave(at, kOneEighty);
@@ -2321,7 +2321,7 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
         kGetKlod = 0x1d5060, kGetOverloadScale = 0x1f6b50, kSetKlod = 0x1d5058,
         kGotKlod = 0x130a08, kGotScale = 0x130a10,
         kHighThreshold = 0x4f7ee4, kHighStep = 0x4f7ee8, kLowThreshold = 0x4f7eec, kLowStep = 0x4f7ef0,
-        kDownStep = 0x4f7ef4,
+        kDownStep = 0x3b03126f /* 0.002f */,
         kFour = 0x40800000, kThree = 0x40400000, kOne = 0x3f800000
     };
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -2392,7 +2392,7 @@ TMB_ROUTINE(0x1309f0, "GameAdjustLevelKlod__7TheGame", calls, none)
         if (bozo::fcond(ctx))
         {
             {
-                const uint32_t downStep = call.read<uint32_t>(kDownStep);
+                const uint32_t downStep = kDownStep;
                 const uint32_t difference = bozo::fsub(ctx, f[20], downStep);
                 bozo::fcompare(ctx, bozo::ps2f::lt(difference, f[1]));
                 clamp = true;
@@ -2570,7 +2570,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
     enum : uint32_t
     {
         kSetDrivingMode = 0x128520, kLoop = 0x133280, kModeSet = 0x133348,
-        kPi = 0x4f7f30, kQuarterPi = 0x4f7f34, kHalfPi = 0x4f7f38, kFar = 0x44fa0000
+        kPi = 0x40490fdb /* 3.14159f */, kQuarterPi = 0x3f490fdb /* 0.785398f */, kHalfPi = 0x3fc90fdb /* 1.5708f */, kFar = 0x44fa0000
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -2590,7 +2590,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         {
             const uint32_t v0Value = call.reg(a0) + 0x1b0000;
-            f[4] = call.read<uint32_t>(kPi);
+            f[4] = kPi;
             aiCarCount = fieldAt<&TheGame::aiCarCount>(v0Value + 0x3dc0);
             call.leave(v0, v0Value);
             call.leave(v1, aiCarCount);
@@ -2600,7 +2600,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
         if (!none)
         {
             {
-                f[5] = call.read<uint32_t>(kQuarterPi);
+                f[5] = kQuarterPi;
                 const uint64_t v1Value = wide(aiCarCount);
                 const uint32_t a0Value = call.reg(a0) + 0x1b28c0u;
                 from = kLoop;
@@ -2689,7 +2689,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
     }
     if (call.reg64(s0) == 0)
         return finish();
-    halfPi = call.read<uint32_t>(kHalfPi);
+    halfPi = kHalfPi;
     f[0] = halfPi;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[4], halfPi));
     call.leave(v1, 2);

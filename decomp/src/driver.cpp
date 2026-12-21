@@ -150,7 +150,7 @@ TMB_ROUTINE(0x126960, "driverUpdatePointInfo__6Driver", calls, none)
         kSubVector = 0x1daf28, kManhatDist2D = 0x1dbbf0, kAtan2f = 0x213ca0,
         kWay = 0x126984, kDistance = 0x126990, kHeading = 0x1269c0
     };
-    constexpr uint32_t kTinyY = 0x4f7c58;
+    constexpr uint32_t kTinyY = 0x3c23d70a /* 0.01f */;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -191,7 +191,7 @@ TMB_ROUTINE(0x126960, "driverUpdatePointInfo__6Driver", calls, none)
         as<Driver>(self)->distToTarget = f[0];
         if (bozo::fcond(ctx))
         {
-            wayY2 = call.read<uint32_t>(kTinyY);
+            wayY2 = kTinyY;
             f[0] = wayY2;
             as<DriverDriverUpdatePointInfoFrame>(sp)->wayY = wayY2;
         }
@@ -226,7 +226,7 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
     };
-    constexpr uint32_t kBoundFAngle = 0x1bffc8, kBounded = 0x128460, kDeadZone = 0x4f7cd0, kHard = 0x4f7cd4;
+    constexpr uint32_t kBoundFAngle = 0x1bffc8, kBounded = 0x128460, kDeadZone = 0x3c8efa35 /* 0.0174533f */, kHard = 0x40060a92 /* 2.0944f */;
     constexpr uint32_t kFour = 0x40800000;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -280,7 +280,7 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
     const uint32_t vehicle = vehicle5;
     {
          // type: vehicle Vehicle
-        deadZone = call.read<uint32_t>(kDeadZone);
+        deadZone = kDeadZone;
         const uint32_t absAngularStepWord8 = as<Vehicle>(vehicle)->angularStepWord8 & 0x7fffffffu;
         const uint32_t sum2 = bozo::fadd(ctx, absAngularStepWord8, absAngularStepWord8);
         bozo::fcompare(ctx, bozo::ps2f::lt(sum2, deadZone));
@@ -317,7 +317,7 @@ TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
     }
     if (pressed)
         f[1] = as<DriverDriverSmoothlyTurnFrame>(sp)->angleOff & 0x7fffffffu;
-    hard = call.read<uint32_t>(kHard);
+    hard = kHard;
     f[0] = hard;
     bozo::fcompare(ctx, bozo::ps2f::lt(hard, f[1]));
     call.leave(a0, 1);
@@ -936,7 +936,7 @@ TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
     {
         kGuessed = 0x126a00, kInfo = 0x126a2c, kBounded = 0x126a48
     };
-    constexpr uint32_t kWide = 0x4f7c5c;
+    constexpr uint32_t kWide = 0x4016cbe4 /* 2.35619f */;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1003,7 +1003,7 @@ TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
     {
         const uint32_t driver = self;
         f[0] = as<DriverDriverGetNextPointFrame>(call.sp())->angleOff;
-        wide = call.read<uint32_t>(kWide);
+        wide = kWide;
         f[1] = wide;
         f[0] &= 0x7fffffffu;
         bozo::fcompare(ctx, bozo::ps2f::lt(wide, f[0]));

@@ -42,7 +42,7 @@ TMB_ROUTINE(0x1da0b8, "getLightVolWeight__FP16_hierlightvolumeP8_fvector", calls
     };
     enum : uint32_t
     {
-        kSetColor = 0x1d9c30, kColored = 0x1da0cc, kThird = 0x4fa648
+        kSetColor = 0x1d9c30, kColored = 0x1da0cc, kThird = 0x3eaaaaab /* 0.333333f */
     };
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
@@ -66,7 +66,7 @@ TMB_ROUTINE(0x1da0b8, "getLightVolWeight__FP16_hierlightvolumeP8_fvector", calls
     call.leave(v1, g);
     call.leave(a0, b);
     call.leave(v0, r + g + b);
-    third = call.read<uint32_t>(kThird);
+    third = kThird;
     f[1] = third;
     f[0] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r + g + b), third);
     call.close64(0x20, {{ra, 0x10}});

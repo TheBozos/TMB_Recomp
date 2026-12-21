@@ -782,7 +782,7 @@ TMB_ROUTINE(0x102dc0, "aiNeedToSlowDown__7VehiclefPf", leaf, v0)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
-    constexpr uint32_t kMargin = 0x4f70f0, kHalf = 0x3f000000, kThree = 0x40400000;
+    constexpr uint32_t kMargin = 0x3f733333 /* 0.95f */, kHalf = 0x3f000000, kThree = 0x40400000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t self = vehicle;
@@ -796,7 +796,7 @@ TMB_ROUTINE(0x102dc0, "aiNeedToSlowDown__7VehiclefPf", leaf, v0)
         const uint32_t product = bozo::fmul(ctx, brakeBase, brakeScale);
         speed = as<Vehicle>(self)->speed;
         desiredSpeed = as<Driver>(driver)->desiredSpeed;
-        const uint32_t margin = call.read<uint32_t>(kMargin);
+        const uint32_t margin = kMargin;
         const uint32_t difference = bozo::fsub(ctx, speed, desiredSpeed);
         half = kHalf;
         const uint32_t product2 = bozo::fmul(ctx, product, margin);
@@ -843,7 +843,7 @@ TMB_ROUTINE(0x105330, "aiPickWeapon__7Vehicle", calls, none)
     };
     enum : uint32_t
     {
-        kRear = 0x1054d8, kHoming = 0x105648, kForward = 0x1053c0, kFar = 0x4f71c0, kShare = 0x4f71c4
+        kRear = 0x1054d8, kHoming = 0x105648, kForward = 0x1053c0, kFar = 0x44a28000 /* 1300f */, kShare = 0x3e19999a /* 0.15f */
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -851,7 +851,7 @@ TMB_ROUTINE(0x105330, "aiPickWeapon__7Vehicle", calls, none)
     const uint32_t ai = as<Vehicle>(self)->ai;
     // type: ai AiRecord
     call.leave(a2, ai);
-    far = call.read<uint32_t>(kFar);
+    far = kFar;
     f[1] = far;
     targetDistance = as<AiRecord>(ai)->targetDistance;
     f[0] = targetDistance;
@@ -886,7 +886,7 @@ TMB_ROUTINE(0x105330, "aiPickWeapon__7Vehicle", calls, none)
         return;
     }
     {
-        f[1] = call.read<uint32_t>(kShare);
+        f[1] = kShare;
         const uint32_t v1Value = call.reg(v1) + 0x1b0000;
         f[0] = fieldAt<&TheGame::lowestPlayerHealthRatio>(v1Value + 0x3d84);
         call.leave(v0, 0x1b0000);
@@ -1568,7 +1568,7 @@ TMB_ROUTINE(0x102b98, "aiUpdateControlPadForTwoStageAttack__7Vehicle", calls, no
     {
         kMulVec = 0x1da1e8, kBoundFAngle = 0x1bffc8, kSmoothlyTurn = 0x128420, kDriveToAttackRange = 0x102c68,
         kRotated = 0x102c20, kBounded = 0x102c40, kSteered = 0x102c4c, kDriven = 0x102c54,
-        kAway = 0x4f70e0, kBack = 0x4f70e4, kSlew = 0x4f70e8, kThirty = 0x41f00000
+        kAway = 0x3e32b8c3 /* 0.174533f */, kBack = 0x3e32b8c3 /* 0.174533f */, kSlew = 0x3e32b8c3 /* 0.174533f */, kThirty = 0x41f00000
     };
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1612,12 +1612,12 @@ TMB_ROUTINE(0x102b98, "aiUpdateControlPadForTwoStageAttack__7Vehicle", calls, no
             bozo::fcompare(ctx, bozo::ps2f::lt(0u, targetYaw));
             if (bozo::fcond(ctx))
             {
-                away = call.read<uint32_t>(kAway);
+                away = kAway;
                 f[0] = bozo::fsub(ctx, f[3], away);
             }
             else
             {
-                back = call.read<uint32_t>(kBack);
+                back = kBack;
                 f[0] = bozo::fadd(ctx, f[3], back);
             }
             as<VehicleAiUpdateControlPadForTwoStageAttackFrame>(call.sp())->heading = f[0];
@@ -1637,7 +1637,7 @@ TMB_ROUTINE(0x102b98, "aiUpdateControlPadForTwoStageAttack__7Vehicle", calls, no
         pointX = as<VehicleAiUpdateControlPadForTwoStageAttackFrame>(call.sp())->pointX;
         call.leave(a0, call.sp() + offsetof(VehicleAiUpdateControlPadForTwoStageAttackFrame, heading));
         {
-            const uint32_t slew = call.read<uint32_t>(kSlew);
+            const uint32_t slew = kSlew;
             const uint32_t heading2 = as<VehicleAiUpdateControlPadForTwoStageAttackFrame>(call.sp())->heading;
             const uint32_t product = bozo::fmul(ctx, pointX, slew);
             const uint32_t sum2 = bozo::fadd(ctx, heading2, product);
@@ -1883,7 +1883,7 @@ TMB_ROUTINE(0x106908, "aiUpdateBaitMode__7Vehicle", calls, none)
     enum : uint32_t
     {
         kStartTurn = 0x1071a8, kNumGroups = 0x109ae8, kCounted = 0x1069d0,
-        kFar = 0x447a0000, kYaw = 0x4f721c, kPitch = 0x4f7220
+        kFar = 0x447a0000, kYaw = 0x4011361e /* 2.26893f */, kPitch = 0x3ff5be0b /* 1.91986f */
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1934,14 +1934,14 @@ TMB_ROUTINE(0x106908, "aiUpdateBaitMode__7Vehicle", calls, none)
             return startTurn();
         absTargetYaw = as<AiRecord>(ai)->targetYaw & 0x7fffffffu;
         f[0] = absTargetYaw;
-        yaw = call.read<uint32_t>(kYaw);
+        yaw = kYaw;
         f[1] = yaw;
         bozo::fcompare(ctx, bozo::ps2f::lt(yaw, absTargetYaw));
         if (bozo::fcond(ctx))
             return startTurn();
         absTargetYawFromTarget = as<AiRecord>(ai)->targetYawFromTarget & 0x7fffffffu;
         f[0] = absTargetYawFromTarget;
-        pitch = call.read<uint32_t>(kPitch);
+        pitch = kPitch;
         f[1] = pitch;
         bozo::fcompare(ctx, bozo::ps2f::lt(pitch, absTargetYawFromTarget));
         if (bozo::fcond(ctx))
@@ -2253,7 +2253,7 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
     {
         kGetWeapRangeInfo = 0x105220, kOkForRearFiring = 0x1056d0,
         kGotRanges = 0x10516c, kRearChecked = 0x1051d4,
-        kPi = 0x4f71a4
+        kPi = 0x40490fdb /* 3.14159f */
     };
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -2343,7 +2343,7 @@ TMB_ROUTINE(0x105118, "aiIsGoodWeaponChoice__7Vehiclei", calls, none)
     // type: ai AiRecord
     call.leave(v0, ai);
     f[1] = as<AiRecord>(ai)->targetYaw;
-    pi = call.read<uint32_t>(kPi);
+    pi = kPi;
     f[1] &= 0x7fffffffu;
     difference = bozo::fsub(ctx, pi, f[2]);
     f[0] = difference;
@@ -2379,7 +2379,7 @@ TMB_ROUTINE(0x1031e0, "aiPerformTStop__7Vehicle", calls, none)
     };
     enum : uint32_t
     {
-        kSmoothlyTurn = 0x128420, kSlow = 0x4f710c, kThreeQuarters = 0x3f400000, kHalf = 0x3f000000
+        kSmoothlyTurn = 0x128420, kSlow = 0x3dcccccd /* 0.1f */, kThreeQuarters = 0x3f400000, kHalf = 0x3f000000
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -2420,7 +2420,7 @@ TMB_ROUTINE(0x1031e0, "aiPerformTStop__7Vehicle", calls, none)
     {
         speed = as<Vehicle>(self)->speed;
         f[4] = speed;
-        slow = call.read<uint32_t>(kSlow);
+        slow = kSlow;
         f[0] = slow;
         bozo::fcompare(ctx, bozo::ps2f::lt(speed, slow));
         if (bozo::fcond(ctx))
@@ -2855,7 +2855,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
     {
         kWeaponType = 0x156498, kRand = 0x1dc248,
         kTyped = 0x103fc0, kCoinFlipped = 0x103fdc, kModeRolled = 0x104014, kWeaponRolled = 0x1040a8,
-        kFifty = 0x42480000, kHigh = 0x4f715c, kLow = 0x4f7160
+        kFifty = 0x42480000, kHigh = 0x3e4ccccd /* 0.2f */, kLow = 0x3db851ec /* 0.09f */
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -2972,7 +2972,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
             return answer();
         {
             const uint32_t ai = as<Vehicle>(self)->ai;
-            f[0] = call.read<uint32_t>(kHigh);
+            f[0] = kHigh;
             const uint32_t aiRecord = ai + call.reg(v1);
             f[1] = as<AiRecord>(aiRecord)->fwdWeaponWeight[0];
             call.leave(v0, aiRecord);
@@ -2980,7 +2980,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         if (bozo::fcond(ctx))
             return yes();
-        low = call.read<uint32_t>(kLow);
+        low = kLow;
         f[0] = low;
         bozo::fcompare(ctx, bozo::ps2f::lt(low, f[1]));
         call.leave(a0, 0);
@@ -3027,7 +3027,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
     enum : uint32_t
     {
         kRandf = 0x1dc1d0, kRolled = 0x1060e4,
-        kPi = 0x4f71ec, kSure = 0x4f71f0, kCrowd = 0x4f71f4, kPi2 = 0x4f71f8, kPi3 = 0x4f71fc, kOne = 0x3f800000
+        kPi = 0x40490fdb /* 3.14159f */, kSure = 0x3f63d70a /* 0.89f */, kCrowd = 0x3f2b851f /* 0.67f */, kPi2 = 0x40490fdb /* 3.14159f */, kPi3 = 0x40490fdb /* 3.14159f */, kOne = 0x3f800000
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -3045,7 +3045,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
     if (call.from == 0)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        f[2] = call.read<uint32_t>(kPi);
+        f[2] = kPi;
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
         {
@@ -3091,7 +3091,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
         {
             aggression = as<AiRecord>(ai)->aggression;
             f[1] = aggression;
-            sure = call.read<uint32_t>(kSure);
+            sure = kSure;
             f[0] = sure;
             bozo::fcompare(ctx, bozo::ps2f::lt(sure, aggression));
             if (bozo::fcond(ctx))
@@ -3109,7 +3109,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
                 if (young)
                 {
                     {
-                        f[1] = call.read<uint32_t>(kCrowd);
+                        f[1] = kCrowd;
                         const uint32_t v0Value4 = game2 + 0x1b0000u;
                         f[0] = fieldAt<&TheGame::lowestPlayerHealthRatio>(v0Value4 + 0x3d84);
                         call.leave(v0, v0Value4);
@@ -3160,10 +3160,10 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
     const uint32_t ai = call.reg(a2);
     // type: ai AiRecord
     if (angle == Angle::pi)
-        f[2] = call.read<uint32_t>(kPi2);
+        f[2] = kPi2;
     else if (angle == Angle::scaled)
     {
-        pi3 = call.read<uint32_t>(kPi3);
+        pi3 = kPi3;
         f[0] = pi3;
         f[2] = bozo::fmul(ctx, f[1], pi3);
     }
@@ -3225,7 +3225,7 @@ TMB_ROUTINE(0x106c68, "aiUpdateFleeMode__7Vehicle", calls, none)
     enum : uint32_t
     {
         kGetFleeSpot = 0x107888, kStartTurn = 0x1071a8, kSpotPicked = 0x106d38,
-        kOne = 0x3f800000, kCreep = 0x4f7228
+        kOne = 0x3f800000, kCreep = 0x38c22e45 /* 9.25926e-05f */
     };
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3264,7 +3264,7 @@ TMB_ROUTINE(0x106c68, "aiUpdateFleeMode__7Vehicle", calls, none)
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t creep = call.read<uint32_t>(kCreep);
+            const uint32_t creep = kCreep;
             const uint32_t sum = bozo::fadd(ctx, confidence, creep);
             as<AiRecord>(ai)->confidence = sum;
             f[0] = sum;
@@ -3390,7 +3390,7 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
     enum : uint32_t
     {
         kBoundFAngle = 0x1bffc8, kMulVec = 0x1da1e8, kBounded = 0x102c9c, kTransformed = 0x102d74,
-        kSixthPi = 0x4f70ec, kFourHundred = 0x43c80000, kSeventy = 0x428c0000, kForty = 0x42200000,
+        kSixthPi = 0x3f060a92 /* 0.523599f */, kFourHundred = 0x43c80000, kSeventy = 0x428c0000, kForty = 0x42200000,
         kFifty = 0x42480000
     };
     auto *ctx = call.ctx;
@@ -3458,7 +3458,7 @@ TMB_ROUTINE(0x102c68, "aiDriveToAttackRange__7Vehicle", calls, none)
         f[0] = as<VehicleAiDriveToAttackRangeFrame>(call.sp())->angle;
         if (facing)
         {
-            sixthPi = call.read<uint32_t>(kSixthPi);
+            sixthPi = kSixthPi;
             f[1] = sixthPi;
             f[0] &= 0x7fffffffu;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], sixthPi));
@@ -3739,7 +3739,7 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
     enum : uint32_t
     {
         kManhatDist = 0x1dbb28, kFromCar = 0x107d38, kFromTarget = 0x107d70,
-        kHalf = 0x3f000000, kWide = 0x4f7250
+        kHalf = 0x3f000000, kWide = 0x3ff5be0b /* 1.91986f */
     };
     uint32_t vehicle = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3865,7 +3865,7 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
     }
     else
     {
-        wide2 = call.read<uint32_t>(kWide);
+        wide2 = kWide;
         f[1] = wide2;
         absTargetYawFromTarget = as<AiRecord>(ai)->targetYawFromTarget & 0x7fffffffu;
         f[0] = absTargetYawFromTarget;
@@ -3940,7 +3940,7 @@ TMB_ROUTINE(0x104468, "aiToPlayerLOSCheck__7Vehicle", calls, none)
     enum : uint32_t
     {
         kCopyVector = 0x1daf88, kLosTest = 0x1d02b8, kFromCopied = 0x1044e0, kToCopied = 0x104510, kTested = 0x104530,
-        kNear = 0x4f7170, kPitchLimit = 0x4f7174, kYawLimit = 0x4f7178, kFive = 0x40a00000
+        kNear = 0x44a28000 /* 1300f */, kPitchLimit = 0x4f7174, kYawLimit = 0x4f7178, kFive = 0x40a00000
     };
     uint32_t vehicle = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -3988,7 +3988,7 @@ TMB_ROUTINE(0x104468, "aiToPlayerLOSCheck__7Vehicle", calls, none)
             return finish();
         targetDistance = as<AiRecord>(ai)->targetDistance;
         f[1] = targetDistance;
-        near = call.read<uint32_t>(kNear);
+        near = kNear;
         f[0] = near;
         bozo::fcompare(ctx, bozo::ps2f::lt(targetDistance, near));
         if (!bozo::fcond(ctx))
@@ -4114,7 +4114,7 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
         kMulVec = 0x1da1e8, kLooking = 0x106010, kSetAttackState = 0x1068e8,
         kTransformed = 0x105eec, kLooked = 0x105fd4, kStateSet = 0x105fe4, kTable = 0x4e48f0,
         kNarrow = 0x105f58, kWide = 0x105f64, kMiddle = 0x105f70,
-        kFive = 0x4f71dc, kThirty = 0x4f71e0, kFifteen = 0x4f71e4, kMaxFactor = 0x4f71e8,
+        kFive = 0x3db2b8c3 /* 0.0872665f */, kThirty = 0x3f060a92 /* 0.523599f */, kFifteen = 0x3e860a92 /* 0.261799f */, kMaxFactor = 0x3e860a92 /* 0.261799f */,
         kHalf = 0x3f000000, kOneAndHalf = 0x3fc00000, kFifty = 0x42480000
     };
     auto *ctx = call.ctx;
@@ -4230,13 +4230,13 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
     switch (target)
     {
     case kNarrow:
-        f[2] = call.read<uint32_t>(kFive);
+        f[2] = kFive;
         break;
     case kWide:
-        f[2] = call.read<uint32_t>(kThirty);
+        f[2] = kThirty;
         break;
     case kMiddle:
-        f[2] = call.read<uint32_t>(kFifteen);
+        f[2] = kFifteen;
         break;
     default: // not in the table
         call.jumpGuest(target);
@@ -4253,7 +4253,7 @@ TMB_ROUTINE(0x105e88, "aiCheckForGoodRearShot__7Vehicleff", calls, none)
         f[0] = kHalf;
         f[2] = bozo::fmul(ctx, f[2], f[0]);
     }
-    maxFactor = call.read<uint32_t>(kMaxFactor);
+    maxFactor = kMaxFactor;
     f[0] = maxFactor;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], maxFactor));
     call.move(v0, s2);

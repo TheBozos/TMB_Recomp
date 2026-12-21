@@ -214,7 +214,7 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         kRPHFromMatrix = 0x1dbc60, kSkipInstanceProxy = 0x189788, kBlowDebris = 0x10de38,
         kAngled = 0x189c38, kSkipped = 0x189c44
     };
-    constexpr uint32_t kBlowSize = 0x4f9408, kBlowSpeed = 0x4f940c;
+    constexpr uint32_t kBlowSize = 0x3c23d70a /* 0.01f */, kBlowSpeed = 0x3ca3d70a /* 0.02f */;
     uint32_t timberDebris = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -254,10 +254,10 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
     {
         const uint32_t cs = as<TimberDebris>(timberDebris)->cs;
         call.move(a1, v0);
-        blowSize = call.read<uint32_t>(kBlowSize);
+        blowSize = kBlowSize;
         f[12] = blowSize;
         call.leave(t0, 0);
-        blowSpeed = call.read<uint32_t>(kBlowSpeed);
+        blowSpeed = kBlowSpeed;
         f[14] = blowSpeed;
         call.leave(a3, cs + 0x60);
         call.leave(a0, sdata->game);

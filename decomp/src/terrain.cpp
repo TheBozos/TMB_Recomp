@@ -483,7 +483,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
     {
         kGetMaterial = 0x1f0550, kGetHATflat = 0x1f08f0, kMaterial = 0x1f0338, kFlat = 0x1f0384
     };
-    constexpr uint32_t kFrame = 0xc0, kF20 = 0xb0, kAbove = 0x4fa7f0, kBelow = 0x4fa7f4;
+    constexpr uint32_t kFrame = 0xc0, kF20 = 0xb0, kAbove = 0x461c4000 /* 10000f */, kBelow = 0xc61c4000 /* -10000f */;
     constexpr uint32_t kHeight = 0x74, kKind = 0x82;
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -524,9 +524,9 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
         lowerZ = as<TerrainGetQuickHATFrame>(sp)->lowerZ;
         call.leave64(v0, zw);
         {
-            const uint32_t above = call.read<uint32_t>(kAbove);
+            const uint32_t above = kAbove;
             as<TerrainGetQuickHATFrame>(sp)->upperZW = zw;
-            const uint32_t below = call.read<uint32_t>(kBelow);
+            const uint32_t below = kBelow;
             const uint32_t upperZ = as<TerrainGetQuickHATFrame>(sp)->upperZ;
             const uint32_t sum = bozo::fadd(ctx, lowerZ, below);
             call.write<uint32_t>(sp + kHeight, above);
@@ -728,20 +728,20 @@ TMB_ROUTINE(0x1f5bb0, "terrainShockWave__Fffi", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4
     };
-    constexpr uint32_t kSpeed = 0x4fa804, k28 = 0x4fa808, k48 = 0x4fa80c, k2c = 0x4fa810, kWaveSize = 0x3b0;
+    constexpr uint32_t kSpeed = 0x3d4ccccd /* 0.05f */, k28 = 0x490ca000 /* 576000f */, k48 = 0x3f7fbe77 /* 0.999f */, k2c = 0x40490fdb /* 3.14159f */, kWaveSize = 0x3b0;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    speed = call.read<uint32_t>(kSpeed);
+    speed = kSpeed;
     f[4] = speed;
     call.leave(v1, kWaveSize);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     {
         quotient = bozo::fdiv(ctx, f[12], speed);
         const uint32_t v0Value = sym::twave;
-        period = call.read<uint32_t>(k28);
-        shockConst48 = call.read<uint32_t>(k48);
+        period = k28;
+        shockConst48 = k48;
         const uint32_t a0Value = call.reg(a0) + v0Value;
-        phaseRate = call.read<uint32_t>(k2c);
+        phaseRate = k2c;
         f[3] = phaseRate;
         const uint32_t wave = a0Value;
         // type: wave TerrainWave
@@ -2115,7 +2115,7 @@ TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType",
         kGetMaterial = 0x1f0550, kGetHATflat = 0x1f08f0, kGetNormal = 0x1f0e60, kMaterial = 0x1efabc,
         kFlat = 0x1efb24, kNormal = 0x1efb50
     };
-    constexpr uint32_t kReach = 0x4fa7e4; // 10000
+    constexpr uint32_t kReach = 0x461c4000 /* 10000f */; // 10000
     uint32_t hit = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t hdResult = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -2169,7 +2169,7 @@ TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType",
             const uint32_t pos = stack + offsetof(TerrainGetHATFrame, lowerXY);
             const uint64_t from = call.reg64(sp);
             const uint32_t res = stack + offsetof(TerrainGetHATFrame, hitPointXY);
-            reach = call.read<uint32_t>(kReach);
+            reach = kReach;
             f[20] = reach;
             const uint64_t lowerZW = as<TerrainGetHATFrame>(stack)->lowerZW;
             {
@@ -3042,7 +3042,7 @@ TMB_ROUTINE(0x1ef848, "terrainInitialize__Fv", calls, none)
     {
         kClear = 0x1ef878, kNode = 0x1ef8f0, kRow = 0x1ef970, kColumn = 0x1ef980, kSlot = 0x1ef9a0
     };
-    constexpr uint32_t kSixteen = 0x41800000, kRoundUp = 0x4fa7e0, kNodeSize = 0x60, kCells = 16;
+    constexpr uint32_t kSixteen = 0x41800000, kRoundUp = 0x3f7fff58 /* 0.99999f */, kNodeSize = 0x60, kCells = 16;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto less = [&](int x, int y) { return static_cast<int64_t>(call.reg64(x)) < static_cast<int64_t>(call.reg64(y)); };
@@ -3108,7 +3108,7 @@ clear:
         if (static_cast<int64_t>(call.reg64(a0)) <= 0)
             return finish();
         call.leave(v0, 0x4d0000);
-        f[8] = call.read<uint32_t>(kRoundUp);
+        f[8] = kRoundUp;
         call.leave(t5, sym::TerrainMap);
         call.move(s0, v1);
         call.move(t8, a0);
@@ -4425,7 +4425,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         kClear = 0x21d0b8, kCopyVector = 0x1daf88, kInBox = 0x1f4650, kClip = 0x1f4928, kRayTest = 0x1f30a0,
         kNodeLoop = 0x1f21a8, kCleared = 0x1f21d8, kFromCopied = 0x1f21e4, kToCopied = 0x1f21f0, kFromIn = 0x1f2234,
         kToIn = 0x1f224c, kClipped = 0x1f2268, kCast = 0x1f2280, kHitLoop = 0x1f22a8,
-        kFar = 0x4fa7f8 // 1e8f (gp - 0x4678)
+        kFar = 0x4cbebc20 /* 1e+08f */ // 1e8f (gp - 0x4678)
     };
     uint32_t terrainNodeLimitsSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t hdResult = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -4609,7 +4609,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
     }
     if (from == kHitLoop - 1)
     {
-        f[1] = call.read<uint32_t>(kFar);
+        f[1] = kFar;
         call.leave(a3, 0);
         call.leave(s5, 1);
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -4710,7 +4710,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         kDrawLine = 0x1f4d60,
         kNodeLoop = 0x1efc00, kLowered = 0x1efc5c, kRaised = 0x1efca0, kTested = 0x1efd00, kNormalDrawn = 0x1efd80,
         kLinesDrawn = 0x1efda0, kHitDrawn = 0x1efdbc, kMissDrawn = 0x1efde0,
-        kReach = 0x4fa7e8, // 10000.0f (gp - 0x4688)
+        kReach = 0x461c4000 /* 10000f */, // 10000.0f (gp - 0x4688)
         kTen = 0x41200000
     };
     uint32_t hdResult = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -4778,7 +4778,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
                 const uint32_t terrainNodeLimits = call.reg(v1) + sym::limits;
                 // type: terrainNodeLimits TerrainNodeLimits
                 const uint64_t zw = as<FVector>(call.reg(s5))->zw;
-                reach = call.read<uint32_t>(kReach);
+                reach = kReach;
                 f[2] = reach;
                 as<TerrainGetHAT2Frame>(s)->lowerZW = zw;
                 upperZ2 = bozo::fadd(ctx, upperZ, reach);

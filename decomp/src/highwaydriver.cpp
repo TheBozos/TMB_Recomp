@@ -276,7 +276,7 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
         kChangeWaypoints = 0x13a580, kAtan2f = 0x213ca0, kSetToPosition = 0x1a3c68, kChanged = 0x13a5dc,
         kTurned = 0x13a62c
     };
-    constexpr uint32_t kTinyY = 0x4f8124;
+    constexpr uint32_t kTinyY = 0x3c23d70a /* 0.01f */;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -306,7 +306,7 @@ TMB_ROUTINE(0x13a5c8, "teleport__13HighwayDriverPQ27Highway8Waypoint", calls, no
             x2 = as<Waypoint>(ahead)->x;
             const uint32_t difference = bozo::fsub(ctx, y2, y);
             as<HighwayDriver>(driver)->targetWaypoint = ahead;
-            const uint32_t tinyY = call.read<uint32_t>(kTinyY);
+            const uint32_t tinyY = kTinyY;
             bozo::fcompare(ctx, bozo::ps2f::eq(difference, 0u));
             f[0] = difference;
             f[1] = x2;

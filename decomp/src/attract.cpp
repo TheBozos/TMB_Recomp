@@ -111,7 +111,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
         kSetFVector = 0x1dc008, kRotMatrixRPH = 0x1db230, kApply = 0x1da1e8,
         kSet = 0x109830, kRotation = 0x10983c, kTurned = 0x109870
     };
-    constexpr uint32_t kFrame = 0xb0, kF20 = 0xa0, kPi = 0x4f7274;
+    constexpr uint32_t kFrame = 0xb0, kF20 = 0xa0, kPi = 0x40490fdb /* 3.14159f */;
     constexpr uint32_t kHalf = 0x3f000000, k180 = 0x43340000;
     uint32_t attractGroupSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t fvector = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -166,7 +166,7 @@ TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", c
             goto done;
         }
         asFloat = bozo::ps2f::fromInt(call.reg(v0));
-        pi = call.read<uint32_t>(kPi);
+        pi = kPi;
         f[0] = pi;
         call.leave(at, k180);
         f[1] = k180;
@@ -259,7 +259,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
     {
         kCenter = 0x1097c8, kDist3Squared = 0x1dbae8, kGroup = 0x108ed8, kCentred = 0x108ee4, kMeasured = 0x108ef0
     };
-    constexpr uint32_t kFar = 0x4f7260;
+    constexpr uint32_t kFar = 0x4cbebc20 /* 1e+08f */;
     uint32_t group = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -275,7 +275,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
             const uint64_t a0Value = call.reg64(a0);
             const uint64_t a1Value = call.reg64(a1);
             as<AttractorPointsAttractGetClosestGroupToTestPointFrame>(call.sp())->savedF20 = f[20];
-            f[20] = call.read<uint32_t>(kFar);
+            f[20] = kFar;
             const uint32_t count = fieldAt<&TheGame::attractNumGroups>(static_cast<uint32_t>(a0Value) + 0x250);
             const uint64_t v1Value = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(fieldAt<&TheGame::level>(game + 0x3db0)))) ^ 4;
             const uint32_t v0Value = count - 2;

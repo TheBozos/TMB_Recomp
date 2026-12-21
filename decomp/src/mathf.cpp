@@ -685,7 +685,7 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     {
         s0 = 16, s1 = 17, ra = 31
     };
-    constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1da7c8, kTiny = 0x4fa64c;
+    constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1da7c8, kTiny = 0x33d6bf95 /* 1e-07f */;
     constexpr uint32_t kOne = 0x3f800000;
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -723,7 +723,7 @@ TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
     }
     const uint32_t out = fvector, v = call.reg(s1);
     // type: out FVector
-    tiny2 = call.read<uint32_t>(kTiny);
+    tiny2 = kTiny;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], tiny2));
     const bool tiny = bozo::fcond(ctx);
     f[0] = f[1];
@@ -1274,7 +1274,7 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
         kSqrtf = 0x2142d0, kAtan2f = 0x213ca0,
         kRooted = 0x1dbcb8, kRoll = 0x1dbcc4, kPitch = 0x1dbcd8, kHeading = 0x1dbce8, kFlatHeading = 0x1dbd3c
     };
-    constexpr uint32_t kTiny = 0x4fa664, kUp = 0x4fa668, kDown = 0x4fa66c, kSign = 0x80000000u;
+    constexpr uint32_t kTiny = 0x322bcc77 /* 1e-08f */, kUp = 0x4fa668, kDown = 0x4fa66c, kSign = 0x80000000u;
     uint32_t matrix4 = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t fVector = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1285,7 +1285,7 @@ TMB_ROUTINE(0x1dbc60, "mathfRPHFromMatrix__FPA3_fP8_fvector", calls, none)
     case 0:
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        tiny = call.read<uint32_t>(kTiny);
+        tiny = kTiny;
         f[2] = tiny;
         call.move(s0, a0);
         matrix4 = call.reg(s0);
@@ -1586,7 +1586,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
     {
         at = 1, a0 = 4, s0 = 16, s1 = 17, ra = 31
     };
-    constexpr uint32_t kSqrtf = 0x2142d0, kColumn = 0x1da870, kRooted = 0x1da8ac, kLeast = 0x4fa650;
+    constexpr uint32_t kSqrtf = 0x2142d0, kColumn = 0x1da870, kRooted = 0x1da8ac, kLeast = 0x33d6bf95 /* 1e-07f */;
     constexpr uint32_t kOne = 0x3f800000;
     uint32_t columnsLeft = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1600,7 +1600,7 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
         call.leave(s1, 2);
         columnsLeft = call.reg(s1);
         call.leave(s0, call.reg(a0) + 0x20);
-        f[21] = call.read<uint32_t>(kLeast);
+        f[21] = kLeast;
         call.leave(at, kOne);
         f[20] = kOne;
         break;
@@ -1899,7 +1899,7 @@ TMB_ROUTINE(0x1dbea0, "mathfPitchFromVector__FP8_fvector", calls, f0)
         a0 = 4, a1 = 5, s0 = 16, ra = 31
     };
     constexpr uint32_t kManhatDist = 0x1dbb28, kAtan2f = 0x213ca0, kMeasured = 0x1dbeb8, kTurned = 0x1dbedc;
-    constexpr uint32_t kTiny = 0x4fa670;
+    constexpr uint32_t kTiny = 0x3c23d70a /* 0.01f */;
     uint32_t fvector = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1921,7 +1921,7 @@ TMB_ROUTINE(0x1dbea0, "mathfPitchFromVector__FP8_fvector", calls, f0)
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], 0u));
         f[12] = std::bit_cast<uint32_t>(as<FVector>(fvector)->z);
         if (bozo::fcond(ctx))
-            f[0] = call.read<uint32_t>(kTiny);
+            f[0] = kTiny;
         f[13] = f[0];
         if (call.callGuest(8, kAtan2f, kTurned))
             return;

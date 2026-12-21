@@ -463,7 +463,7 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
     {
         kSetFVector = 0x1dc008, kNext = 0x117bd8, kSet = 0x117c3c
     };
-    constexpr uint32_t kFrame = 0x80, kDepth = 0x4f77fc, kSide = 0x4f7800, kUp = 0x4f7804;
+    constexpr uint32_t kFrame = 0x80, kDepth = 0x3f8ccccd /* 1.1f */, kSide = 0x3a83126f /* 0.001f */, kUp = 0x3f7fbe77 /* 0.999f */;
     static constexpr struct
     {
         int reg;
@@ -485,9 +485,9 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
         tiresLeft = call.reg(s2);
         call.leave(s1, call.reg(a0) + 0x1a90);
         call.move(s0, a1);
-        f[22] = call.read<uint32_t>(kDepth);
+        f[22] = kDepth;
         f[21] = 0;
-        f[20] = call.read<uint32_t>(kSide);
+        f[20] = kSide;
         break;
     case kNext:
         break;
@@ -531,7 +531,7 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
             {
                 as<HdResult>(result)->hit = 1;
                 call.leave(a0, result + 0x10);
-                f[14] = call.read<uint32_t>(kUp);
+                f[14] = kUp;
                 f[12] = f[20];
                 f[13] = f[20];
                 if (call.callGuest(8, kSetFVector, kSet))

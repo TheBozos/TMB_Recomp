@@ -75,7 +75,7 @@ TMB_ROUTINE(0x111a18, "GetHeading__9FinalBossP8_fvectorT1", calls, none)
     {
         kAtan2f = 0x213ca0, kBoundFAngle = 0x1bffc8, kTurned = 0x111a54, kBounded = 0x111a60
     };
-    constexpr uint32_t kNotZero = 0x4f762c;
+    constexpr uint32_t kNotZero = 0x3c23d70a /* 0.01f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     switch (call.from)
@@ -101,7 +101,7 @@ TMB_ROUTINE(0x111a18, "GetHeading__9FinalBossP8_fvectorT1", calls, none)
             f[13] = difference;
         }
         if (bozo::fcond(ctx))
-            f[13] = call.read<uint32_t>(kNotZero);
+            f[13] = kNotZero;
         if (call.callGuest(8, kAtan2f, kTurned))
             return;
         [[fallthrough]];
@@ -225,7 +225,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
     {
         kManhatDist = 0x1dbb28, kNextPlayer = 0x111808, kMeasured = 0x111828
     };
-    constexpr uint32_t kFar = 0x4f7628;
+    constexpr uint32_t kFar = 0x461c4000 /* 10000f */;
     uint32_t player = call.reg(s2); // what s2 holds (a resume re-enters here)
     uint32_t playerVehiclesSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t finalBossSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -244,7 +244,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
                 const uint32_t game = sdata->game;
                 const uint32_t v0Value = game + 0x1b0000;
                 const uint64_t finalBoss = call.reg64(a0);
-                closestPlayerDistance = call.read<uint32_t>(kFar);
+                closestPlayerDistance = kFar;
                 f[0] = closestPlayerDistance;
                 const uint32_t playerCount = fieldAt<&TheGame::playerCount>(v0Value + 0x3db8);
                 as<FinalBoss>(static_cast<uint32_t>(finalBoss))->closestPlayerDistance = closestPlayerDistance;
@@ -698,7 +698,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
         kReturned = 0x111c30,
         kToForceField = 1 // not a label: where the force field takes the hit
     };
-    constexpr uint32_t kStrafingSpeed = 0x4f7630, kHitInfo = 0x150560;
+    constexpr uint32_t kStrafingSpeed = 0x41c38e39 /* 24.4444f */, kHitInfo = 0x150560;
     constexpr uint32_t kSpecial = 0x29a, kSpecial2 = 0x3e8;
     uint32_t finalBoss = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -867,7 +867,7 @@ TMB_ROUTINE(0x111a70, "TakeHit__9FinalBossP8_fvectorii", calls, none)
             return;
         [[fallthrough]];
     case kKillSounded:
-        strafingSpeed = call.read<uint32_t>(kStrafingSpeed);
+        strafingSpeed = kStrafingSpeed;
         f[0] = strafingSpeed;
         sdata->strafingSpeed = strafingSpeed;
         call.leave(v1, game());
@@ -984,7 +984,7 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         kFx2 = 0x111ddc, kSize3 = 0x111de8, kFx3 = 0x111e00, kSize4 = 0x111e0c, kFx4 = 0x111e24,
         kSoundDiced = 0x111e38, kSounded = 0x111e50
     };
-    constexpr uint32_t kDrop = 0x4f7634, kTurn = 0x4f7638;
+    constexpr uint32_t kDrop = 0x3e19999a /* 0.15f */, kTurn = 0x3d567750 /* 0.0523599f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&] {
@@ -1045,14 +1045,14 @@ TMB_ROUTINE(0x111c50, "UpdateDeath__9FinalBoss", calls, none)
         call.leave(v0, body());
         const uint32_t b = call.reg(v0);
         // type: b HierCsPool
-        drop = call.read<uint32_t>(kDrop);
+        drop = kDrop;
         f[3] = drop;
         positionZ2 = as<HierCsPool>(b)->positionZ;
         call.leave(a1, b + 0x60);
         yaw = as<HierCsPool>(b)->yaw;
         call.leave(a0, b + 0x20);
         {
-            const uint32_t turn = call.read<uint32_t>(kTurn);
+            const uint32_t turn = kTurn;
             const uint32_t difference = bozo::fsub(ctx, positionZ2, drop);
             const uint32_t sum = bozo::fadd(ctx, yaw, turn);
             as<HierCsPool>(b)->positionZ = difference;
@@ -1246,13 +1246,13 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         kTurned = 0x111368, kBounded = 0x111380, kRolled = 0x11148c, kPitched = 0x111524, kDone = 0x111538
     };
     // The constants (0x4fee70 + the instruction's offset).
-    constexpr uint32_t kFlying = 0x4f759c, kHoverTurnLeft = 0x4f75a0, kHoverRollRate = 0x4f75a4,
-                       kHoverLevelRateLeft = 0x4f75a8, kHoverTurnRight = 0x4f75ac, kHoverRollRateRight = 0x4f75b0,
-                       kHoverLevelRateRight = 0x4f75b4, kFlyTurnLeft = 0x4f75b8, kFlyRollRate = 0x4f75bc,
-                       kFlyTurnRight = 0x4f75c0, kFlyRollRateRight = 0x4f75c4, kFlyLevelRate = 0x4f75c8,
-                       kRollEase = 0x4f75cc, kPitchRateHover = 0x4f75d0, kPitchRateAcc = 0x4f75d4,
-                       kPitchRateFly = 0x4f75d8, kPitchOther = 0x4f75dc, kPitchRateOther = 0x4f75e0,
-                       kPitchEase = 0x4f75e4;
+    constexpr uint32_t kFlying = 0x3f3bbbbc /* 0.733333f */, kHoverTurnLeft = 0x3e860a92 /* 0.261799f */, kHoverRollRate = 0x3c23d70a /* 0.01f */,
+                       kHoverLevelRateLeft = 0x3c23d70a /* 0.01f */, kHoverTurnRight = 0xbe860a92 /* -0.261799f */, kHoverRollRateRight = 0x3c23d70a /* 0.01f */,
+                       kHoverLevelRateRight = 0x3c23d70a /* 0.01f */, kFlyTurnLeft = 0x4f75b8, kFlyRollRate = 0x3cf5c28f /* 0.03f */,
+                       kFlyTurnRight = 0x4f75c0, kFlyRollRateRight = 0x3cf5c28f /* 0.03f */, kFlyLevelRate = 0x3c75c28f /* 0.015f */,
+                       kRollEase = 0x38d1b717 /* 0.0001f */, kPitchRateHover = 0x3d23d70a /* 0.04f */, kPitchRateAcc = 0x3c23d70a /* 0.01f */,
+                       kPitchRateFly = 0x3b449ba6 /* 0.003f */, kPitchOther = 0x4f75dc, kPitchRateOther = 0x3ba3d70a /* 0.005f */,
+                       kPitchEase = 0x38d1b717 /* 0.0001f */;
     constexpr uint32_t kSign = 0x80000000u;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1305,7 +1305,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         // The roll: f12 the body's, f13 the target (0 unless the turn is past a mark), f14 the rate.
         speed = as<FinalBoss>(self)->speed;
         f[1] = speed;
-        flying = call.read<uint32_t>(kFlying);
+        flying = kFlying;
         f[0] = flying;
         const bool hovering = less(f[1], f[0]);
         turn = as<FinalBossUpdateRotFrame>(call.sp())->turn; // the turn
@@ -1316,37 +1316,37 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
         {
             if (less(f[13], f[1]))
             {
-                hoverTurnLeft = call.read<uint32_t>(kHoverTurnLeft);
+                hoverTurnLeft = kHoverTurnLeft;
                 f[0] = hoverTurnLeft;
                 if (less(f[0], f[1]))
                 {
                     call.leave(v0, body());
                     // type: v0 HierCsPool
                     f[13] = sdata->rollWhenHover;
-                    f[14] = call.read<uint32_t>(kHoverRollRate);
+                    f[14] = kHoverRollRate;
                     f[12] = as<HierCsPool>(call.reg(v0))->roll;
                     set = true;
                 }
                 else
                 {
-                    f[14] = call.read<uint32_t>(kHoverLevelRateLeft);
+                    f[14] = kHoverLevelRateLeft;
                     call.leave(v0, body());
                 }
             }
             else
             {
-                hoverTurnRight = call.read<uint32_t>(kHoverTurnRight);
+                hoverTurnRight = kHoverTurnRight;
                 f[0] = hoverTurnRight;
                 if (less(f[1], f[0]))
                 {
                     f[13] = sdata->rollWhenHover;
                     call.leave(v0, body());
-                    f[14] = call.read<uint32_t>(kHoverRollRateRight);
+                    f[14] = kHoverRollRateRight;
                     f[13] ^= kSign;
                 }
                 else
                 {
-                    f[14] = call.read<uint32_t>(kHoverLevelRateRight);
+                    f[14] = kHoverLevelRateRight;
                     call.leave(v0, body());
                 }
             }
@@ -1358,26 +1358,26 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
             const bool past = left ? less(f[0], f[1]) : less(f[1], f[0]);
             call.leave(v0, body());
             if (!past)
-                f[14] = call.read<uint32_t>(kFlyLevelRate);
+                f[14] = kFlyLevelRate;
             else if (left)
             {
                 // type: v0 HierCsPool
                 f[13] = sdata->rollWhenFly;
-                f[14] = call.read<uint32_t>(kFlyRollRate);
+                f[14] = kFlyRollRate;
                 f[12] = as<HierCsPool>(call.reg(v0))->roll;
                 set = true;
             }
             else
             {
                 f[13] = sdata->rollWhenFly;
-                f[14] = call.read<uint32_t>(kFlyRollRateRight);
+                f[14] = kFlyRollRateRight;
                 f[13] ^= kSign;
             }
         }
         // type: v0 HierCsPool
         if (!set)
             f[12] = as<HierCsPool>(call.reg(v0))->roll;
-        f[15] = call.read<uint32_t>(kRollEase);
+        f[15] = kRollEase;
         if (call.callGuest(8, kSmoothEasyIn, kRolled))
             return;
     }
@@ -1416,7 +1416,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
             if (mode == 0)
             {
                 f[12] = as<HierCsPool>(b)->pitch;
-                f[14] = call.read<uint32_t>(kPitchRateHover);
+                f[14] = kPitchRateHover;
                 f[13] = sdata->pitchWhenHover;
             }
             else
@@ -1425,7 +1425,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                 if (mode == 1)
                 {
                     f[12] = as<HierCsPool>(b)->pitch;
-                    f[14] = call.read<uint32_t>(kPitchRateAcc);
+                    f[14] = kPitchRateAcc;
                     f[13] = sdata->pitchWhenAcc;
                 }
                 else
@@ -1433,18 +1433,18 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
                     f[13] = sdata->pitchWhenFly;
                     if (mode == 2)
                     {
-                        f[14] = call.read<uint32_t>(kPitchRateFly);
+                        f[14] = kPitchRateFly;
                         f[12] = as<HierCsPool>(b)->pitch;
                     }
                     else
                     {
                         f[12] = as<HierCsPool>(b)->pitch;
                         f[13] = call.read<uint32_t>(mode == 4 ? kPitchOther : static_cast<uint32_t>(sym::pitchWhenRising));
-                        f[14] = call.read<uint32_t>(kPitchRateOther);
+                        f[14] = kPitchRateOther;
                     }
                 }
             }
-            f[15] = call.read<uint32_t>(kPitchEase);
+            f[15] = kPitchEase;
             if (call.callGuest(8, kSmoothEasyIn, kPitched))
                 return;
             call.leave(a0, body());

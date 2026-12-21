@@ -121,7 +121,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
     {
         kSmoothEasyIn = 0x1ee1c8, kEasedX = 0x129524, kEasedY = 0x129540
     };
-    constexpr uint32_t kRate = 0x4f7cf8, kLimit = 0x4f7cfc;
+    constexpr uint32_t kRate = 0x3e19999a /* 0.15f */, kLimit = 0x3c23d70a /* 0.01f */;
     uint32_t point = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     const auto finish = [&] {
@@ -176,10 +176,10 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         }
         {
             const uint32_t s0Value = slot << 4;
-            rate = call.read<uint32_t>(kRate);
+            rate = kRate;
             f[21] = rate;
             const uint32_t fVector = call.reg(a3) + s0Value;
-            limit = call.read<uint32_t>(kLimit);
+            limit = kLimit;
             f[20] = limit;
             f[12] = as<Vehicle>(call.reg(a2))->positionWord;
             f[14] = rate;

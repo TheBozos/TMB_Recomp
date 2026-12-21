@@ -227,12 +227,12 @@ TMB_ROUTINE(0x1a9028, "vehicleCheckSMC__7Vehicle", leaf, none)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4
     };
-    constexpr uint32_t kScale = 0x4f9f54, kHard = 0x4f9f58, kThreeQuarters = 0x3f400000;
+    constexpr uint32_t kScale = 0x400ccccd /* 2.2f */, kHard = 0x3f666666 /* 0.9f */, kThreeQuarters = 0x3f400000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t vehicle = call.reg(a0);
     {
-        const uint32_t scale = call.read<uint32_t>(kScale);
+        const uint32_t scale = kScale;
         const uint32_t speedCapBase = as<Vehicle>(vehicle)->speedCapBase;
         speedCapScale = as<Vehicle>(vehicle)->speedCapScale;
         const uint32_t product = bozo::fmul(ctx, speedCapBase, scale);
@@ -248,7 +248,7 @@ TMB_ROUTINE(0x1a9028, "vehicleCheckSMC__7Vehicle", leaf, none)
     if (difficulty >= 2)
     {
         call.leave(v0, difficulty < 3);
-        hard = call.read<uint32_t>(kHard);
+        hard = kHard;
         f[0] = hard;
         if (difficulty < 3)
             f[0] = bozo::fmul(ctx, speedCap, hard);
@@ -566,7 +566,7 @@ TMB_ROUTINE(0x1ad178, "vehicleBringBackRotChange__7VehiclePff", leaf, none)
     {
         at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
-    constexpr uint32_t kQuarter = 0x3e800000, kNearAbove = 0x4fa25c, kNearBelow = 0x4fa260, kRestBelow = 0x4fb4dc;
+    constexpr uint32_t kQuarter = 0x3e800000, kNearAbove = 0x3a83126f /* 0.001f */, kNearBelow = 0xba83126f /* -0.001f */, kRestBelow = 0x4fb4dc;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const uint32_t vehicle = call.reg(a0), rot = call.reg(a1);
@@ -590,7 +590,7 @@ TMB_ROUTINE(0x1ad178, "vehicleBringBackRotChange__7VehiclePff", leaf, none)
     {
         {
             const uint32_t difference = bozo::fsub(ctx, f[1], f[12]);
-            const uint32_t nearAbove = call.read<uint32_t>(kNearAbove);
+            const uint32_t nearAbove = kNearAbove;
             bozo::fcompare(ctx, bozo::ps2f::lt(difference, nearAbove));
             call.write<uint32_t>(rot, difference);
             f[0] = nearAbove;
@@ -602,7 +602,7 @@ TMB_ROUTINE(0x1ad178, "vehicleBringBackRotChange__7VehiclePff", leaf, none)
     }
     {
         const uint32_t sum = bozo::fadd(ctx, f[1], f[12]);
-        const uint32_t nearBelow = call.read<uint32_t>(kNearBelow);
+        const uint32_t nearBelow = kNearBelow;
         bozo::fcompare(ctx, bozo::ps2f::lt(nearBelow, sum));
         call.write<uint32_t>(rot, sum);
         f[0] = nearBelow;
@@ -1082,7 +1082,7 @@ TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
         kFullDrift = 0x1aac08, kAsked = 0x1aaad4
     };
     constexpr uint32_t kMaxRatio = 0x3fa00000, kQuarter = 0x3e800000;
-    constexpr uint32_t kTurnScale = 0x4fa060, kDriftTurn = 0x4fa064, kDriftSum = 0x4fa068, kSlideTurn = 0x4fa06c,
+    constexpr uint32_t kTurnScale = 0x3d4ccccd /* 0.05f */, kDriftTurn = 0x4fa064, kDriftSum = 0x4fa068, kSlideTurn = 0x4fa06c,
                        kSlideSum = 0x4fa070;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1133,7 +1133,7 @@ TMB_ROUTINE(0x1aaaa0, "vehicleShouldBeDrifting__7Vehicle", calls, none)
                 f[3] = f[4];
             {
                 const uint32_t angularStepWord8 = as<Vehicle>(vehicle)->angularStepWord8;
-                const uint32_t turnScale = call.read<uint32_t>(kTurnScale);
+                const uint32_t turnScale = kTurnScale;
                 speedCapBase = as<Vehicle>(vehicle)->speedCapBase;
                 const uint32_t quotient = bozo::fdiv(ctx, angularStepWord8, turnScale);
                 f[0] = quotient;
@@ -1212,7 +1212,7 @@ TMB_ROUTINE(0x1ab2d0, "vehicleSetCsKlod__7Vehicle", calls, none)
         kOverloadScale = 0x1f6b50, kRearViewMode = 0x1fdbb0, kScaled = 0x1ab2e8, kRearViewAsked = 0x1ab31c
     };
     constexpr uint32_t kRiseOver = 0x4fa07c, kRise = 0x4fa080, kRiseSmallOver = 0x4fa084, kRiseSmall = 0x4fa088,
-                       kFall = 0x4fa08c;
+                       kFall = 0x3b03126f /* 0.002f */;
     constexpr uint32_t kOne = 0x3f800000, kFour = 0x40800000, kEight = 0x41000000;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1332,7 +1332,7 @@ TMB_ROUTINE(0x1ab2d0, "vehicleSetCsKlod__7Vehicle", calls, none)
         if (!less(f[2], f[1]))
             return finish();
         {
-            const uint32_t fall = call.read<uint32_t>(kFall);
+            const uint32_t fall = kFall;
             const uint32_t difference = bozo::fsub(ctx, f[1], fall);
             bozo::fcompare(ctx, bozo::ps2f::lt(difference, f[2]));
             as<HierCsPool>(klod - 0x94)->otherViewScale = difference;
@@ -1368,7 +1368,7 @@ TMB_ROUTINE(0x1a9548, "vehicleCheckTraction__7Vehicle", leaf, none)
     {
         v0 = 2, v1 = 3, a0 = 4
     };
-    constexpr uint32_t kSlowSpeed = 0x4f9f5c, kSlipLimit = 0x4f9f60;
+    constexpr uint32_t kSlowSpeed = 0x3f3bbbbc /* 0.733333f */, kSlipLimit = 0x3f3bbbbc /* 0.733333f */;
     constexpr uint64_t kPressed = 0xff00ffull; // the bytes +0x588 and +0x58a
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1420,7 +1420,7 @@ TMB_ROUTINE(0x1a9548, "vehicleCheckTraction__7Vehicle", leaf, none)
             return;
         }
     }
-    slowSpeed = call.read<uint32_t>(kSlowSpeed);
+    slowSpeed = kSlowSpeed;
     f[0] = slowSpeed;
     if (!less(f[2], f[0]))
     {
@@ -1481,7 +1481,7 @@ TMB_ROUTINE(0x1a9548, "vehicleCheckTraction__7Vehicle", leaf, none)
                 f[1] = as<Vehicle>(vehicle)->tractionSlip;
             }
         }
-        f[0] = call.read<uint32_t>(kSlipLimit);
+        f[0] = kSlipLimit;
     }
     const bool slipping = less(f[0], f[1]);
     call.leave(v0, 1);
@@ -1527,7 +1527,7 @@ TMB_ROUTINE(0x1adf68, "tankerTakeHit__7Vehiclei", calls, none)
         kDispatchHit = 0x142d98, kSounded = 0x1adff0, kMeasured = 0x1ae008, kInfo = 0x1ae020, kDirection = 0x1ae07c,
         kDispatched = 0x1ae0ac
     };
-    constexpr uint32_t kSlow = 0x4fa264, kDrop = 0x4fa268, kRangeMode4 = 0x4fa26c, kRange = 0x43e10000,
+    constexpr uint32_t kSlow = 0x3a83126f /* 0.001f */, kDrop = 0xc1063958 /* -8.389f */, kRangeMode4 = 0x43d48000 /* 425f */, kRange = 0x43e10000,
                        kFifty = 0x42480000, kTimer = 0x8ca0, kHit = 0x29a;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -1561,9 +1561,9 @@ TMB_ROUTINE(0x1adf68, "tankerTakeHit__7Vehiclei", calls, none)
         call.move(a1, a0);
         call.leave(v0, 0x150560);
         call.leave(a0, game);
-        slow = call.read<uint32_t>(kSlow);
+        slow = kSlow;
         f[0] = slow;
-        bottomZ = call.read<uint32_t>(kDrop);
+        bottomZ = kDrop;
         f[1] = bottomZ;
         call.leave(t0, game + 0x150560);
         as<Vehicle>(tanker)->mass = std::bit_cast<float>(static_cast<uint32_t>(slow));
@@ -1582,7 +1582,7 @@ TMB_ROUTINE(0x1adf68, "tankerTakeHit__7Vehiclei", calls, none)
         call.leave(a0, call.read<uint32_t>(game + 0x1ae650));
         call.leave(s1, tanker + 0x1d0);
         if (call.reg(a0) == 4)
-            f[20] = call.read<uint32_t>(kRangeMode4);
+            f[20] = kRangeMode4;
         call.leave(v0, kTimer);
         as<Vehicle>(tanker)->deathCounter = kTimer;
         call.move(a0, s1);
@@ -1847,7 +1847,7 @@ TMB_ROUTINE(0x1a8228, "vehicleRecomputeDeltas__7Vehicleb", calls, none)
     {
         kAtan2f = 0x213ca0, kUpdateRate = 0x1f6a40, kAngle = 0x1a827c, kRate = 0x1a8284
     };
-    constexpr uint32_t kTurnScale = 0x4f9f48, kTurnBoost = 0x4f9f4c, kOne = 0x3f800000, kSixty = 0x42700000,
+    constexpr uint32_t kTurnScale = 0x3cc83fb7 /* 0.0244444f */, kTurnBoost = 0x3f866666 /* 1.05f */, kOne = 0x3f800000, kSixty = 0x42700000,
                        kFour = 0x40800000, kOneAndQuarter = 0x3fa00000;
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     auto *ctx = call.ctx;
@@ -1866,7 +1866,7 @@ TMB_ROUTINE(0x1a8228, "vehicleRecomputeDeltas__7Vehicleb", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         const uint32_t vehicle = call.arg(0);
-        turnScale = call.read<uint32_t>(kTurnScale);
+        turnScale = kTurnScale;
         call.move(s1, a0);
         self = call.reg(s1);
         call.move(s0, a1);
@@ -1961,7 +1961,7 @@ rate:
             const uint32_t pitchDeadZoneStep = as<Vehicle>(vehicle)->pitchDeadZoneStep;
             const uint32_t product15 = bozo::fmul(ctx, topSpeed, deltaScale);
             const uint32_t product16 = bozo::fmul(ctx, product14, deltaScale);
-            const uint32_t turnBoost = call.read<uint32_t>(kTurnBoost);
+            const uint32_t turnBoost = kTurnBoost;
             const uint32_t product17 = bozo::fmul(ctx, pitchDeadZoneStep, f[3]);
             f[0] = product16;
             f[1] = product15;
@@ -2026,7 +2026,7 @@ TMB_ROUTINE(0x1af338, "vehicleUpdateTurbos__7Vehicle", calls, none)
         kCreateFx = 0x1e67d0, kKillFx = 0x1e70b0, kSetSwitch = 0x1d4ff8, kTurbo = 0x1af398, kCreated = 0x1af400,
         kKilled = 0x1af438, kSwitched = 0x1af460
     };
-    constexpr uint32_t kMinSpeed = 0x4fa2ac, kOne = 0x3f800000, kTurboFx = 0x27, kNone = 0xffffffff;
+    constexpr uint32_t kMinSpeed = 0x3e083127 /* 0.133f */, kOne = 0x3f800000, kTurboFx = 0x27, kNone = 0xffffffff;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t kNoneSaved = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t id = call.reg(s2); // what s2 holds (a resume re-enters here)
@@ -2091,7 +2091,7 @@ turbo:
         {
             turbo2 = as<Vehicle>(vehicle)->turbo;
             f[1] = turbo2;
-            minSpeed = call.read<uint32_t>(kMinSpeed);
+            minSpeed = kMinSpeed;
             f[0] = minSpeed;
             bozo::fcompare(ctx, bozo::ps2f::lt(minSpeed, turbo2));
             on = bozo::fcond(ctx);

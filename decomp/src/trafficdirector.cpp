@@ -337,7 +337,7 @@ TMB_WAITS(0x18cfa0);
 TMB_ROUTINE(0x18d640, "init__15HighwayDirectorP7HighwayP7VehicleT2i", calls, none)
 {
     using namespace drr_r;
-    constexpr uint32_t kDensity = 0x4f94ac, kInitialised = 0x18d66c, kFound = 0x18d680;
+    constexpr uint32_t kDensity = 0x3e051eb8 /* 0.13f */, kInitialised = 0x18d66c, kFound = 0x18d680;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
     switch (call.from)
@@ -345,7 +345,7 @@ TMB_ROUTINE(0x18d640, "init__15HighwayDirectorP7HighwayP7VehicleT2i", calls, non
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         {
-            f[12] = call.read<uint32_t>(kDensity);
+            f[12] = kDensity;
             const uint64_t a2Value = call.reg64(a2);
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a0Value = call.reg64(a0);
@@ -389,7 +389,7 @@ TMB_WAITS(0x18d640);
 TMB_ROUTINE(0x18d6a8, "init__15HighwayDirectorP7HighwayP7VehicleT2T2i", calls, none)
 {
     using namespace drr_r;
-    constexpr uint32_t kDensity = 0x4f94b0;
+    constexpr uint32_t kDensity = 0x3d75c28f /* 0.06f */;
     constexpr uint32_t kInitialised = 0x18d6dc, kFirst = 0x18d6f0, kSecond = 0x18d700, kPopulated = 0x18d714;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -398,7 +398,7 @@ TMB_ROUTINE(0x18d6a8, "init__15HighwayDirectorP7HighwayP7VehicleT2T2i", calls, n
     case 0:
         call.open64(0x40, {{s1, 0x10}, {s2, 0x20}, {s0, 0}, {ra, 0x30}});
         {
-            f[12] = call.read<uint32_t>(kDensity);
+            f[12] = kDensity;
             const uint64_t a2Value = call.reg64(a2);
             const uint64_t a3Value = call.reg64(a3);
             const uint64_t a0Value = call.reg64(a0);
@@ -535,7 +535,7 @@ TMB_ROUTINE(0x18d958, "getRangeFromStart__15HighwayDirectorP8_fvector", calls, f
     using namespace drr_r;
     enum : uint32_t
     {
-        kSubVector = 0x1daf28, kDotProduct = 0x1da710, kFar = 0x4f94b4, kFifty = 0x42480000,
+        kSubVector = 0x1daf28, kDotProduct = 0x1da710, kFar = 0x4e6e6b28 /* 1e+09f */, kFifty = 0x42480000,
         kOffset = 0x18d9a8, kDotted = 0x18d9b4
     };
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
@@ -567,7 +567,7 @@ TMB_ROUTINE(0x18d958, "getRangeFromStart__15HighwayDirectorP8_fvector", calls, f
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (bozo::fcond(ctx))
         {
-            f[0] = call.read<uint32_t>(kFar);
+            f[0] = kFar;
             return call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
         }
         call.move(a0, 29);

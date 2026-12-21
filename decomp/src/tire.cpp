@@ -185,7 +185,7 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
     {
         kCopyVector = 0x1daf88, kDotProduct = 0x1da710, kCopied = 0x18b6e0, kDot = 0x18b764
     };
-    constexpr uint32_t kFrame = 0x50, kSteepest = 0x4f9488;
+    constexpr uint32_t kFrame = 0x50, kSteepest = 0x3f34fdf4 /* 0.707f */;
     uint32_t self = call.reg(s0); // what s0 holds (a resume re-enters here)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
@@ -215,7 +215,7 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
         const uint32_t vehicle = self;
         normalZ = as<VehicleTireIsDrivableSlopeFrame>(call.sp())->normalZ;
         f[1] = normalZ;
-        steepest = call.read<uint32_t>(kSteepest);
+        steepest = kSteepest;
         f[0] = steepest;
         bozo::fcompare(ctx, bozo::ps2f::lt(normalZ, steepest));
         if (!bozo::fcond(ctx))
@@ -380,8 +380,8 @@ TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
     };
     enum : uint32_t
     {
-        kRandf = 0x1dc1d0, kRandom = 0x18b9d4, kTireSize = 0xf0, kKind140 = 0x140, kBase = 0x4f948c,
-        kBase140 = 0x4f9490, kOneAndHalf = 0x3fc00000
+        kRandf = 0x1dc1d0, kRandom = 0x18b9d4, kTireSize = 0xf0, kKind140 = 0x140, kBase = 0x3e4ccccd /* 0.2f */,
+        kBase140 = 0x3dcccccd /* 0.1f */, kOneAndHalf = 0x3fc00000
     };
     uint32_t vehicleSaved = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t vehicle2Saved = call.reg(s1); // what s1 holds (a resume re-enters here)
@@ -414,10 +414,10 @@ TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
             goto deltaZ;
         const uint32_t kind = as<Vehicle>(self)->vehicleKind;
         call.leave(v1, kind);
-        f[12] = call.read<uint32_t>(kBase);
+        f[12] = kBase;
         f[0] = as<Vehicle>(self)->driveForwardWord;
         if (kind == kKind140)
-            f[12] = call.read<uint32_t>(kBase140);
+            f[12] = kBase140;
         call.leave(at, kOneAndHalf);
         f[13] = kOneAndHalf;
         f[0] &= 0x7fffffffu;

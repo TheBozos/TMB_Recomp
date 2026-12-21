@@ -471,7 +471,7 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
         kToA = 0x1cf84c, kToASquared = 0x1cf858, kDirection = 0x1cf880, kNormalized = 0x1cf88c, kAlong = 0x1cf898,
         kToB = 0x1cf8d8, kToBSquared = 0x1cf8e4, kPast = 0x1cf900
     };
-    constexpr uint32_t kHugeRadius = 0x4fa620;
+    constexpr uint32_t kHugeRadius = 0x48742400 /* 250000f */;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto finish = [&](uint32_t result) {
@@ -495,7 +495,7 @@ TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
     case 0:
     {
         call.open64(0xa0, {{s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {ra, 0x70}, {s0, 0x30}});
-        hugeRadius = call.read<uint32_t>(kHugeRadius);
+        hugeRadius = kHugeRadius;
         f[0] = hugeRadius;
         as<HdSphereTest3Frame>(call.sp())->savedF20 = f[20];
         f[20] = f[12];
@@ -3037,7 +3037,7 @@ TMB_ROUTINE(0x1cf7c0, "hdHatSphereTestAsm__FP8_fvectorfT0T0", leaf, none)
     };
     enum : uint32_t
     {
-        kDone = 0x1cf7ec, kSphereTestProgram = 0xab0, kLimit = 0x4fa61c, kCallmsPc = 0x1cf7e0
+        kDone = 0x1cf7ec, kSphereTestProgram = 0xab0, kLimit = 0x48742400 /* 250000f */, kCallmsPc = 0x1cf7e0
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
@@ -3051,7 +3051,7 @@ TMB_ROUTINE(0x1cf7c0, "hdHatSphereTestAsm__FP8_fvectorfT0T0", leaf, none)
     default:
         return;
     }
-    limit = call.read<uint32_t>(kLimit); // 250000.0f
+    limit = kLimit; // 250000.0f
     f[0] = limit;
     bozo::fcompare(ctx, bozo::ps2f::lt(limit, f[12]));
     call.leave(v0, 1);

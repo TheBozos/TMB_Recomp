@@ -533,7 +533,7 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
     {
         kGroupInfo = 0x10a640, kSetFVector = 0x1dc008, kInfo = 0x10a5d4, kSet = 0x10a5ec
     };
-    constexpr uint32_t kLow = 0x4f72ac /* -20000.0 */, kHigh = 0x4f72b0 /* 40000.0 */;
+    constexpr uint32_t kLow = 0xc69c4000 /* -20000f */ /* -20000.0 */, kHigh = 0x471c4000 /* 40000f */ /* 40000.0 */;
     constexpr uint32_t kMinus1000 = 0xc47a0000, k300 = 0x43960000;
     uint32_t attractGroup = call.reg(s0); // what s0 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -547,7 +547,7 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
             return;
         [[fallthrough]];
     case kInfo:
-        low = call.read<uint32_t>(kLow);
+        low = kLow;
         f[12] = low;
         call.move(a0, s0);
         call.leave(at, kMinus1000);
@@ -559,7 +559,7 @@ TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
     case kSet:
     {
         const uint32_t groups = attractGroup;
-        depth = call.read<uint32_t>(kHigh);
+        depth = kHigh;
         f[1] = depth;
         call.leave(v0, 1);
         call.leave(at, k300);

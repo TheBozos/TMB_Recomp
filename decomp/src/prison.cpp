@@ -429,7 +429,7 @@ TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
     uint32_t islandSpeed;
     using namespace drs_prison;
     constexpr uint32_t kLoop = 0x157ab0;
-    constexpr uint32_t kFourThirds = 0x4f8d44, kUnlockX = 0x4f8d48, kUnlockY = 0x4f8d4c, kUnlockZ = 0x4f8d50;
+    constexpr uint32_t kFourThirds = 0x3faaaaab /* 1.33333f */, kUnlockX = 0xc37145a2 /* -241.272f */, kUnlockY = 0x448c424e /* 1122.07f */, kUnlockZ = 0xc309f1ec /* -137.945f */;
     uint32_t *f = call.ctx->fu;
     if (call.from == 0)
     {
@@ -460,15 +460,15 @@ TMB_ROUTINE(0x157a60, "prisonInitBefore__6Prison", calls, none)
     const uint32_t prison = call.reg(v0);
     // type: prison Prison
     // type: a3 PrisonLevelSound
-    islandSpeed = call.read<uint32_t>(kFourThirds);
+    islandSpeed = kFourThirds;
     f[0] = islandSpeed;
-    f[12] = call.read<uint32_t>(kUnlockX);
+    f[12] = kUnlockX;
     call.leave(a0, sym::s_prisonCarUnlock);
     as<Prison>(prison)->islandSpeed = islandSpeed;
     call.leave(a1, 0x120);
-    f[13] = call.read<uint32_t>(kUnlockY);
+    f[13] = kUnlockY;
     call.leave(a2, 0x12c);
-    f[14] = call.read<uint32_t>(kUnlockZ);
+    f[14] = kUnlockZ;
     as<PrisonLevelSound>(call.reg(a3))->islandSpeed = islandSpeed;
     as<Prison>(prison)->state = 0;
     as<Prison>(prison)->innerDoorClock = 0;
@@ -498,8 +498,8 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     };
     constexpr uint32_t kMatrix = 0x4e7770; // 64 bytes, no symbol
     constexpr uint32_t kOne = 0x3f800000;  // 1.0f (lui at)
-    constexpr uint32_t kStarbRow0 = 0x4f8d54, kStarbRow1 = 0x4f8d58, kStarbRow2 = 0x4f8d5c, kFourThirds = 0x4f8d60,
-                       kSixThousand = 0x4f8d64;
+    constexpr uint32_t kStarbRow0 = 0x3f3504f3 /* 0.707107f */, kStarbRow1 = 0xbe77a628 /* -0.241845f */, kStarbRow2 = 0xbf2a1a3f /* -0.664463f */, kFourThirds = 0x3faaaaab /* 1.33333f */,
+                       kSixThousand = 0x45bb8000 /* 6000f */;
     constexpr uint32_t kF20 = 0x90, kF21 = 0x98;
     uint32_t self = call.reg(s1); // what s1 holds (a resume re-enters here)
     uint32_t *f = call.ctx->fu;
@@ -573,11 +573,11 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     case kPortGot:
     {
         const uint32_t frame = call.sp();
-        waveMatrixAt4 = call.read<uint32_t>(kStarbRow0);
+        waveMatrixAt4 = kStarbRow0;
         f[0] = waveMatrixAt4;
-        waveMatrixAt10 = call.read<uint32_t>(kStarbRow1);
+        waveMatrixAt10 = kStarbRow1;
         f[1] = waveMatrixAt10;
-        waveMatrixAt20 = call.read<uint32_t>(kStarbRow2);
+        waveMatrixAt20 = kStarbRow2;
         f[2] = waveMatrixAt20;
         sdata->portPartic_4fbdf4 = call.reg(v0);
         as<PrisonInitForReplayFrame>(frame)->waveMatrixAt4 = waveMatrixAt4;
@@ -600,14 +600,14 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     }
     const uint32_t prison = self;
     // type: prison Prison
-    islandSpeed = call.read<uint32_t>(kFourThirds);
+    islandSpeed = kFourThirds;
     f[0] = islandSpeed;
     const uint32_t first = as<Prison>(prison)->islandNode;
     // type: first hiertranslate
     call.leave(v1, first);
     as<Prison>(prison)->levelSound[0].islandSpeed = islandSpeed;
     as<Prison>(prison)->islandSpeed = islandSpeed;
-    sixThousand = call.read<uint32_t>(kSixThousand);
+    sixThousand = kSixThousand;
     f[1] = sixThousand;
     as<Prison>(prison)->state = 0;
     as<Prison>(prison)->innerDoorClock = 0;

@@ -147,7 +147,7 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
     {
         kBoundFAngle = 0x1bffc8, kWay = 0x1ee2a0, kBounded = 0x1ee360
     };
-    constexpr uint32_t kFrame = 0x40, kHigh = 0x4fa7c8, kLowTo = 0x4fa7cc, kLowFrom = 0x4fa7d0;
+    constexpr uint32_t kFrame = 0x40, kHigh = 0x3fc90fdb /* 1.5708f */, kLowTo = 0xbfc90fdb /* -1.5708f */, kLowFrom = 0xbfc90fdb /* -1.5708f */;
     static constexpr struct
     {
         int reg;
@@ -203,18 +203,18 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
             if (down)
                 f[14] ^= 0x80000000u;
         }
-        high = call.read<uint32_t>(kHigh);
+        high = kHigh;
         f[1] = high;
         bool wrapped = false;
         if (lt(f[1], f[21]))
         {
-            lowTo = call.read<uint32_t>(kLowTo);
+            lowTo = kLowTo;
             f[0] = lowTo;
             wrapped = lt(f[20], f[0]);
         }
         if (!wrapped)
         {
-            lowFrom = call.read<uint32_t>(kLowFrom);
+            lowFrom = kLowFrom;
             f[0] = lowFrom;
             wrapped = lt(f[21], f[0]) && lt(f[1], f[20]);
         }

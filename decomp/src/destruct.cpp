@@ -4667,7 +4667,7 @@ afterIsInteractiveAVehicle3:
         const uint32_t vehicle2 = game75 + vehicleOffset;
         // type: vehicle2 Vehicle
         state2 = as<Vehicle>(vehicle2)->state;
-        const uint32_t healthRead = call.read<uint32_t>(self + 4);
+        const uint32_t healthRead = as<Destructible>(self)->health;
         healthLeft = healthRead;
         hatState = state2;
     }
@@ -4691,10 +4691,10 @@ afterIsInteractiveAVehicle3:
 afterPlayDestructibleSound23:
      goto effectPart71;
 effectPart69:
-    call.leave(v0, call.read<uint32_t>(self + 4));
+    call.leave(v0, as<Destructible>(self)->health);
 effectPart70:
     newHealth = call.reg(v0) + damageAmount;
-    call.write<uint32_t>(self + 4, newHealth);
+    as<Destructible>(self)->health = newHealth;
 effectPart71:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = 0x3f800000u;

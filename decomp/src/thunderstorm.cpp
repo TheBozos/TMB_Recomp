@@ -423,14 +423,14 @@ afterParticleElectricArcPairs:
     shapePhase.setFull(shapeCounter.full() & 0x3ull);
     if (shapePhase.full() != 0)
     {
-        call.leave(a1, call.read<uint32_t>(stormParticle + 0x2d60));
+        call.leave(a1, as<Fx>(stormParticle)->attachAt);
     }
     else
     {
          if (call.callGuest(8, kRand21d228, kAfterRandPairShape)) return;
     afterRandPairShape:
         sdata->LightningStrikeShape = pairShapeRand;
-        call.leave(a1, call.read<uint32_t>(stormParticle + 0x2d60));
+        call.leave(a1, as<Fx>(stormParticle)->attachAt);
     }
     call.leave(a0, call.sp() + offsetof(ThunderstormUpdateFrame, cloudX));
     shapeSeed = sdata->LightningStrikeShape;

@@ -259,10 +259,10 @@ TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
     {
         call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         const uint32_t self = call.reg(a0);
-        call.leave(v0, call.read<uint32_t>(self));
+        call.leave(v0, as<Helicopters>(self)->active);
         if (call.reg64(v0) == 0)
             return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        helisLeft = call.read<uint32_t>(self + 0x930);
+        helisLeft = as<Helicopters>(self)->count;
         heliCursor = self + 0x630;
         helicopter = heliCursor;
         if (helisLeft.full() == 0)

@@ -4325,7 +4325,7 @@ walk:
     if (call.callGuest(8, kGetHeadingToTarget, kHeading, {argIn(a2, as<AttractPed>(self)->currentPoint), argIn64(a0, thisPed.full()), argIn(a1, node + 0x10)})) return;
 heading:
     pointHeading = headingToPoint;
-    f[12] = call.read<uint32_t>(node + 0x68);
+    f[12] = as<HierCsPool>(node)->yaw;
     call.move(a0, s1);
     easeTarget = pointHeading;
     if (call.callGuest(8, kGetRelativeHeading, kOffBy)) return;
@@ -4338,14 +4338,14 @@ offBy:
     if (bozo::fcond(ctx))
     {
         easeRate = 0x3cf5c28fu; // 0.03f
-        f[12] = call.read<uint32_t>(node + 0x68);
+        f[12] = as<HierCsPool>(node)->yaw;
     }
     else
     {
         quarterPi = 0x3f490fdbu; // 0.785398f
         f[0] = quarterPi;
         bozo::fcompare(ctx, bozo::ps2f::lt(headingOff, quarterPi));
-        f[12] = call.read<uint32_t>(node + 0x68);
+        f[12] = as<HierCsPool>(node)->yaw;
         if (bozo::fcond(ctx))
         {
             easeRate = 0x3d4ccccdu; // 0.05f
@@ -4358,8 +4358,8 @@ turn:
     easeEpsilon = 0x38d1b717u; // 0.0001f
      if (call.callGuest(8, kSmoothEasyInAngleTC, kTurned)) return;
 turned:
-    call.write<uint32_t>(node + 0x68, easedYaw);
-    f[12] = call.read<uint32_t>(node + 0x68);
+    as<HierCsPool>(node)->yaw = easedYaw;
+    f[12] = as<HierCsPool>(node)->yaw;
     if (call.callGuest(8, kMathfRotMatrixH, kRotated, {argIn(a0, node + 0x20)})) return;
 rotated:
     c0_436332 = 0x3edf66f3u; // 0.436332f

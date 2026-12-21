@@ -1662,7 +1662,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
             call.leave64(a0, vector);
             call.leave64(s1, selfWide);
         }
-        const uint32_t node = call.read<uint32_t>(self + 0x10);
+        const uint32_t node = as<RigidDebris>(self)->restCount;
         // type: node hierswitch
         call.leave(v0, node);
         as<hierswitch>(node)->selected = 1;
@@ -1680,7 +1680,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
         [[fallthrough]];
     case kSet:
     {
-        const uint32_t node = call.read<uint32_t>(self + 0x10);
+        const uint32_t node = as<RigidDebris>(self)->restCount;
         // type: node hierswitch
         call.leave(a2, node);
         call.leave(v1, 0xfffc0000u);

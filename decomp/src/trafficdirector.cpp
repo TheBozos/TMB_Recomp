@@ -1464,7 +1464,7 @@ TMB_ROUTINE(0x18e4b8, "getSegmentDensityMask__15HighwayDirectorif", calls, none)
     uint32_t *f = ctx->fu;
     uint32_t &invRows = f[1]; // f1, role 3
     uint32_t &densityThreshold = f[20]; // f20
-    const auto lanes = [&] { return call.read<uint32_t>(call.read<uint32_t>(self) + 0x2440); };
+    const auto lanes = [&] { return call.read<uint32_t>(as<HighwayDirector>(self)->highway + 0x2440); };
     uint32_t from = call.from;
     if (from == 0)
     {
@@ -2079,7 +2079,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     uint32_t &projection = f[0]; // f0, role 2
     uint32_t &distanceSquared = f[0]; // f0, role 4,5,6,7
     uint32_t &bestDistance = f[20]; // f20
-    const auto lanes = [&] { return call.read<uint32_t>(call.read<uint32_t>(self) + 0x2440); };
+    const auto lanes = [&] { return call.read<uint32_t>(as<HighwayDirector>(self)->highway + 0x2440); };
     uint32_t from = call.from;
     if (from == 0)
     {
@@ -2691,7 +2691,7 @@ secondState:
     {
         {
             const uint32_t secondHighway2 = call.read<uint32_t>(self + 0x230);
-            call.write<uint32_t>(self + 0x450, 1u);
+            as<TrafficDirector>(self)->secondGateState = 1u;
             call.leave(v0, 1);
             if (call.callGuest(8, kClearRoadblock, kSecondCleared, {argIn(a0, secondHighway2), argIn(a1, 2)})) return;
         }

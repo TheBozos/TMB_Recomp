@@ -4208,7 +4208,7 @@ haveDisplay:
     if (call.callGuest(8, kFontSetColor, kColourSet, {argIn(a0, 0), argIn(a1, 0xba), argIn(a2, 0xb4), argIn(a3, 2)})) return;
 colourSet:
     {
-        const uint32_t vehicle11 = call.read<uint32_t>(self + 0x5e0);
+        const uint32_t vehicle11 = as<Hud>(self)->vehicle;
         skillReticleTimer = as<Vehicle>(vehicle11)->skillReticleTimer;
         call.leave(v1, skillReticleTimer);
         call.leave(a1, vehicle11);
@@ -4256,7 +4256,7 @@ printTimer:
     if (wide(fewerThan3b) == 0)
     {
         {
-            const uint32_t vehicle7 = call.read<uint32_t>(self + 0x5e0);
+            const uint32_t vehicle7 = as<Hud>(self)->vehicle;
             // type: vehicle7 Vehicle
             const uint32_t textBuf = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
             skillReticleTimer2 = as<Vehicle>(vehicle7)->skillReticleTimer;
@@ -4282,7 +4282,7 @@ printTimer:
     if (call.reg64(s0) == 0)
     {
         {
-            const uint32_t vehicle8 = call.read<uint32_t>(self + 0x5e0);
+            const uint32_t vehicle8 = as<Hud>(self)->vehicle;
             // type: vehicle8 Vehicle
             const uint32_t textBuf2 = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
             skillReticleTimer3 = as<Vehicle>(vehicle8)->skillReticleTimer;
@@ -4312,7 +4312,7 @@ printTimer:
             goto notDisplay2;
     }
     {
-        const uint32_t vehicle9 = call.read<uint32_t>(self + 0x5e0);
+        const uint32_t vehicle9 = as<Hud>(self)->vehicle;
         // type: vehicle9 Vehicle
         const uint32_t textBuf3 = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
         skillReticleTimer4 = as<Vehicle>(vehicle9)->skillReticleTimer;
@@ -4342,7 +4342,7 @@ notDisplay2:
             goto printed;
     }
     {
-        const uint32_t vehicle10 = call.read<uint32_t>(self + 0x5e0);
+        const uint32_t vehicle10 = as<Hud>(self)->vehicle;
         const uint32_t textBuf4 = call.sp() + offsetof(HudBuildReticleStuffFrame, aimX);
         // type: vehicle10 Vehicle
         skillReticleTimer5 = as<Vehicle>(vehicle10)->skillReticleTimer;
@@ -10599,8 +10599,8 @@ afterViewGetTrans:
             if (screenMode.full() != 1ull)
                 goto radarOffset;
             f[0] = element<&GameConst::EXCEPTION_TABLE_4f6e14>(thisHud + 0x830);
-            f[1] = call.read<uint32_t>(thisHud + 0x834);
-            f[2] = call.read<uint32_t>(thisHud + 0x838);
+            f[1] = as<Hud>(thisHud)->radarOffsetSplitY;
+            f[2] = as<Hud>(thisHud)->radarOffsetSplitZ;
             goto radarOffsetSet;
         }
     }
@@ -10764,9 +10764,9 @@ storeY:
             call.leave(v0, 1);
             if (screenMode.full() != 1ull)
                 goto weaponOffset;
-            f[0] = call.read<uint32_t>(thisHud + 0x840);
-            f[1] = call.read<uint32_t>(thisHud + 0x844);
-            f[2] = call.read<uint32_t>(thisHud + 0x848);
+            f[0] = as<Hud>(thisHud)->weaponOffsetSplitX;
+            f[1] = as<Hud>(thisHud)->weaponOffsetSplitY;
+            f[2] = as<Hud>(thisHud)->weaponOffsetSplitZ;
             goto weaponOffsetSet;
         }
     }
@@ -10892,7 +10892,7 @@ placeWeapon:
     noPlayers:
         underThreePlayers = static_cast<int64_t>(call.reg64(players)) < 3;
         lockOnWarningAt = thisHud + 0x7e4;
-        call.leave(v0, call.read<uint32_t>(thisHud));
+        call.leave(v0, as<Hud>(thisHud)->active);
     }
 show:
     call.leave(a0, 1);
@@ -10905,7 +10905,7 @@ show:
         inReticle = as<Vehicle>(ownVehicle)->skillTargetInReticle;
         if (inReticle.full() == 0)
             goto bars;
-        specialAim = call.read<uint32_t>(thisHud + 0x5d4);
+        specialAim = as<Hud>(thisHud)->specialAimCs;
         // type: v0 HierCsPool
         as<HierCsPool>(specialAim)->drawMe = call.reg(a0);
     }
@@ -10964,7 +10964,7 @@ afterUpdateWeaponDisplay:
         if (targetVehicle.full() == 0)
             goto marker;
         cameraHigh = 0x150000;
-        playerNumber = call.read<uint32_t>(thisHud + 8);
+        playerNumber = as<Hud>(thisHud)->playerIndex;
         {
             const uint32_t angles = call.sp() + offsetof(HudUpdateHUDPositionFrame, aimAngles);
             const uint32_t cameraBase = call.reg(v0) + 0x150000u;
@@ -11014,9 +11014,9 @@ afterUpdateWeaponDisplay:
             tmb::decomp::lifted::st128(call, aimOffsetAt, &vf[16]);
         gameBase = sdata->game;
         call.move(a2, s4);
-        viewPlayer = call.read<uint32_t>(thisHud + 8);
+        viewPlayer = as<Hud>(thisHud)->playerIndex;
         cameraTable = gameBase + cameraHigh;
-        aimCs = call.read<uint32_t>(thisHud + 0x5d4);
+        aimCs = as<Hud>(thisHud)->specialAimCs;
         {
             const uint32_t cameraOffset2 = viewPlayer << 2;
             const uint32_t cameraAt2 = cameraTable + cameraOffset2;
@@ -11029,9 +11029,9 @@ afterUpdateWeaponDisplay:
         }
     afterAimPlace:
         gameBase = sdata->game;
-        viewPlayer = call.read<uint32_t>(thisHud + 8);
+        viewPlayer = as<Hud>(thisHud)->playerIndex;
         cameraTable = gameBase + cameraHigh;
-        aimCs = call.read<uint32_t>(thisHud + 0x5d4);
+        aimCs = as<Hud>(thisHud)->specialAimCs;
         {
             const uint32_t cameraOffset3 = viewPlayer << 2;
             const uint32_t cameraAt3 = cameraTable + cameraOffset3;
@@ -11093,7 +11093,7 @@ afterMarkerLow:
     call.leave(v1, sdata->game);
 placeMarker:
     cameraPage = 0x150000;
-    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    viewPlayer = as<Hud>(thisHud)->playerIndex;
     {
         const uint32_t cameraBase2 = call.reg(v1) + 0x150000u;
         const uint32_t cameraOffset4 = viewPlayer << 2;
@@ -11121,16 +11121,16 @@ placeMarker:
         bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d324))
         tmb::decomp::lifted::st128(call, aimOffsetAt, &vf[16]);
-    markerCs = call.read<uint32_t>(thisHud + 0x5d8);
+    markerCs = as<Hud>(thisHud)->specialMarkerCs;
     call.leave(a1, call.reg(a1) + 0x10);
     call.move(a2, s4);
     call.leave(a0, markerCs + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMarkerPlace)) return;
 afterMarkerPlace:
     gameBase = sdata->game;
-    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    viewPlayer = as<Hud>(thisHud)->playerIndex;
     cameraTable = gameBase + cameraPage;
-    markerCs = call.read<uint32_t>(thisHud + 0x5d8);
+    markerCs = as<Hud>(thisHud)->specialMarkerCs;
     {
         const uint32_t cameraOffset5 = viewPlayer << 2;
         const uint32_t cameraAt5 = cameraTable + cameraOffset5;
@@ -11142,11 +11142,11 @@ afterMarkerPlace:
         if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix, {argIn(a0, destination2), argIn(a1, cs4Plus32)})) return;
     }
 afterMarkerMatrix:
-    specialMarker = call.read<uint32_t>(thisHud + 0x5d8);
+    specialMarker = as<Hud>(thisHud)->specialMarkerCs;
     call.leave(v0, 1);
     // type: v1 HierCsPool
     as<HierCsPool>(specialMarker)->drawMe = 1u;
-    call.leave(a2, call.read<uint32_t>(thisHud + 0x5e0));
+    call.leave(a2, as<Hud>(thisHud)->vehicle);
 spectre:
     // type: a2 Vehicle
     call.leave(v0, as<Vehicle>(call.reg(a2))->lockedOn);
@@ -11181,7 +11181,7 @@ spectreWarning:
         aimAngleSlot = aimAnglesAt;
         cameraHigh = 0x150000;
     }
-    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    viewPlayer = as<Hud>(thisHud)->playerIndex;
     {
         const uint64_t angles2 = aimAngleSlot.full();
         const uint32_t vehiclePos = call.reg(a2) + 0x1d0;
@@ -11226,9 +11226,9 @@ afterSpectreOffset:
         tmb::decomp::lifted::st128(call, spectreOffset, &vf[16]);
     gameBase = sdata->game;
     call.move(a2, s0);
-    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    viewPlayer = as<Hud>(thisHud)->playerIndex;
     cameraTable = gameBase + cameraHigh;
-    lockOnCs = call.read<uint32_t>(thisHud + 0x5dc);
+    lockOnCs = as<Hud>(thisHud)->spectreLockOnCs;
     {
         const uint32_t cameraOffset7 = viewPlayer << 2;
         const uint32_t cameraAt7 = cameraTable + cameraOffset7;
@@ -11241,9 +11241,9 @@ afterSpectreOffset:
     }
 afterSpectrePlace:
     gameBase = sdata->game;
-    viewPlayer = call.read<uint32_t>(thisHud + 8);
+    viewPlayer = as<Hud>(thisHud)->playerIndex;
     cameraTable = gameBase + cameraHigh;
-    lockOnCs = call.read<uint32_t>(thisHud + 0x5dc);
+    lockOnCs = as<Hud>(thisHud)->spectreLockOnCs;
     {
         const uint32_t cameraOffset8 = viewPlayer << 2;
         const uint32_t cameraAt8 = cameraTable + cameraOffset8;
@@ -11255,7 +11255,7 @@ afterSpectrePlace:
         if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera, {argIn(a0, destination3), argIn(a1, cs7Plus32)})) return;
     }
 afterSpectreCamera:
-    spectreMarker = call.read<uint32_t>(thisHud + 0x5dc);
+    spectreMarker = as<Hud>(thisHud)->spectreLockOnCs;
     {
         const uint64_t lockOnWarning = lockOnWarningAt.full();
         // type: v1 HierCsPool
@@ -11263,7 +11263,7 @@ afterSpectreCamera:
         call.leave(v0, 1);
         call.leave64(a0, lockOnWarning);
     }
-    if (call.callGuest(8, kActivateSpectreLockedOnWarning, kAfterSpectreOn, {argIn(a1, call.read<uint32_t>(thisHud + 0x5e0))})) return;
+    if (call.callGuest(8, kActivateSpectreLockedOnWarning, kAfterSpectreOn, {argIn(a1, as<Hud>(thisHud)->vehicle)})) return;
 afterSpectreOn:
     call.leave64(ra, as<HudUpdateHUDPositionFrame>(call.sp())->savedRa);
     goto restore;
@@ -11583,7 +11583,7 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
         call.leave(v0, 0x240000);
         viewOffset = call.reg(view) << 2;
         radarCsTable = 0x240000u - 0x3ab8; // hudRadarCS
-        call.write<uint32_t>(thisHud, 0);
+        as<Hud>(thisHud)->active = 0;
         {
             const uint32_t radarCsAt = viewOffset + radarCsTable;
             hudRadarCS2 = element<&GameData::hudRadarCS>(radarCsAt);
@@ -11681,12 +11681,12 @@ smallRearKnown2:
             goto fullView;
     }
     call.move(a1, s0);
-    call.write<uint32_t>(thisHud + 4, call.reg(v0));
+    as<Hud>(thisHud)->qwCount = call.reg(v0);
     call.move(a0, self);
     call.move(a2, view);
     if (call.callGuest(8, kBuildRearViewEdge, kRearEdgeBuilt)) return;
 rearEdgeBuilt:
-    call.leave(a1, call.read<uint32_t>(thisHud + 4));
+    call.leave(a1, as<Hud>(thisHud)->qwCount);
     goto endTag;
 fullView:
     call.move(a0, view);
@@ -11752,7 +11752,7 @@ separator4p:
     killsColoured:
         if (call.callGuest(8, kFontDimColor, kKillsDimmed, {argIn(a0, 1)})) return;
     killsDimmed:
-        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+        playerVehicle = as<Hud>(thisHud)->vehicle;
         {
             const uint32_t buffer = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
@@ -11780,7 +11780,7 @@ killsDone:
     }
     if (wide(fourPlayerDmMode) == 1ull)
     {
-        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+        playerVehicle = as<Hud>(thisHud)->vehicle;
         // type: v0 Vehicle
         viewerPlayer = as<Vehicle>(playerVehicle)->playerIndex;
         if (call.callGuest(8, kFontSetDefaultSize, kPositionSized)) return;
@@ -11828,7 +11828,7 @@ killsDone:
     positionFormatted:
         if (call.callGuest(8, kFontSpritePrintXY, kPositionPrinted, {argIn64(a3, textBuffer.full()), argIn(a0, 0), argIn(a1, 0x122), argIn(a2, 7)})) return;
     positionPrinted:
-        call.leave(a1, call.read<uint32_t>(thisHud + 0x5e0));
+        call.leave(a1, as<Hud>(thisHud)->vehicle);
     }
     else
     {
@@ -11886,7 +11886,7 @@ reticle4p:
         call.leave(a1, packetBufPage - 0x39d0);
         if (call.callGuest(8, kBuildReticleStuff, kReticleBuilt4p)) return;
     reticleBuilt4p:
-        call.leave(v1, call.read<uint32_t>(thisHud + 0x5e0));
+        call.leave(v1, as<Hud>(thisHud)->vehicle);
         goto laser4p;
     }
 noReticle4p:
@@ -11923,7 +11923,7 @@ laser4p:
     call.leave64(v0, dead);
     if (dead != 0)
     {
-        call.leave(a1, call.read<uint32_t>(thisHud + 4));
+        call.leave(a1, as<Hud>(thisHud)->qwCount);
         goto endTag;
     }
     call.move(a0, self);
@@ -11964,7 +11964,7 @@ rearLargeKnown:
     call.leave(a1, 0x500000);
     if (rearLarge.full() != 0)
     {
-        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+        playerVehicle = as<Hud>(thisHud)->vehicle;
         call.leave(s0, call.sp() + offsetof(HudUpdateFrame, killsText));
         call.move(a0, s0);
         // type: v0 Vehicle
@@ -11979,7 +11979,7 @@ display0:
     call.leave(v0, 2);
     if (call.reg64(s0) == 0)
     {
-        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+        playerVehicle = as<Hud>(thisHud)->vehicle;
         {
             const uint32_t buffer4 = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
@@ -11993,7 +11993,7 @@ display0:
     killsFormatted0:
         if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted0, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0x219), argIn(a2, 0x96)})) return;
     killsPrinted0:
-        call.leave(a1, call.read<uint32_t>(thisHud + 0x5e0));
+        call.leave(a1, as<Hud>(thisHud)->vehicle);
         goto reticle;
     }
 display2:
@@ -12003,7 +12003,7 @@ display2:
         if (c)
             goto display1;
     }
-    playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+    playerVehicle = as<Hud>(thisHud)->vehicle;
     {
         const uint32_t buffer5 = call.sp() + offsetof(HudUpdateFrame, killsText);
         // type: v0 Vehicle
@@ -12026,7 +12026,7 @@ display1:
         if (c)
             goto display3;
     }
-    playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+    playerVehicle = as<Hud>(thisHud)->vehicle;
     {
         const uint32_t buffer6 = call.sp() + offsetof(HudUpdateFrame, killsText);
         // type: v0 Vehicle
@@ -12040,16 +12040,16 @@ display1:
 killsFormatted1:
     if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted1, {argIn64(a3, call.reg64(s0)), argIn(a0, 1), argIn(a1, 0xe6), argIn(a2, 0xa2)})) return;
 killsPrinted1:
-    call.leave(a1, call.read<uint32_t>(thisHud + 0x5e0));
+    call.leave(a1, as<Hud>(thisHud)->vehicle);
     goto reticle;
 display3:
     if (call.reg64(s0) != call.reg64(v0))
     {
-        call.leave(a1, call.read<uint32_t>(thisHud + 0x5e0));
+        call.leave(a1, as<Hud>(thisHud)->vehicle);
     }
     else
     {
-        playerVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+        playerVehicle = as<Hud>(thisHud)->vehicle;
         {
             const uint32_t buffer7 = call.sp() + offsetof(HudUpdateFrame, killsText);
             // type: v0 Vehicle
@@ -12067,7 +12067,7 @@ display3:
     killsPrinted3:
         if (call.callGuest(8, kFontSetDefaultSize, kKillsDone3, {argIn(a0, 1)})) return;
     killsDone3:
-        reticleVehicle = call.read<uint32_t>(thisHud + 0x5e0);
+        reticleVehicle = as<Hud>(thisHud)->vehicle;
     // type: a1 Vehicle
     }
 reticle:
@@ -12107,7 +12107,7 @@ reticleCheck:
         call.leave(a1, packetBufPage - 0x39d0);
         if (call.callGuest(8, kBuildReticleStuff, kReticleBuilt)) return;
     reticleBuilt:
-        call.leave(v1, call.read<uint32_t>(thisHud + 0x5e0));
+        call.leave(v1, as<Hud>(thisHud)->vehicle);
         goto laser;
     }
 resetReticle:
@@ -12160,7 +12160,7 @@ separatorBuilt:
         if (call.callGuest(8, kPrintf, kOverflowReported, {argIn(a0, 0x4e6e40u)})) return;
     }
 overflowReported:
-    call.leave(a1, call.read<uint32_t>(thisHud + 4));
+    call.leave(a1, as<Hud>(thisHud)->qwCount);
 endTag:
     call.leave(v0, 0x70000000);
 endTagReady:

@@ -522,10 +522,10 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
         call.leave(sp, call.sp() + 0x50);
         return;
     }
-    call.leave(v0, call.read<uint32_t>(self + 8));
+    call.leave(v0, as<Blimp>(self)->dying);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(self + 0x34));
+        call.leave(v0, as<Blimp>(self)->pathPoint);
     }
     else
     {
@@ -560,7 +560,7 @@ afterAtan2f:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1, {argIn(a0, call.sp() + offsetof(BlimpUpdateBlimpFrame, targetHeading))})) return;
 afterBoundFAngle1:
     {
-        const uint32_t hierCsPool2 = call.read<uint32_t>(self + 0x30);
+        const uint32_t hierCsPool2 = as<Blimp>(self)->cs;
         const uint32_t angle = call.sp() + offsetof(BlimpUpdateBlimpFrame, headingDelta);
         {
             const uint32_t targetHeading2 = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
@@ -592,7 +592,7 @@ afterBoundFAngle2:
         f[12] = call.read<uint32_t>(self + 0x18);
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
     afterSmoothEasyIn1:
-        blimpCs = call.read<uint32_t>(self + 0x30);
+        blimpCs = as<Blimp>(self)->cs;
         {
             call.write<uint32_t>(self + 0x18, easedTurnRate);
              // type: a0 HierCsPool
@@ -603,7 +603,7 @@ afterBoundFAngle2:
         }
         goto boundAngle;
     }
-    csForYaw = call.read<uint32_t>(self + 0x30);
+    csForYaw = as<Blimp>(self)->cs;
     f[13] = as<BlimpUpdateBlimpFrame>(call.sp())->targetHeading;
     easeRate = 0x3c23d70au; // 0.01f
     easeMinStep = 0x3a83126fu; // 0.001f
@@ -611,14 +611,14 @@ afterBoundFAngle2:
     f[12] = as<HierCsPool>(csForYaw)->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
-    blimpCs = call.read<uint32_t>(self + 0x30);
+    blimpCs = as<Blimp>(self)->cs;
     // type: a0 HierCsPool
     as<HierCsPool>(blimpCs)->yaw = easedYaw;
 boundAngle:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3, {argIn(a0, blimpCs + 0x68)})) return;
 afterBoundFAngle3:
     {
-        const uint32_t csRecord = call.read<uint32_t>(self + 0x30);
+        const uint32_t csRecord = as<Blimp>(self)->cs;
         const uint32_t angles2 = csRecord + 0x60;
         const uint32_t angles = csRecord + 0x20;
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH, {argIn(a0, angles), argIn(a1, angles2)})) return;
@@ -635,14 +635,14 @@ afterMathfRotMatrixRPH:
         f[13] = 0x3f800000u;
         easeRate = 0x3ba3d70au; // 0.005f
         easeMinStep = 0x3a83126fu; // 0.001f
-        f[12] = call.read<uint32_t>(self + 0x24);
+        f[12] = as<Blimp>(self)->speed;
         if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
     afterSmoothEasyIn2:
-        call.write<uint32_t>(self + 0x24, easedSpeed);
+        as<Blimp>(self)->speed = easedSpeed;
     }
     else
     {
-        f[12] = call.read<uint32_t>(self + 0x24);
+        f[12] = as<Blimp>(self)->speed;
         if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
     afterFptodp:
         {
@@ -657,14 +657,14 @@ afterMathfRotMatrixRPH:
         call.leave(at, 0x3f000000); // 0.5f
         f[1] = 0x3f000000u;
         bozo::fcompare(ctx, bozo::ps2f::lt(slowedSpeed, 0x3f000000u));
-        call.write<uint32_t>(self + 0x24, slowedSpeed);
+        as<Blimp>(self)->speed = slowedSpeed;
         if (bozo::fcond(ctx))
         {
-            call.write<uint32_t>(self + 0x24, 0x3f000000u);
+            as<Blimp>(self)->speed = 0x3f000000u;
         }
     }
     {
-        const uint32_t csRecord2 = call.read<uint32_t>(self + 0x30);
+        const uint32_t csRecord2 = as<Blimp>(self)->cs;
         const uint32_t vector = self + 0x20;
         const uint64_t out = call.reg64(sp);
         const uint32_t matrix = csRecord2 + 0x20;
@@ -672,15 +672,15 @@ afterMathfRotMatrixRPH:
     }
 afterTransform:
     {
-        const uint32_t csRecord3 = call.read<uint32_t>(self + 0x30);
+        const uint32_t csRecord3 = as<Blimp>(self)->cs;
         const uint64_t rhs = call.reg64(sp);
         const uint32_t csPosition = csRecord3 + 0x10;
         if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector, {argIn(a0, csPosition), argIn(a1, csPosition), argIn64(a2, rhs)})) return;
     }
 afterMathfAddVector:
     {
-        const uint32_t pointIndex = call.read<uint32_t>(self + 0x34);
-        const uint32_t csRecord4 = call.read<uint32_t>(self + 0x30);
+        const uint32_t pointIndex = as<Blimp>(self)->pathPoint;
+        const uint32_t csRecord4 = as<Blimp>(self)->cs;
         const uint32_t pointOffset2 = pointIndex << 4;
         const uint32_t targetOffset = pointOffset2 + 0x40;
         const uint32_t origin = csRecord4 + 0x10;
@@ -694,25 +694,25 @@ afterMathfManhatDist:
     if (bozo::fcond(ctx))
     {
         {
-            const uint32_t pointIndex2 = call.read<uint32_t>(self + 0x34);
+            const uint32_t pointIndex2 = as<Blimp>(self)->pathPoint;
             const uint32_t nextPoint = pointIndex2 + 1;
             below5 = static_cast<int64_t>(wide(nextPoint)) < 5;
-            call.write<uint32_t>(self + 0x34, nextPoint);
+            as<Blimp>(self)->pathPoint = nextPoint;
             call.leave(v0, nextPoint);
             call.leave(v1, below5);
         }
         if (wide(below5) != 0)
             goto reparent;
         call.leave(v0, 1);
-        call.write<uint32_t>(self + 0x34, 1u);
+        as<Blimp>(self)->pathPoint = 1u;
     }
 reparent:
-    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, call.read<uint32_t>(self + 0x30))})) return;
+    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid, {argIn(a0, as<Blimp>(self)->cs)})) return;
 afterHdReparentCsGrid:
     {
-        const uint32_t csRecord5 = call.read<uint32_t>(self + 0x30);
+        const uint32_t csRecord5 = as<Blimp>(self)->cs;
         const uint32_t blimpSound = self + 0x9c;
-        const uint32_t gone = call.read<uint32_t>(self + 8);
+        const uint32_t gone = as<Blimp>(self)->dying;
         const uint32_t where = csRecord5 + 0x10;
         if (call.callGuest(8, kUpdateBlimpSound, kAfterUpdateBlimpSound, {argIn(a0, blimpSound), argIn(a1, where), argIn(a2, gone)})) return;
     }

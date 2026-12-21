@@ -443,7 +443,7 @@ TMB_ROUTINE(0x1bea20, "findCurrentKeyframe__FP12_animchannelffPUs", calls, v0)
     }
 
     {
-        const uint32_t currentKey = call.read<uint16_t>(current);
+        const uint32_t currentKey = as<AnimKeyCursor>(current)->key;
         const uint32_t keyframeStride = kKeyframe;
         const uint32_t keysAt = call.arg(0) + 8;
         const uint32_t nextKey = currentKey + 1;
@@ -5094,7 +5094,7 @@ checkPercent:
         call.move(a0, sp);
         flags2 = as<animControlNode>(outgoingNode)->flags;
         call.leave(v0, flags2);
-        channelBase = call.read<uint32_t>(charInstance + 0x10);
+        channelBase = as<animCharInstance>(charInstance)->controlNodes;
         percentFrames = flags2 >> 18;
         channelOffset.setFull(bozo::mult(ctx->hi, ctx->lo, percentFrames, call.reg(v1)));
         as<AnimationProcessActiveTreeFrame>(call.sp())->percentFrameCount = percentFrames;
@@ -5208,7 +5208,7 @@ blending:
         channelCount4 = as<AnimTable>(blendStack18)->channelCount;
         call.leave(v0, channelCount4);
         fromOutputBlock = animTransitionNode + 4;
-        instanceOut = call.read<uint32_t>(charInstance + 0xc);
+        instanceOut = as<animCharInstance>(charInstance)->matrices;
         {
             const uint64_t channelCountWide = wide(channelCount4);
             as<AnimTransitionNode>(animTransitionNode)->outValues = blendStack19;
@@ -5298,7 +5298,7 @@ toChild:
             call.leave(a0, call.read<uint32_t>(treeNode + 0x14));
             goto recurse;
         }
-        instanceTable = call.read<uint32_t>(charInstance + 0x20);
+        instanceTable = as<animCharInstance>(charInstance)->animTable;
         // type: a0 AnimTable
         blendStackRecord = blendStackPage - 0x5960;
         // type: a3 GameData 0x2559a0
@@ -5308,7 +5308,7 @@ toChild:
         channelCount5 = as<AnimTable>(instanceTable)->channelCount;
         call.leave(v0, channelCount5);
         toOutputBlock = animTransitionNode + 4;
-        instanceOut = call.read<uint32_t>(charInstance + 0xc);
+        instanceOut = as<animCharInstance>(charInstance)->matrices;
         {
             const uint64_t channelCountWide2 = wide(channelCount5);
             as<animControlNode>(animTransitionNode)->animation = blendStack20;
@@ -5552,7 +5552,7 @@ finishTo:
             goto finishRecurse;
         }
         // type: t2 AnimTransitionNode
-        instanceTable = call.read<uint32_t>(charInstance + 0x20);
+        instanceTable = as<animCharInstance>(charInstance)->animTable;
         // type: a0 AnimTable
         blendStackRecord = blendStackPage - 0x5960;
         // type: a3 GameData 0x2559a0
@@ -5561,7 +5561,7 @@ finishTo:
         call.leave(a2, 0xfffffffc);
         channelCount7 = as<AnimTable>(instanceTable)->channelCount;
         call.leave(v0, channelCount7);
-        instanceOut = call.read<uint32_t>(charInstance + 0xc);
+        instanceOut = as<animCharInstance>(charInstance)->matrices;
         {
             const uint64_t channelCountWide3 = wide(channelCount7);
             as<AnimTransitionNode>(childLink)->outValues = blendStack21;

@@ -9920,7 +9920,7 @@ fodderFrames:
     if (call.reg64(a0) != 1ull)
         goto restore;
     {
-        const uint32_t hierCsPool2 = call.read<uint32_t>(self + 0x2018);
+        const uint32_t hierCsPool2 = as<Vehicle>(self)->cs;
         // type: hierCsPool2 HierCsPool
         const uint64_t fxPosition = call.reg64(sp);
         {
@@ -9944,7 +9944,7 @@ fodderFrames:
     }
 fodderFx1:
     {
-        const uint32_t model = call.read<uint32_t>(self + 0x2018);
+        const uint32_t model = as<Vehicle>(self)->cs;
         f[13] = f[20];
         f[12] = 0x40800000u;
         const uint32_t modelPosition = model + 0x10;
@@ -9953,7 +9953,7 @@ fodderFx1:
     }
 fodderFx2:
     {
-        const uint32_t model2 = call.read<uint32_t>(self + 0x2018);
+        const uint32_t model2 = as<Vehicle>(self)->cs;
         const uint32_t game3 = sdata->game;
         const uint32_t where2 = model2 + 0x10;
         const uint32_t debrisPlayer2 = game3 + 0x1b37b0u;
@@ -9962,14 +9962,14 @@ fodderFx2:
     }
 fodderDebrisPlayed:
     {
-        const uint32_t model3 = call.read<uint32_t>(self + 0x2018);
+        const uint32_t model3 = as<Vehicle>(self)->cs;
         const uint32_t vehicleSound = self + 0x2b20;
         const uint32_t where3 = model3 + 0x10;
         if (call.callGuest(8, kPlayFodderCarDiesScreamSound, kFodderScreamed, {argIn(a0, vehicleSound), argIn(a1, where3)})) return;
     }
 fodderScreamed:
     {
-        const uint32_t model4 = call.read<uint32_t>(self + 0x2018);
+        const uint32_t model4 = as<Vehicle>(self)->cs;
         const uint32_t modelPosition2 = model4 + 0x10;
         call.leave(a0, 0);
         call.leave(a1, 0x11);
@@ -20981,7 +20981,7 @@ saveRest:
         driveMatrixAt = car + 0x190;
         if (bozo::fcond(ctx))
             goto attachment;
-        f[12] = call.read<uint32_t>(car + 0x1a8);
+        f[12] = as<Vehicle>(car)->driveForwardWord8;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[20]));
         if (bozo::fcond(ctx))
         {
@@ -20997,7 +20997,7 @@ saveRest:
         as<Vehicle>(car)->speed = scaledSpeed;
         if (call.callGuest(8, kMathfRotationFromVector, kAfterDriveAngles)) return;
     afterDriveAngles:
-        call.write<uint32_t>(car + 0x220, f[20]);
+        as<Vehicle>(car)->driveAnglesWord = f[20];
         call.move(a0, driveMatrix);
         call.move(a1, driveAngles);
         if (call.callGuest(8, kMathfRotMatrixRPH, kAfterDriveMatrix)) return;
@@ -21339,7 +21339,7 @@ lights:
         call.leave(a0, as<Vehicle>(car)->headlightSwitch);
         if (call.reg64(a0) == 0)
         {
-            call.leave(a0, call.read<uint32_t>(car + 0x2030));
+            call.leave(a0, as<Vehicle>(car)->headlightSwitch2);
         }
         else
         {
@@ -21442,7 +21442,7 @@ lights:
 lightsOff:
     if (call.reg64(a0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(car + 0x2030));
+        call.leave(a0, as<Vehicle>(car)->headlightSwitch2);
     }
     else
     {

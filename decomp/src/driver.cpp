@@ -5642,7 +5642,7 @@ afterBoundFAngle:
     bestAngle4 = bestAngle3 & 0x7FFFFFFFu;
     f[0] = bestAngle4;
     as<DriverDriverGetPointInFrontOfVehicleFrame>(call.sp())->bestAngle = bestAngle4;
-    call.leave(v0, call.read<int8_t>(currentPoint + 0x1e));
+    call.leave(v0, as<AttractPoint>(currentPoint)->linkCount);
     call.leave(a3, call.read<uint8_t>(currentPoint + 0x1e));
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto L_12816c;
@@ -5655,7 +5655,7 @@ loop1:
         // type: attractorPoints6 AttractorPoints
         const uint32_t linkAt = linkTable + call.reg(v0);
         // type: linkAt AttractPoint 0x10
-        baseGroup = call.read<int8_t>(currentPoint + 0x1d);
+        baseGroup = as<AttractPoint>(currentPoint)->group;
         const uint32_t links = element<&AttractPoint::links>(linkAt);
         const uint32_t attractPoints3 = fieldAt<&TheGame::attractPoints>(attractorPoints6);
         const uint32_t linkOffset = links << 5;

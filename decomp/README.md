@@ -429,6 +429,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | angle constants | locals named after a float value that is an angle or a unit factor renamed (`c3_14159` -> `piRadians`, `c0_785398` -> `quarterPi`, `c0_523599` -> `rad30`, `c0_0244444` -> `mphToFrameSpeed` (1 mph in feet per 60 Hz frame), `c40_9091` -> `frameSpeedToMph`): 188 | v110 |
 | roles, second look (agents) | register roles read twice or more and left unnamed by the first pass, named where the meaning is now clear (loop cursors, game/shell bases, callee results, easing rates): saved 109, temporaries 392, floats 135 (v111); temporaries 425 more (v112) | v111 |
 | roles, second look (agents) | the last temporaries batches: 425 roles | v112 |
+| base fields | raw `call.read<T>(base + off)` / `call.write` through a local the routine already reads as one record type (or `self` in a method of the class) -> `as<Class>(base)->field` where a compile check proved the offset and the exact type (`basefields.py`): 184 lines | v113 |
 
 ## Done
 

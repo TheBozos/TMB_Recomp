@@ -223,7 +223,7 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         }
         const uint32_t entry = topEntrySaved;
         {
-            const uint32_t hierNodeSlot = call.read<uint32_t>(entry + 0x20);
+            const uint32_t hierNodeSlot = as<HdStack>(entry)->nodes;
             const uint64_t topEntryFrom = topEntryAt.full();
             const uint32_t node = as<HierNodeSlot>(hierNodeSlot)->node;
             // type: a3 HierHeadRef

@@ -496,10 +496,10 @@ haveDef:
         call.leave(a2, 0xe);
         call.leave64(t0, gifTag);
     }
-    call.write<uint64_t>(fb0Cursor + 0x10, gifTag);
-    call.write<uint64_t>(fb0Cursor + 0x18, 0xeull);
+    as<Fb1Packet>(fb0Cursor)->gifTag = gifTag;
+    as<Fb1Packet>(fb0Cursor)->gifRegs = 0xeull;
     framePixels.setFull(bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
-    call.write<uint32_t>(fb0Cursor, dmaTag);
+    as<Fb1Packet>(fb0Cursor)->dmaTagWord = dmaTag;
     {
         tex0Format = 0xea81ull << 20;
         alphaHigh = as<MotionBlurAAInitFrame>(call.sp())->alphaHigh;
@@ -553,7 +553,7 @@ haveDef:
         call.leave64(t1, tex1Reg2);
         call.leave(s2, 0x42);
     }
-    call.write<uint64_t>(fb0Cursor + 0x28, 6ull);
+    as<Fb1Packet>(fb0Cursor)->tex0Reg = 6ull;
     {
         const uint64_t tex1High = 0x80ull << 32;
         tex1Reg = tex1High | 0x80ull;
@@ -561,7 +561,7 @@ haveDef:
         call.leave(v1, bufferWidth2Pages);
         call.leave64(s3, tex1Reg);
     }
-    call.write<uint64_t>(fb0Cursor + 0x30, 0x60ull);
+    as<Fb1Packet>(fb0Cursor)->tex1 = 0x60ull;
     tbwBits.setFull(wide(bufferWidth2Pages) & 0x3full);
     as<Fb1Packet>(fb0Cursor + 0x10)->tex0Reg = 0x14ull;
     tbwBits.setFull(tbwBits.full() << 14);
@@ -612,16 +612,16 @@ haveDef:
     as<Fb1Packet>(fb1Cursor)->pabe = 0;
     as<Fb1Packet>(fb0Cursor - 0x18)->fbaReg = 0;
     as<Fb1Packet>(fb0Cursor + 0x8)->spriteTag = spriteTag;
-    call.write<uint64_t>(fb0Cursor + 0x78, 0x49ull);
-    call.write<uint64_t>(fb0Cursor + 0x88, 0x4aull);
-    call.write<uint64_t>(fb0Cursor + 0x90, spriteTag2);
+    as<Fb1Packet>(fb0Cursor)->pabeReg = 0x49ull;
+    as<Fb1Packet>(fb0Cursor)->fbaReg = 0x4aull;
+    as<Fb1Packet>(fb0Cursor)->spriteTag = spriteTag2;
     as<Fb1Packet>(fb1Cursor)->spriteRegs = spriteTag;
     as<Fb1Packet>(fb1Cursor)->pabeReg = 0x49ull;
     as<Fb1Packet>(fb1Cursor)->fba = 0;
     as<Fb1Packet>(fb1Cursor)->fbaReg = 0x4aull;
     as<Fb1Packet>(fb1Cursor)->spriteTag = spriteTag2;
     as<Fb1Packet>(fb1Cursor)->colorR = 0x80u;
-    call.write<uint64_t>(fb0Cursor + 0x80, 0);
+    as<Fb1Packet>(fb0Cursor)->fba = 0;
     as<Fb1Packet>(fb0Cursor - 0x14)->uv0V = 0x80u;
     {
         as<MotionBlurPacket>(call.reg(a1) - 0xa0)->colorA = 0x80u;
@@ -667,7 +667,7 @@ haveDef:
         call.leave(v1, widthHalf);
         call.leave(a0, xyz0X);
     }
-    call.write<uint32_t>(fb0Cursor + 0xc0, xyz0X);
+    as<Fb1Packet>(fb0Cursor)->xyz0X = xyz0X;
     as<Fb1Packet>(fb1Cursor)->xyz0X = xyz0X;
     {
         const uint32_t viewOffsetY = std::bit_cast<uint32_t>(as<ViewDefRec>(viewDef + 0x1c)->word);
@@ -696,7 +696,7 @@ haveDef:
         call.leave(v1, highHalf5Fixed);
         call.leave(a0, uvWord);
     }
-    call.write<uint32_t>(fb0Cursor + 0xd0, uvWord);
+    as<Fb1Packet>(fb0Cursor)->uv1U = uvWord;
     {
         const uint32_t highHalf6 = as<ViewDefRec>(viewDef + 0x4)->highHalf;
         const uint32_t highHalf7 = as<ViewDefRec>(viewDef + 0xc)->highHalf;
@@ -707,7 +707,7 @@ haveDef:
         call.leave(v1, uvWord2);
         call.leave(a0, highHalf7Fixed);
     }
-    call.write<uint32_t>(fb0Cursor + 0xd4, uvWord2);
+    as<Fb1Packet>(fb0Cursor)->uv1V = uvWord2;
     {
         const uint32_t highHalf8 = as<ViewDefRec>(viewDef + 0x2)->highHalf;
         const uint32_t offsetX3 = as<ViewportDef>(viewDef)->offsetX;
@@ -739,7 +739,7 @@ haveDef:
         call.leave(v1, width2Half);
         call.leave(a0, xyz1X);
     }
-    call.write<uint32_t>(fb0Cursor + 0xe0, xyz1X);
+    as<Fb1Packet>(fb0Cursor)->xyz1X = xyz1X;
     as<Fb1Packet>(fb1Cursor)->xyz1X = xyz1X;
     {
         const uint32_t highHalf11 = as<ViewDefRec>(viewDef + 0x4)->highHalf;

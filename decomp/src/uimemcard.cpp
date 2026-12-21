@@ -842,9 +842,9 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
     {
         const uint32_t self = uiMemCard;
         {
-            const uint32_t flags = call.read<uint32_t>(self + 0xac) | 3;
+            const uint32_t flags = as<UiMemCard>(self)->flags | 3;
             const uint32_t errorLines = sym::ERROR_PROMPT_958;
-            call.write<uint32_t>(self + 0xac, flags);
+            as<UiMemCard>(self)->flags = flags;
             const uint32_t isTitleLine = static_cast<int64_t>(lineNumber.full()) < 2;
             call.leave(v0, isTitleLine);
             call.leave(v1, 0x480000);
@@ -923,7 +923,7 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
     }
     {
         self = uiMemCard;
-        call.leave(v0, call.read<int32_t>(self + 0x140));
+        call.leave(v0, as<UiMemCard>(self)->backPressed);
         call.leave(v1, 0xffffffffu);
         if (call.reg64(v0) != 0)
         {
@@ -936,7 +936,7 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
                 call.leave(v1, positive);
                 if (!positive)
                     call.leave(v0, 0);
-                call.write<uint32_t>(self + 0xa8, call.reg(v0));
+                as<UiMemCard>(self)->selection = call.reg(v0);
             }
             if (call.callGuest(8, memo_kPrep, kPrepped, {argIn64(a0, memCardUi.full())}))
                 return;
@@ -949,15 +949,15 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
         call.leave(v0, call.read<int32_t>(self + 0x144));
         if (call.reg64(v0) == 0)
         {
-            call.leave(v0, call.read<int32_t>(self + 0x140));
+            call.leave(v0, as<UiMemCard>(self)->backPressed);
             if (call.reg64(v0) == 0)
                 goto done;
         }
         call.leave(v1, call.read<int32_t>(self + 0xd8));
         call.leave(v0, 0xffffffffu);
         if (call.reg64(v1) != 0xffffffffffffffffull)
-            call.write<uint32_t>(self + 0xa8, call.reg(v1));
-        call.write<uint32_t>(self + 0xd0, 0);
+            as<UiMemCard>(self)->selection = call.reg(v1);
+        as<UiMemCard>(self)->cardsListed = 0;
         if (call.callGuest(8, memo_kPrep, kPreppedAgain, {argIn64(a0, memCardUi.full())}))
             return;
     }

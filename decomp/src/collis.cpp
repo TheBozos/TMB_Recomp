@@ -1581,7 +1581,7 @@ TMB_ROUTINE(0x11c318, "collisCar2CarMorph__7Vehicle", calls, none)
     {
         const uint32_t sp = call.sp(), self = vehicle;
         f[1] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushX;
-        boxLength = call.read<uint32_t>(self + 0x3b8);
+        boxLength = as<Vehicle>(self)->bodyWidth;
         call.leave(at, kHalf);
         f[2] = kHalf;
         absPointX &= 0x7fffffffu;
@@ -1596,7 +1596,7 @@ TMB_ROUTINE(0x11c318, "collisCar2CarMorph__7Vehicle", calls, none)
         {
             {
                 const uint32_t pushY = as<VehicleCollisCar2CarMorphFrame>(sp)->pushY;
-                const uint32_t frontLength = call.read<uint32_t>(self + 0x3b0);
+                const uint32_t frontLength = as<Vehicle>(self)->bodyFrontY;
                 const uint32_t pushHeightRatio = bozo::fdiv(ctx, pushY, frontLength);
                 f[0] = frontLength;
                 f[1] = pushY;
@@ -1606,7 +1606,7 @@ TMB_ROUTINE(0x11c318, "collisCar2CarMorph__7Vehicle", calls, none)
         else
         {
             f[0] = as<VehicleCollisCar2CarMorphFrame>(sp)->pushY;
-            lowerHeight = call.read<uint32_t>(self + 0x3b4);
+            lowerHeight = as<Vehicle>(self)->bodyRearY;
             absPointY &= 0x7fffffffu;
             heightRatio = bozo::fdiv(ctx, absPointY, lowerHeight);
         }
@@ -2440,7 +2440,7 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
     case kAveraged:
     {
         const uint32_t sp = call.sp(), self = vehicle;
-        call.leave(v0, call.read<uint32_t>(self + 0x1a50));
+        call.leave(v0, as<Vehicle>(self)->reflectHit);
         if (call.reg64(v0) != 0)
         {
             pushMatrix = sp + offsetof(VehicleCollisReactToCollisionFrame, flatMatrix2);
@@ -2449,7 +2449,7 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
             goto reflected;
         }
         pushMatrix = sp + offsetof(VehicleCollisReactToCollisionFrame, flatMatrix2);
-        call.leave(v0, call.read<uint32_t>(self + 0x1a78));
+        call.leave(v0, as<Vehicle>(self)->strongPushHit);
         f[0] = as<VehicleCollisReactToCollisionFrame>(sp)->normalY;
         if (call.reg64(v0) != 0)
         {
@@ -2468,7 +2468,7 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
                 return;
             goto flat;
         }
-        call.leave(v0, call.read<uint32_t>(self + 0x1a7c));
+        call.leave(v0, as<Vehicle>(self)->weakPushHit);
         call.leave(a0, sp);
         if (call.reg64(v0) == 0)
             return finish();

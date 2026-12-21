@@ -2466,7 +2466,7 @@ gridEntry:
         as<HdCurStack>(curStackAt)->animInst = 0;
         as<HdCurStack>(curStackAt)->nodeFields = nodeFields10;
         // hdMatStack_512770;
-        call.write<uint16_t>(curStackAt + 0x28, 0);
+        as<HdCurStack>(curStackAt)->matrixIndex = 0;
         call.leave64(v0, nodeFields10);
         call.leave(v1, 0x510000);
         if (call.callGuest(8, kMathfUnitMatrix, kStackReset, {argIn(a0, sym::hdMatStack_512770.address), argIn64(a1, 0xfffffffff800ffffull)})) return;
@@ -3590,7 +3590,7 @@ matrixPushed:
         const uint32_t childCountHalf2 = as<hierrotate>(walkNode)->childCountHalf;
         const uint32_t newMatrixIndex = call.read<uint16_t>(sym::hdMatIdx_4fbe6c);
         as<HdTraverseFrame>(call.sp())->nextSibling = firstChild3;
-        call.write<uint16_t>(hdCurStack2Saved + 0x28, newMatrixIndex);
+        as<HdCurStack>(hdCurStack2Saved)->matrixIndex = newMatrixIndex;
         headWords = as<hierrotate>(walkNode)->headWords;
         headTopBits = headWords & topBitsMask;
         childCountHalf2Minus1 = childCountHalf2 - 0x1;
@@ -5154,7 +5154,7 @@ matrixPushed:
         call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbe6c));
         if (!c)
         {
-            call.write<uint16_t>(hdCurStack + 0x28, call.reg(v0));
+            as<HdCurStack>(hdCurStack)->matrixIndex = call.reg(v0);
             goto childrenPushed;
         }
     }
@@ -5166,7 +5166,7 @@ matrixPushed:
         as<HierHeadRef>(hierHeadRef)->head = firstChild;
         childCountMinus1 = childCount - 0x1;
         const uint32_t newMatrixIndex = call.read<uint16_t>(sym::hdMatIdx_4fbe6c);
-        call.write<uint16_t>(hdCurStack + 0x28, newMatrixIndex);
+        as<HdCurStack>(hdCurStack)->matrixIndex = newMatrixIndex;
         headWords = as<animtransform>(nodeKeptSaved)->headWords;
         headTopBits = headWords & topBitsMask;
         call.leave(v0, newMatrixIndex);

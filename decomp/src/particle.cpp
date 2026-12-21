@@ -2299,7 +2299,7 @@ TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, n
     else if (call.from != kCopied)
         return;
     {
-        const uint32_t type = fxSaved, flare = flareAt, colour = call.read<uint32_t>(type + 0x2e5c);
+        const uint32_t type = fxSaved, flare = flareAt, colour = as<Fx>(type)->lightFlags;
         // type: type Fx
         // type: flare LensFlare
         call.leave(a0, colour);
@@ -13991,7 +13991,7 @@ colorRgb:
     call.leave(a0, 0x6c010000);
     goto constants;
 noColors:
-    drawMatrixAt = call.read<uint32_t>(particleType + 0x2d6c);
+    drawMatrixAt = as<Fx>(particleType)->drawMatrix;
     call.leave(a1, call.reg(colorCount) << 4);
     typeLifetime = call.read<uint16_t>((particleType + 0x2e2a));
     call.leave(a0, 0x6c010000);
@@ -14063,7 +14063,7 @@ scale:
     if (drawMatrixAt.full() == 0)
         goto pad;
     quadDestAt.setFull(call.reg64(t0));
-    call.leave(colorCount, call.read<uint32_t>(particleType + 0x2d68));
+    call.leave(colorCount, as<Fx>(particleType)->drawPosition);
     call.leave(a1, quadDestAt + 0x40);
     call.move(a2, t4);
     // type: a2 Matrix4
@@ -14112,7 +14112,7 @@ pad:
     call.leave(v1, padCursor.full() < padEnd.full());
     if (call.reg64(v1) == 0)
     {
-        call.write<uint32_t>(particleType + 0x2e60, padCursor);
+        as<Fx>(particleType)->positions = padCursor;
         goto tail;
     }
 padLoop:
@@ -15144,7 +15144,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
             call.leave(a0, 0x20000);
         }
         as<Fx>(packetCursor - 0x1c)->packet[1].w = static_cast<uint32_t>(oneColorUnpack);
-        call.leave(v0, call.read<uint32_t>(particleType + 0x2e4c));
+        call.leave(v0, as<Fx>(particleType)->colorCount);
         packetCursor = packetCursor + 4;
         if (call.reg64(v0) != 0)
         {
@@ -15567,7 +15567,7 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
         call.leave(v1, colorSequenceMap);
         if (wide(colorCount) != 0)
         {
-            call.leave(v0, call.read<uint32_t>(particleType + 0x2e50));
+            call.leave(v0, as<Fx>(particleType)->colorSequence);
             {
                 const uint32_t sequenceOffset = call.reg(v0) << 2;
                 const uint32_t fx = sequenceOffset + colorSequenceMap;
@@ -15867,7 +15867,7 @@ batch:
     call.leave(v1, packetCursor.full() < call.reg64(a1));
     if (call.reg64(v1) == 0)
     {
-        call.write<uint32_t>(particleType + 0x2e60, packetCursor);
+        as<Fx>(particleType)->positions = packetCursor;
         goto done;
     }
 padLoop:

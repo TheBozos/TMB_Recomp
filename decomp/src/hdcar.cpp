@@ -558,7 +558,7 @@ TMB_ROUTINE(0x1cebe8, "hdAddPt__Ffffi", calls, none)
     }
     case kSet:
     {
-        pointsBase = call.read<uint32_t>(points);
+        pointsBase = as<PtrCell>(points)->value;
         if (call.reg64(s0) != 0)
         {
             {
@@ -586,7 +586,7 @@ TMB_ROUTINE(0x1cebe8, "hdAddPt__Ffffi", calls, none)
         if (wide(printDebug) == 0)
             break;
         {
-            const uint32_t hdCsTestPts = call.read<uint32_t>(points);
+            const uint32_t hdCsTestPts = as<PtrCell>(points)->value;
             // type: hdCsTestPts HdCsTestPts
             const uint32_t format = kOverflow;
             const uint32_t hierCsPool = as<HdCsTestPts>(hdCsTestPts)->cs;
@@ -3152,7 +3152,7 @@ stacked:
         matIdx = call.read<uint16_t>(sym::hdMatIdx);
         if (!c)
         {
-            call.write<uint16_t>(hdCurStack + 0x28, matIdx);
+            as<HdCurStack>(hdCurStack)->matrixIndex = matIdx;
             goto pushed;
         }
     }
@@ -3164,7 +3164,7 @@ stacked:
         as<HierHeadRef>(hierHeadRef)->head = firstChild;
         childCountMinus1 = childCount - 0x1;
         const uint32_t matIdxHalf = call.read<uint16_t>(sym::hdMatIdx);
-        call.write<uint16_t>(hdCurStack + 0x28, matIdxHalf);
+        as<HdCurStack>(hdCurStack)->matrixIndex = matIdxHalf;
         headWords = as<animtransform>(nodeSavedSaved)->headWords;
         surfaceBitsInWord = headWords & surfaceMask;
         call.leave(v0, matIdxHalf);
@@ -5525,7 +5525,7 @@ transform:
     if (surfaceBits != 0)
     {
         element<&Vehicle::hitResults>(hitResult).surface = volumeSurface;
-        volumeWord = call.read<uint32_t>(volume);
+        volumeWord = as<hiercollisionvolume>(volume)->word;
         {
             const uint32_t handleBits = volumeWord >> 7;
             const uint64_t volumeHandle = wide(handleBits) & 0x7ffull;
@@ -7437,7 +7437,7 @@ hit:
         if (call.callGuest(8, kMathfDotProduct, kHitDepth, {argIn64(a0, segmentEnd.full()), argIn64(a1, hitNormalAt.full())})) return;
     hitDepth:
         {
-            f[1] = call.read<uint32_t>(hdCurStack + 0x10);
+            f[1] = as<HdCurStack>(hdCurStack)->pointX;
             const uint64_t hitOffsetOut = hitWorldPoint.full();
             const uint32_t hdResult_4fbe886 = sdata->hdResult_4fbe88;
             const uint64_t lhs2 = hitResultAt.full();
@@ -8108,7 +8108,7 @@ matrixPushed:
         const uint32_t childCountHalf2 = as<hierrotate>(currentNode)->childCountHalf;
         const uint32_t matIdxHalf = call.read<uint16_t>(sym::hdMatIdx);
         as<HdTraverse2Frame>(call.sp())->node = firstChild3;
-        call.write<uint16_t>(hdCurStack2Saved + 0x28, matIdxHalf);
+        as<HdCurStack>(hdCurStack2Saved)->matrixIndex = matIdxHalf;
         headWords = as<hierrotate>(currentNode)->headWords;
         hasSurfaceXform = headWords & surfaceMaskXform;
         const uint32_t childCountHalf2Minus1 = childCountHalf2 - 0x1;
@@ -10120,7 +10120,7 @@ TMB_ROUTINE(0x1c8db0, "hdCarTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult"
     {
         // dummyGroup_53a640;
         sdata->csEpNodeNull_4fb874 = 1u;
-        call.write<uint32_t>(cs, sym::dummyGroup_53a640.address);
+        as<HierCsPool>(cs)->epNode = sym::dummyGroup_53a640.address;
     }
 rootSet:
     {

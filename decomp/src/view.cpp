@@ -1718,7 +1718,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
             negZ = positionZ2 ^ 0x80000000;
             element<&GameData::worldCtx>(cs + 0x20) = worldCtx;
             element<&GameData::worldCtx>(cs + 0x24) = worldCtx2;
-            call.write<uint32_t>(cs + 0x28, negZ);
+            as<HierCsPool>(cs)->m02 = negZ;
         }
         if (call.callGuest(8, kHierSetCameraVehiclePos, kRearPlaced, {argIn(a0, cs + 0x10), argIn64(a1, curView.full())})) return;
     rearPlaced:
@@ -1835,24 +1835,24 @@ haveTrans:
         const uint32_t transXDot = bozo::fadd(ctx, transXPartial, transXTerm3);
         const uint32_t positionZ12 = as<HierCsPool>(vuConstants - 0x10)->positionZ;
         const uint32_t positionX4 = as<HierCsPool>(vuConstants + 0x8)->positionX;
-        const uint32_t viewMatZZ = call.read<uint32_t>(vuConstants + 0x28);
+        const uint32_t viewMatZZ = as<HierCsPool>(vuConstants)->m02;
         const uint32_t transRowX = bozo::fsub(ctx, positionX2, transXDot);
-        const uint32_t viewMatTransZ = call.read<uint32_t>(vuConstants + 0x38);
+        const uint32_t viewMatTransZ = as<HierCsPool>(vuConstants)->m12;
         const uint32_t viewMatXW = call.read<uint32_t>(vuConstants + 0xc);
         const uint32_t viewMatYW = call.read<uint32_t>(vuConstants + 0x1c);
-        call.write<uint32_t>(vuConstants + 0x30, transRowX);
-        const uint32_t viewMatZW = call.read<uint32_t>(vuConstants + 0x2c);
+        as<HierCsPool>(vuConstants)->m10 = transRowX;
+        const uint32_t viewMatZW = as<HierCsPool>(vuConstants)->m03;
         const uint32_t positionX5 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY8 = as<HierCsPool>(viewTrans - 0x10)->positionY;
         const uint32_t transYTerm1 = bozo::fmul(ctx, positionZ11, positionX5);
         const uint32_t positionZ13 = as<HierCsPool>(viewTrans - 0x10)->positionZ;
         const uint32_t transYTerm2 = bozo::fmul(ctx, positionY6, positionY8);
-        const uint32_t viewMatTransW = call.read<uint32_t>(vuConstants + 0x3c);
+        const uint32_t viewMatTransW = as<HierCsPool>(vuConstants)->m13;
         const uint32_t transYTerm3 = bozo::fmul(ctx, positionX3, positionZ13);
         const uint32_t transYPartial = bozo::fadd(ctx, transYTerm1, transYTerm2);
         const uint32_t transYDot = bozo::fadd(ctx, transYPartial, transYTerm3);
         const uint32_t transRowY = bozo::fsub(ctx, positionY7, transYDot);
-        call.write<uint32_t>(vuConstants + 0x34, transRowY);
+        as<HierCsPool>(vuConstants)->m11 = transRowY;
         const uint32_t positionX6 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY9 = as<HierCsPool>(viewTrans - 0x10)->positionY;
         const uint32_t transZTerm1 = bozo::fmul(ctx, positionZ12, positionX6);
@@ -1862,7 +1862,7 @@ haveTrans:
         const uint32_t transZPartial = bozo::fadd(ctx, transZTerm1, transZTerm2);
         const uint32_t transZDot = bozo::fadd(ctx, transZPartial, transZTerm3);
         const uint32_t transRowZ = bozo::fsub(ctx, viewMatTransZ, transZDot);
-        call.write<uint32_t>(vuConstants + 0x38, transRowZ);
+        as<HierCsPool>(vuConstants)->m12 = transRowZ;
         const uint32_t positionX7 = as<HierCsPool>(viewTrans - 0x10)->positionX;
         const uint32_t positionY10 = as<HierCsPool>(viewTrans - 0x10)->positionY;
         const uint32_t transWTerm1 = bozo::fmul(ctx, viewMatXW, positionX7);
@@ -1872,7 +1872,7 @@ haveTrans:
         const uint32_t transWPartial = bozo::fadd(ctx, transWTerm1, transWTerm2);
         const uint32_t transWDot = bozo::fadd(ctx, transWPartial, transWTerm3);
         const uint32_t transRowW = bozo::fsub(ctx, viewMatTransW, transWDot);
-        call.write<uint32_t>(vuConstants + 0x3c, transRowW);
+        as<HierCsPool>(vuConstants)->m13 = transRowW;
         f[0] = positionX7;
         f[1] = positionZ15;
         f[2] = positionY10;

@@ -21500,7 +21500,7 @@ hearseTimer:
         call.leave(v0, 1);
         if (!c)
         {
-            call.write<uint32_t>(launcherSaved + 0x284, 1u);
+            as<Launcher>(launcherSaved)->specialPhase = 1u;
         }
     }
 hearseTimerCheck:
@@ -21511,13 +21511,13 @@ hearseTimerCheck:
         call.leave64(v0, flags488Byte43);
         if (flags488Byte43 != 0)
         {
-            call.write<uint32_t>(launcherSaved + 0x284, 0);
+            as<Launcher>(launcherSaved)->specialPhase = 0;
         }
         else
         {
             if (call.callGuest(8, kDecrementWeaponCount, kHearseDecremented, {argIn(a0, sdata->game), argIn64(a1, thisCar.full()), argIn(a2, 1)})) return;
         hearseDecremented:
-            call.write<uint32_t>(launcherSaved + 0x284, 0);
+            as<Launcher>(launcherSaved)->specialPhase = 0;
         }
     hearseSwitchOff:
         if (call.callGuest(8, kHierSetSwitch, kHearseHierSetSwitch, {argIn(a1, 0), argIn(a0, as<Launcher>(launcherSaved)->u_2f0)})) return;
@@ -22384,7 +22384,7 @@ axleUpdateAxleSpecial:
     }
 axleTerminate:
     call.move(a1, s3);
-    call.write<uint32_t>(launcherSaved + 0x338, 0);
+    as<Launcher>(launcherSaved)->axleSpecialArmed = 0;
     if (call.callGuest(8, kDecrementWeaponCount, kAxleDecremented, {argIn(a2, 1), argIn(a0, sdata->game)})) return;
 axleDecremented:
     if (call.callGuest(8, kTerminateAxleSpecial, kAxleTerminateAxleSpecial, {argIn64(a0, axleSpecial.full())})) return;
@@ -22568,7 +22568,7 @@ semiDone:
     as<Launcher>(launcherSaved)->fireTimer = 0;
     goto exitRestoreRa;
 towTruck:
-    call.leave(v0, call.read<uint32_t>(launcherSaved + 0x284));
+    call.leave(v0, as<Launcher>(launcherSaved)->specialPhase);
     turretAngleX4 = as<Launcher>(launcherSaved)->turretAngleX;
     f[0] = turretAngleX4;
     if (call.reg64(v0) == 0)
@@ -22587,7 +22587,7 @@ towTruck:
         {
             {
                 const uint32_t weaponDelay3 = as<Launcher>(launcherSaved)->weaponDelay[1];
-                call.write<uint32_t>(launcherSaved + 0x284, 1u);
+                as<Launcher>(launcherSaved)->specialPhase = 1u;
                 as<Launcher>(launcherSaved)->fireTimer = weaponDelay3;
                 // towTruckSpecialPos;
                 as<Launcher>(launcherSaved)->turretAngleX = tOW_TRUCK_MAX_PITCH;
@@ -22596,10 +22596,10 @@ towTruck:
                 // towTruckSpecialPos;
                 const uint32_t modelsBase4 = game5 + 0x190c20u;
                 // towTruckSpecialBasePos;
-                call.write<uint64_t>(launcherSaved + 0x620, towPosLow);
+                as<Launcher>(launcherSaved)->launchPointXY = towPosLow;
                 const uint64_t vehicle13 = thisCar.full();
                 const uint64_t towTruckSpecialPos2 = element<&GameData::towTruckSpecialPos>(sym::towTruckSpecialPos.address + 0x8);
-                call.write<uint64_t>(launcherSaved + 0x628, towTruckSpecialPos2);
+                as<Launcher>(launcherSaved)->launchPointZW = towTruckSpecialPos2;
                 const uint64_t towBasePosLow = call.read<uint64_t>(0x240000u - 0x2f70);
                 // towTruckSpecialBasePos;
                 const uint64_t towTruckSpecialBasePos2 = element<&GameData::towTruckSpecialBasePos>(sym::towTruckSpecialBasePos.address + 0x8);
@@ -22969,7 +22969,7 @@ grim:
     }
     if (wide(timerBelow19) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(launcherSaved + 0x9c));
+        call.leave(v0, as<Launcher>(launcherSaved)->grimSpecialFlag);
         {
             const bool c = call.reg64(v0) != 0;
             call.leave(v0, 1);
@@ -22978,7 +22978,7 @@ grim:
         }
         fireBackward3 = as<Launcher>(launcherSaved)->fireBackward;
         call.leave(v1, fireBackward3);
-        call.write<uint32_t>(launcherSaved + 0x9c, call.reg(v0));
+        as<Launcher>(launcherSaved)->grimSpecialFlag = call.reg(v0);
         if (wide(fireBackward3) != 0)
         {
             grimVector = launcherSaved + 0x620;
@@ -23708,7 +23708,7 @@ minionMathfManhatDist3:
     bozo::fcompare(ctx, bozo::ps2f::lt(aimDistance, 0x437a0000u));
     if (!bozo::fcond(ctx))
         goto minionFar;
-    call.leave(v0, call.read<uint32_t>(launcherSaved + 0x284));
+    call.leave(v0, as<Launcher>(launcherSaved)->specialPhase);
     call.leave(a0, launcherSaved + 0x6e0);
     if (call.reg64(v0) == 0)
         goto minionFar;

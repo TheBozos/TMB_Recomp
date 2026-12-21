@@ -2713,7 +2713,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
                 const uint32_t ai = as<Vehicle>(car)->ai;
                 {
                     // type: ai AiRecord
-                    const uint32_t flag618 = call.read<uint32_t>(ai + 0x618);
+                    const uint32_t flag618 = as<AiRecord>(ai)->sniping;
                     candidate = wide(flag618) == 0;
                     call.leave(v0, flag618);
                     call.leave(a2, ai);
@@ -2952,7 +2952,7 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
         const uint32_t ai = as<Vehicle>(vehicle)->ai;
         // type: ai AiRecord
         call.leave(v1, ai);
-        call.leave(v0, call.read<uint32_t>(ai + 0x41c));
+        call.leave(v0, as<AiRecord>(ai)->cruiseZone);
         takenZone.setFull(call.reg64(a2));
         zoneIndex = takenZone;
         if (call.reg64(v0) != 0xffffffffffffffffull)
@@ -3015,7 +3015,7 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
         // type: driver Driver
         call.leave(v1, driver);
         call.leave(a1, 4);
-        call.leave(a0, call.read<uint32_t>(driver + 0x4));
+        call.leave(a0, as<Driver>(driver)->drivingMode);
         as<Driver>(driver)->goalPoint = call.reg(v0);
         as<Driver>(driver)->goalGroup = zone;
         if (call.reg64(a0) == 4ull)

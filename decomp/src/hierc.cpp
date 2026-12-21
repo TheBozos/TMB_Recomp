@@ -536,7 +536,7 @@ TMB_ROUTINE(0x1d4428, "hierClearLocatorListForReplay__Fv", calls, none)
             {
                 const uint32_t wordAt = slotWord;
                 // type: word IntCell
-                const uint32_t wordValue = call.read<uint32_t>(wordAt);
+                const uint32_t wordValue = as<IntCell>(wordAt)->value;
                 const uint32_t movedLocator = ((wordValue >> 18) + 0x1d4c) << 18;
                 const uint32_t movedValue = (wordValue & locatorMask) | movedLocator;
                 as<IntCell>(wordAt)->value = movedValue;
@@ -2380,7 +2380,7 @@ testDone:
 pick:
     if (call.reg64(passed) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(ctrlNode + 8));
+        call.leave(a0, as<hierctrl>(ctrlNode)->failNext);
         goto setNext;
     }
     call.leave(a0, as<hierctrl>(ctrlNode)->passNext);

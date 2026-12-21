@@ -545,7 +545,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
             return leaveFrame();
         }
         const uint32_t p = fvector;
-        const uint64_t zw = call.read<uint64_t>(p + 8), xy = as<FVector>(p)->xy;
+        const uint64_t zw = as<FVector>(p)->zw, xy = as<FVector>(p)->xy;
         call.leave(t0, sp + offsetof(TerrainGetQuickHATFrame, lowerXY));
         call.move(a0, t0);
         as<TerrainGetQuickHATFrame>(sp)->lowerZW = zw;
@@ -3871,7 +3871,7 @@ column:
         goto nextColumn;
 cell:
     {
-        const uint32_t wave = currentWave, grid = call.read<uint32_t>(wave + 0x60);
+        const uint32_t wave = currentWave, grid = as<TerrainWave>(wave)->map;
         // type: wave TerrainWave
         // type: grid terraincontext
         phase = as<TerrainWave>(wave)->phase;

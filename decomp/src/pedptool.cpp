@@ -192,9 +192,9 @@ read:
     groupsToClear = 0x13;
     pedPointFileGroup = groupsToClear;
 clearMissing:
-    call.write<uint8_t>(copyTarget, 0);
+    as<PedAttractSpawn>(copyTarget)->point = 0;
     call.move(a0, s1);
-    call.write<uint8_t>(copyTarget + 1, 0);
+    as<PedAttractSpawn>(copyTarget)->pedType = 0;
     vectorX = zero;
     vectorY = zero;
     vectorZ = zero;
@@ -252,9 +252,9 @@ wrongVersion:
     groupsToClear = 0x13;
     pedPointFileGroup = groupsToClear;
 clearWrong:
-    call.write<uint8_t>(copyTarget, 0);
+    as<PedAttractSpawn>(copyTarget)->point = 0;
     call.move(a0, s1);
-    call.write<uint8_t>(copyTarget + 1, 0);
+    as<PedAttractSpawn>(copyTarget)->pedType = 0;
     vectorX = zero;
     vectorY = zero;
     vectorZ = zero;
@@ -449,7 +449,7 @@ noSpawn:
     groupAt = pedWorldManager + 0x670;
     pedWorldManager = groupAt;
 nextGroup:
-    if (groupsRemaining.full() != 0) { call.leave(v1, call.read<uint8_t>(pedPointFileGroup)); if (call.checkpoint(32, kGroupLoop)) { return; } goto groupLoop; }
+    if (groupsRemaining.full() != 0) { call.leave(v1, as<PedPointFileGroup>(pedPointFileGroup)->pointCount); if (call.checkpoint(32, kGroupLoop)) { return; } goto groupLoop; }
 done:
     call.leave64(ra, as<PedPToolReadPointsFromDiskFrame>(call.sp())->savedRa);
 epilogue:

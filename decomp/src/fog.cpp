@@ -477,7 +477,7 @@ statsReset:
         const uint64_t fogColorCtx2 = gifTagHigh | 0x8001ull;
         element<&GameData::fogColorCtx>(fogColorCtxAt + 0x10) = fogColorCtx2;
         element<&GameData::fogColorCtx>(fogColorCtxAt + 0x18) = 0xeull;
-        element<&GameBss::s_fogVolBlend>(0x500000u + 0x4428) = 0; // s_fogVolBlend
+        element<&GameBss::s_fogVolBlend>(sym::s_fogVolBlend) = 0; // s_fogVolBlend
         const uint64_t savedRa = as<FogInitFrame>(call.sp())->savedRa;
         call.leave64(v0, dmaTagWord);
         call.leave(v1, 0xe);

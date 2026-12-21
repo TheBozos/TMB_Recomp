@@ -4440,7 +4440,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
         call.leave(v1, 0x740000);
         slotEntryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, freeSlot, 0xcu));
         {
-            fxListBase = 0x740000u + 0x2f80;
+            fxListBase = sym::fxList;
             // fxList;
             const uint32_t nextFieldBase = fxListBase + 8;
             fxListEntry3 = slotEntryOffset + nextFieldBase;
@@ -5527,7 +5527,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         call.leave(v1, 0x740000);
         slotEntryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, fxInactiveTop, 0xcu));
         {
-            fxListBase = 0x740000u + 0x2f80;
+            fxListBase = sym::fxList;
             // fxList;
             const uint32_t nextFieldBase = fxListBase + 8;
             nextFieldAt = slotEntryOffset + nextFieldBase;
@@ -6630,12 +6630,12 @@ notFlame:
                 const uint32_t emitterInfo2 = element<&GameData::emitterInfo>(sym::EmitterInfo.address + 0x818);
                 const uint32_t scaledEmitRate = bozo::fmul(ctx, emitterInfo2, speedFactor);
                 as<Fx>(fxSaved - 0x2c90)->emitRate = scaledEmitRate;
-                const uint32_t smokeWind2 = element<&GameData::smokeWind>(0x4c0000u + 0x56f0);
+                const uint32_t smokeWind2 = element<&GameData::smokeWind>(sym::smokeWind);
                  // smokeWind;
                 as<Fx>(particleFx)->windX = std::bit_cast<float>(static_cast<uint32_t>(smokeWind2));
                 const uint32_t smokeWind3 = element<&GameData::smokeWind>(sym::smokeWind.address + 0x4);
                 as<Fx>(particleFx)->windY = std::bit_cast<float>(static_cast<uint32_t>(smokeWind3));
-                const uint32_t copyHighLow = element<&GameData::fieldInfo>(0x4c0000u + 0x6150).copyHighLow;
+                const uint32_t copyHighLow = element<&GameData::fieldInfo>(sym::FieldInfo + 0xa10).copyHighLow;
                  // FieldInfo+0xa18;
                 const uint32_t scaledWindZ = bozo::fmul(ctx, copyHighLow, windFactor);
                 as<Fx>(particleFx)->windZ = std::bit_cast<float>(static_cast<uint32_t>(scaledWindZ));
@@ -7763,7 +7763,7 @@ takeSlot:
     call.leave(v1, 0x740000);
     slotEntryOffset.setFull(bozo::mult(ctx->hi, ctx->lo, fxSlot, call.reg(a0)));
     {
-        fxListBase = 0x740000u + 0x2f80;
+        fxListBase = sym::fxList;
         // fxList;
         const uint32_t nextFieldBase = fxListBase + 8;
         nextFieldAt = slotEntryOffset + nextFieldBase;
@@ -8726,7 +8726,7 @@ oldPosition:
         call.leave(v0, 0x4c0000);
         if (wide(wind) == 0)
         {
-            call.leave(a1, 0x4c0000u + 0x7280);
+            call.leave(a1, sym::NoOffset);
         }
         if (call.callGuest(8, kMathfCopyVector, kOffsetSet, {argIn64(a0, call.reg64(sp))})) return;
     }
@@ -9530,7 +9530,7 @@ TMB_ROUTINE(0x1e78e8, "particleElectricArcOnSphere__FP8_fvectorPA3_fT0fPUiiffiUi
         call.leave(v1, 0x740000);
         call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, inactiveTop, 0xcu));
         {
-            fxListBase = 0x740000u + 0x2f80; // fxList
+            fxListBase = sym::fxList; // fxList
             const uint32_t fxListNextAt = fxListBase + 8;
             const uint32_t fxListEntry2 = call.reg(a3) + fxListNextAt;
             // type: fxListEntry2 FxListEntry 0x8
@@ -9591,7 +9591,7 @@ TMB_ROUTINE(0x1e78e8, "particleElectricArcOnSphere__FP8_fvectorPA3_fT0fPUiiffiUi
             call.leave(a3, fxListEntry);
         }
         arcEffect = call.reg(a1) + call.reg(v1);
-        call.leave(a2, element<&GameBss::maxParticles>(0x680000u + 0x79a8)); // maxParticles+0x18
+        call.leave(a2, element<&GameBss::maxParticles>(sym::maxParticles + 0x18)); // maxParticles+0x18
         call.leave(v1, as<ParticleElectricArcOnSphereFrame>(call.sp())->roundsLeft);
         call.leave64(a0, 0xffffffffffff0000ull | 0xfff0ull);
         call.leave(a1, arcEffect + 0xc);
@@ -13870,7 +13870,7 @@ TMB_ROUTINE(0x1e09b8, "linePacketInit__FP13_ParticleType", calls, none)
     }
     call.move(type, a0);
     {
-        maxParticles2 = element<&GameBss::maxParticles>(0x680000u + 0x7994); // maxParticles+0x4
+        maxParticles2 = element<&GameBss::maxParticles>(sym::maxParticles + 0x4); // maxParticles+0x4
         call.leave(v0, 0xffff0000u);
         call.leave(v1, 0x680000);
         call.leave(a1, maxParticles2);
@@ -14295,7 +14295,7 @@ TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
     call.write<uint32_t>(packetCursor, 0);
     call.leave(v1, 0x680000);
     call.write<uint32_t>(packetCursor + 0xc, static_cast<uint32_t>(directCode));
-    textureInfoTable = 0x680000u + 0x7280; // TextureInfo
+    textureInfoTable = sym::TextureInfo; // TextureInfo
     call.write<uint32_t>(packetCursor + 4, 0);
     call.leave(a0, 0x80000);
     call.write<uint32_t>(packetCursor + 8, 0);
@@ -14360,7 +14360,7 @@ matrixAdded:
     call.leave(a0, 0x680000);
     call.leave(v1, 0x6c020000);
     packetCursor = packetCursor + call.reg(a2);
-    texIdTable = 0x680000u + 0x7dc0; // texId
+    texIdTable = sym::texId; // texId
     call.leave64(v1, 0x6c020000ull | 0x8000ull);
     call.leave(a1, call.reg(a1) << 1);
     call.write<uint32_t>(packetCursor, call.reg(v1));
@@ -14386,7 +14386,7 @@ matrixAdded:
     call.leave(a0, 0x680000);
     as<Fx>(packetCursor - 0x4)->packet[0].y = call.reg(s1);
     call.write<uint32_t>(packetCursor + 4, spritesRemaining);
-    tex0Table = 0x680000u + 0x79c0; // TEX0
+    tex0Table = sym::TEX0; // TEX0
     as<Fx>(packetCursor - 0x2e6c)->capacity = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(a1)));
     call.leave(v1, call.reg(v1) << 3);
     call.write<uint32_t>(packetCursor + 0xc, call.reg(a2));
@@ -14700,7 +14700,7 @@ TMB_ROUTINE(0x1e19d8, "kitePacketInit__FP13_ParticleType", calls, none)
         const uint32_t spaceSign = vuSpace >> 31;
         const uint32_t spaceRounded = vuSpace + spaceSign;
         const uint32_t halfSpace = static_cast<uint32_t>(static_cast<int32_t>(spaceRounded) >> 1);
-        maxParticles2 = element<&GameBss::maxParticles>(0x680000u + 0x79b0); // maxParticles+0x20
+        maxParticles2 = element<&GameBss::maxParticles>(sym::maxParticles + 0x20); // maxParticles+0x20
         batchSpace = halfSpace - 0x1;
         call.leave(v0, 0x680000);
         call.leave(v1, spaceSign);
@@ -15026,7 +15026,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     }
     call.open64(0x60, {{type, 0x10}, {s4, 0x40}, {s3, 0x30}, {header, 0x20}, {cursor, 0}, {ra, 0x50}});
     {
-        maxParticles2 = element<&GameBss::maxParticles>(0x680000u + 0x79a0); // maxParticles+0x10
+        maxParticles2 = element<&GameBss::maxParticles>(sym::maxParticles + 0x10); // maxParticles+0x10
         call.leave(v0, 0x680000);
         call.leave(v1, maxParticles2);
         call.leave(a3, 0xffff0000u);
@@ -15080,7 +15080,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     element<&Fx::packet>(packetCursor).y = 0;
     call.leave(a1, 0x680000);
     element<&Fx::packet>(packetCursor).z = 0;
-    tex0Table = 0x680000u + 0x79c0; // TEX0
+    tex0Table = sym::TEX0; // TEX0
     packetCursor = packetCursor + 0x10;
     as<Fx>(particleType)->velocities = call.reg(v0);
     element<&Fx::packet>(packetCursor).x = 0x8002u;
@@ -15464,7 +15464,7 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
     call.leave(v0, 0x680000);
     call.leave(t1, 0xffff0000);
     call.move(type, a0);
-    particleCapacity = element<&GameBss::maxParticles>(0x680000u + 0x7998); // maxParticles+0x8
+    particleCapacity = element<&GameBss::maxParticles>(sym::maxParticles + 0x8); // maxParticles+0x8
     alignMask.setFull(0xffffffffffff0000ull | 0xfff0ull);
     call.leave(v1, particleType + 0xc);
     {
@@ -16359,7 +16359,7 @@ packet:
     packetCursor = packetCursor + 0x10;
     call.leave(s3, 0xffff0000);
     element<&Fx::packet>(packetCursor).x = call.reg(v1);
-    call.leave(s5, 0x680000u + 0x79c0); // TEX0
+    call.leave(s5, sym::TEX0); // TEX0
     tex0Base = call.reg(s5);
     packetCursor = packetCursor + 4;
     call.leave(v1, 6);

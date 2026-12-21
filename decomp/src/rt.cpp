@@ -351,7 +351,7 @@ afterViewGetNumViews2:
 afterInit:
     {
         const uint32_t game = sdata->game;
-        element<&GameData::gRtReturn>(0x250000u + 0x5b10) = 0; // gRtReturn
+        element<&GameData::gRtReturn>(sym::gRtReturn) = 0; // gRtReturn
         const uint32_t gameHi = game + 0x1b0000u;
         fieldAt<&TheGame::returningToShell>(gameHi + 0x4028) = 0;
         call.leave(v0, gameHi);
@@ -1130,9 +1130,9 @@ TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
     }
     call.leave(v1, 0x250000);
     call.leave(sp, call.sp() - 0x40);
-    gRtReturn = element<&GameData::gRtReturn>(0x250000u + 0x5b10);
+    gRtReturn = element<&GameData::gRtReturn>(sym::gRtReturn);
     call.leave(v0, gRtReturn);
-    rtReturnBase = 0x250000u + 0x5b10; // gRtReturn
+    rtReturnBase = sym::gRtReturn; // gRtReturn
     as<RtTimeToReturnToShellFrame>(call.sp())->savedRa = call.reg64(ra);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS2 = call.reg64(s2);
     as<RtTimeToReturnToShellFrame>(call.sp())->savedS1 = call.reg64(s1);

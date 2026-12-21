@@ -2602,7 +2602,7 @@ matrixRow:
     {
         as<SkidBuffer>(sym::skidBuffer.address)->headerTag0 = 0x44ull;
         as<SkidBuffer>(sym::skidBuffer.address)->headerTag1 = 0x42ull;
-        as<SkidBuffer>(0x440000u + 0x6810)->headerWord = 0; // skidBuffer
+        as<SkidBuffer>(sym::skidBuffer)->headerWord = 0; // skidBuffer
         as<SkidBuffer>(sym::skidBuffer.address)->packetAddress = (sym::skidBuffer.address + 0x90);
         as<SkidBuffer>((sym::skidBuffer.address + 0x90) - 0x90)->dmaRetTagWord1 = 0;
         const uint32_t selfMid2 = selfBase + 0x28000u;

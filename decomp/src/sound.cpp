@@ -8705,7 +8705,7 @@ now:
         call.leave(v0, 0x480000);
         if (static_cast<int64_t>(bounceVolume.full()) > 0)
         {
-            if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kPlayed, {argIn(a3, as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->pan), argIn(a0, element<&GameData::gGeneralBank>(0x480000u + 0x60e0)), argIn(a1, 0x18), argIn(t0, 0), argIn(t1, 0)})) return;
+            if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kPlayed, {argIn(a3, as<TimberDebrisSoundPlayLightPoleBounceSoundFrame>(call.sp())->pan), argIn(a0, element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10)), argIn(a1, 0x18), argIn(t0, 0), argIn(t1, 0)})) return;
         }
     }
 played:
@@ -9217,7 +9217,7 @@ mix:
 mixed:
     {
         const uint32_t volume2 = as<BuildingFallingSoundTerminateBuildingFallingSoundFrame>(call.sp())->volume;
-        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t pan2 = as<BuildingFallingSoundTerminateBuildingFallingSoundFrame>(call.sp())->pan;
         call.leave(v0, 0x480000);
@@ -9523,7 +9523,7 @@ mixed:
 general:
     {
         const uint32_t pan = as<RigidDebrisSoundPlayRigidDebrisSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
+        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10);
         // gGeneralBank+0x10;
         call.leave(v0, 0x480000);
         call.leave(a0, gGeneralBank2);
@@ -10012,7 +10012,7 @@ startPanned:
         {
             const uint32_t overchargeLoopAt = self + 0x24;
             as<LauncherSound>(self)->overchargeLoop = 0xffffffffu;
-            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6130);
+            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks);
             // gSpWeaponBanks;
             const uint64_t savedS2 = as<LauncherSoundUpdateChargerSpecialOverchargeSoundFrame>(call.sp())->savedS2;
             const uint64_t savedS1 = as<LauncherSoundUpdateChargerSpecialOverchargeSoundFrame>(call.sp())->savedS1;
@@ -10047,7 +10047,7 @@ notStart:
         if (call.callGuest(8, kCalcCheapDualMonoMixPan, kEndPanned, {argIn(a0, as<Vehicle>(vehicle)->playerIndex)})) return;
     endPanned:
         {
-            const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6130);
+            const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks);
             // gSpWeaponBanks;
             const uint64_t cheapPan = call.reg64(v0);
             call.leave(v1, 0x480000);
@@ -10465,7 +10465,7 @@ afterCalcDualMonoMixVolPan:
         {
             const uint32_t pan = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->pan;
             as<LauncherSound>(self)->shockwaveA0 = 0xffffffffu;
-            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6164);
+            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x34);
             // gSpWeaponBanks+0x34;
             const uint32_t volume = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->volume;
             const uint32_t data = self + 0x48;
@@ -10488,7 +10488,7 @@ afterCalcDualMonoMixVolPan:
             const uint32_t pan2 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->pan;
             as<LauncherSound>(self)->shockwaveA1 = noHandle;
             const uint64_t callback = soundCallback.full();
-            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
             // gGeneralBank;
             const uint32_t volume2 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->volume;
             const uint32_t data2 = self + 0x4c;
@@ -10507,7 +10507,7 @@ afterCalcDualMonoMixVolPan:
     {
         const uint32_t pan3 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->pan;
         as<LauncherSound>(self)->shockwaveB0 = 0xffffffffu;
-        const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6164);
+        const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x34);
         // gSpWeaponBanks+0x34;
         const uint32_t volume3 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->volume;
         const uint32_t data3 = self + 0x50;
@@ -10530,7 +10530,7 @@ secondWaveStarted:
         const uint32_t pan4 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->pan;
         as<LauncherSound>(self)->shockwaveB1 = noHandle;
         const uint64_t callback2 = soundCallback.full();
-        const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t volume4 = as<LauncherSoundTriggerAxleShockWaveSoundFrame>(call.sp())->volume;
         const uint32_t data4 = self + 0x54;
@@ -12952,7 +12952,7 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
             {
                 {
                     const uint32_t pan = as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->pan;
-                    const uint32_t gGeneralBank = element<&GameData::gGeneralBank>(0x480000u + 0x60d8);
+                    const uint32_t gGeneralBank = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x8);
                     as<HealthStandSound>(self)->chargeLoop = 0xffffffffu;
                     const uint64_t data = healthStandSound.full();
                     call.leave64(v0, 0xffffffffffffffffull);
@@ -12999,7 +12999,7 @@ TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", c
                 {
                     const uint32_t pan3 = as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->pan;
                     const uint32_t volume2 = as<HealthStandSoundUpdateHealthStandSoundFrame>(call.sp())->volume;
-                    const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d8);
+                    const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x8);
                     as<HealthStandSound>(self)->humLoop = 0xffffffffu;
                     const uint32_t data2 = self + 4;
                     call.leave64(v0, 0xffffffffffffffffull);
@@ -18289,7 +18289,7 @@ afterCalcDualMonoMixVolPan:
             {
                 const uint32_t pan = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan;
                 const uint32_t volume = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->volume;
-                const uint32_t gSpWeaponBanks = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6134);
+                const uint32_t gSpWeaponBanks = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x4);
                 as<LauncherSound>(self)->derbyArcLoop = 0xffffffffu;
                 const uint32_t data = self + 0x6c;
                 call.leave64(v0, 0xffffffffffffffffull);
@@ -18326,7 +18326,7 @@ secondEnded:
         {
             const uint32_t pan2 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->pan;
             const uint32_t volume2 = as<LauncherSoundUpdateDerbySpecialSoundFrame>(call.sp())->volume;
-            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6134);
+            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x4);
             as<LauncherSound>(self)->derbyLoop = 0xffffffffu;
             const uint32_t data2 = self + 0x68;
             call.leave64(v0, 0xffffffffffffffffull);
@@ -19174,7 +19174,7 @@ later:
     laterMixed:
         {
             const uint32_t volume4 = as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->volume;
-            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
             // gGeneralBank;
             const uint32_t pan4 = as<PizzaManSoundUpdatePizzaManSoundFrame>(call.sp())->pan;
             call.leave(v0, 0x480000);
@@ -19302,7 +19302,7 @@ firstMixed:
     {
         {
             const uint32_t pan2 = as<BuildingFallingSoundUpdateBuildingFallingSoundFrame>(call.sp())->pan;
-            const uint32_t gGeneralBank = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+            const uint32_t gGeneralBank = element<&GameData::gGeneralBank>(sym::gGeneralBank);
             as<BuildingFallingSound>(self)->building0LoopA = 0xffffffffu;
             const uint64_t data = fallingSound.full();
             call.leave64(v0, 0xffffffffffffffffull);
@@ -19432,7 +19432,7 @@ secondMixed:
     {
         {
             const uint32_t pan4 = as<BuildingFallingSoundUpdateBuildingFallingSoundFrame>(call.sp())->pan;
-            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
             as<BuildingFallingSound>(self)->building1LoopA = 0xffffffffu;
             const uint32_t data3 = self + 8;
             call.leave64(v0, 0xffffffffffffffffull);
@@ -22351,7 +22351,7 @@ TMB_ROUTINE(0x16a408, "updateAnimationSound__14AnimationSound", calls, none)
             call.leave(v0, 0x480000);
             if (static_cast<int64_t>(wide(volume)) > 0)
             {
-                if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kTaxiPlayed, {argIn(a3, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->pan), argIn(a0, element<&GameData::gSpWeaponBanks>(0x480000u + 0x6154)), argIn(a1, 9), argIn(t0, 0), argIn(t1, 0)})) return;
+                if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kTaxiPlayed, {argIn(a3, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->pan), argIn(a0, element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x24)), argIn(a1, 9), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         }
     taxiPlayed:
@@ -22397,7 +22397,7 @@ checkMotoId:
             call.leave(v0, 0x480000);
             if (static_cast<int64_t>(wide(volume2)) > 0)
             {
-                if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kMotoPlayed, {argIn(a3, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->pan), argIn(a0, as<Launcher>(0x480000u + 0x5990)->animSoundAnim0), argIn(a1, 4), argIn(t0, 0), argIn(t1, 0)})) return;
+                if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kMotoPlayed, {argIn(a3, as<AnimationSoundUpdateAnimationSoundFrame>(call.sp())->pan), argIn(a0, as<Launcher>(sym::gSweetToothWeapArtic + 0x30)->animSoundAnim0), argIn(a1, 4), argIn(t0, 0), argIn(t1, 0)})) return;
             }
         }
     motoPlayed:
@@ -23775,7 +23775,7 @@ notFading:
     if (wide(numPlayers) != call.reg64(a0))
         goto checkLevel3;
     {
-        gCurrentId12 = element<&GameData::gCurrentId1>(0x480000u + 0x6170);
+        gCurrentId12 = element<&GameData::gCurrentId1>(sym::gCurrentId1);
         // gCurrentId1;
         call.leave(v0, 0x133d);
         call.leave(v1, 0x1337);
@@ -24525,7 +24525,7 @@ TMB_ROUTINE(0x170670, "playCollisionSound__12VehicleSoundii", calls, none)
         {
             const uint64_t volumeWide2 = volumeWide;
             const uint64_t panWide = call.reg64(s2);
-            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d8);
+            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x8);
             // gGeneralBank+0x8;
             call.leave(v0, 0x480000);
             call.leave(a0, gGeneralBank2);
@@ -25235,7 +25235,7 @@ checkSemi:
             as<VehicleSound>(vehicleSoundSaved)->soundSemiHitStamp = fieldCount;
             const uint64_t volumeWide2 = volumeArg.full();
             const uint64_t panWide2 = panArg.full();
-            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6144);
+            const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x14);
             // gSpWeaponBanks+0x14;
             call.leave(v1, 0x480000);
             call.leave(a0, gSpWeaponBanks2);
@@ -25258,7 +25258,7 @@ collisionPan:
 contact25:
     {
         const uint64_t vol = volumeArg.full();
-        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
+        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10);
         // gGeneralBank+0x10;
         const uint64_t pan = panArg.full();
         call.leave(v0, 0x480000);
@@ -25512,7 +25512,7 @@ moto:
         // type: t3 VehicleSound 0x44
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide3 = bendArg.full();
-        const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25546,7 +25546,7 @@ spectre:
         // type: t3 VehicleSound 0x44
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide6 = bendArg.full();
-        const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25568,7 +25568,7 @@ sweet:
         // type: t3 VehicleSound 0x44
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide8 = bendArg.full();
-        const uint32_t gGeneralBank10 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank10 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25579,7 +25579,7 @@ taxi:
     {
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide9 = bendArg.full();
-        const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25591,7 +25591,7 @@ tow:
         // type: t3 VehicleSound 0x44
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide10 = bendArg.full();
-        const uint32_t gGeneralBank12 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank12 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25602,7 +25602,7 @@ tank:
     {
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide11 = bendArg.full();
-        const uint32_t gGeneralBank13 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank13 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25613,7 +25613,7 @@ dump:
     {
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide12 = bendArg.full();
-        const uint32_t gGeneralBank14 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank14 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25635,7 +25635,7 @@ minion:
         // type: t3 VehicleSound 0x44
         as<VehicleSound>(engineHandleAt - 0x44)->soundEngineLoop = 0xffffffffu;
         const uint64_t pitchBendWide14 = bendArg.full();
-        const uint32_t gGeneralBank16 = element<&GameData::gGeneralBank>(0x480000u + 0x60ec);
+        const uint32_t gGeneralBank16 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x1c);
         // gGeneralBank+0x1c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25905,7 +25905,7 @@ moto:
     {
         as<VehicleSound>(handleSlot - 0x4c)->soundRevLoop = 0xffffffffu;
         const uint64_t handleWide4 = handleSlot.full();
-        const uint32_t gVehicleBanks5 = element<&GameData::gVehicleBanks>(0x480000u + 0x60fc);
+        const uint32_t gVehicleBanks5 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0xc);
         // gVehicleBanks+0xc;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25939,7 +25939,7 @@ spectre:
         // type: a1 VehicleSound 0x4c
         as<VehicleSound>(handleSlot - 0x4c)->soundRevLoop = 0xffffffffu;
         const uint64_t handleWide7 = handleSlot.full();
-        const uint32_t gVehicleBanks8 = element<&GameData::gVehicleBanks>(0x480000u + 0x6108);
+        const uint32_t gVehicleBanks8 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x18);
         // gVehicleBanks+0x18;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25961,7 +25961,7 @@ sweet:
         // type: a1 VehicleSound 0x4c
         as<VehicleSound>(handleSlot - 0x4c)->soundRevLoop = 0xffffffffu;
         const uint64_t handleWide9 = handleSlot.full();
-        const uint32_t gVehicleBanks10 = element<&GameData::gVehicleBanks>(0x480000u + 0x6110);
+        const uint32_t gVehicleBanks10 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x20);
         // gVehicleBanks+0x20;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25973,7 +25973,7 @@ taxi:
         // type: a1 VehicleSound 0x4c
         as<VehicleSound>(handleSlot - 0x4c)->soundRevLoop = 0xffffffffu;
         const uint64_t handleWide10 = handleSlot.full();
-        const uint32_t gVehicleBanks11 = element<&GameData::gVehicleBanks>(0x480000u + 0x6114);
+        const uint32_t gVehicleBanks11 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x24);
         // gVehicleBanks+0x24;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25984,7 +25984,7 @@ tow:
     {
         as<VehicleSound>(handleSlot - 0x4c)->soundRevLoop = 0xffffffffu;
         const uint64_t handleWide11 = handleSlot.full();
-        const uint32_t gVehicleBanks12 = element<&GameData::gVehicleBanks>(0x480000u + 0x6118);
+        const uint32_t gVehicleBanks12 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x28);
         // gVehicleBanks+0x28;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -25996,7 +25996,7 @@ tank:
         // type: a1 VehicleSound 0x4c
         as<VehicleSound>(handleSlot - 0x4c)->soundRevLoop = 0xffffffffu;
         const uint64_t handleWide12 = handleSlot.full();
-        const uint32_t gVehicleBanks13 = element<&GameData::gVehicleBanks>(0x480000u + 0x611c);
+        const uint32_t gVehicleBanks13 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x2c);
         // gVehicleBanks+0x2c;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -26008,7 +26008,7 @@ dump:
         // type: a1 VehicleSound 0x4c
         as<VehicleSound>(handleSlot - 0x4c)->soundRevLoop = 0xffffffffu;
         const uint64_t handleWide13 = handleSlot.full();
-        const uint32_t gVehicleBanks14 = element<&GameData::gVehicleBanks>(0x480000u + 0x6120);
+        const uint32_t gVehicleBanks14 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x30);
         // gVehicleBanks+0x30;
         call.leave64(v0, 0xffffffffffffffffull);
         call.leave(v1, 0x480000);
@@ -26615,7 +26615,7 @@ craneMixed:
     }
     {
         const uint32_t pan = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
+        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc);
         // gGeneralBank+0xc;
         const uint32_t volume = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume;
         call.leave(v0, 0x480000);
@@ -26635,7 +26635,7 @@ craneCue802:
         call.leave(v0, 0x480000);
         if (!c)
         {
-            if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kCraneCueDone, {argIn(a3, as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan), argIn(a0, element<&GameData::gGeneralBank>(0x480000u + 0x60dc)), argIn(a1, 9), argIn(a2, as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume), argIn(t0, 0), argIn(t1, 0)})) return;
+            if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kCraneCueDone, {argIn(a3, as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan), argIn(a0, element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc)), argIn(a1, 9), argIn(a2, as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume), argIn(t0, 0), argIn(t1, 0)})) return;
         }
     }
 craneCueDone:
@@ -26697,7 +26697,7 @@ craneRunningChecked:
         {
             {
                 const uint32_t pan2 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan;
-                const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
+                const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc);
                 as<CarRevealSound>(carRevealSoundSaved)->handle = 0xffffffffu;
                 call.leave64(v0, 0xffffffffffffffffull);
                 call.leave(a0, gGeneralBank3);
@@ -26756,7 +26756,7 @@ notCraneMode:
         {
             {
                 const uint32_t pan3 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan;
-                const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
+                const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc);
                 // gGeneralBank+0xc;
                 const uint32_t volume2 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume;
                 call.leave(v0, 0x480000);
@@ -26842,7 +26842,7 @@ revealRunningChecked:
     {
         {
             const uint32_t pan4 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan;
-            const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
+            const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc);
             // gGeneralBank+0xc;
             const uint32_t volume3 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume;
             call.leave(v0, 0x480000);
@@ -26858,7 +26858,7 @@ startGeneralLoop:
     {
         const uint32_t pan5 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->pan;
         const uint32_t volume4 = as<CarRevealSoundUpdateCarRevealSoundFrame>(call.sp())->volume;
-        const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
+        const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc);
         // gGeneralBank+0xc;
         as<CarRevealSound>(carRevealSoundSaved)->handle = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
@@ -28024,7 +28024,7 @@ TMB_ROUTINE(0x17c3a8, "updateLauncherSound__13LauncherSoundP7Vehicle", calls, no
             {
                 const uint32_t pan = as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->pan;
                 const uint32_t volume = as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->volume;
-                const uint32_t gSpWeaponBanks = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6140);
+                const uint32_t gSpWeaponBanks = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x10);
                 as<Launcher>(self - 0x6e0)->soundGunLoop = 0xffffffffu;
                 const uint32_t data = self + 0x64;
                 call.leave64(v0, 0xffffffffffffffffull);
@@ -28241,7 +28241,7 @@ chargeCheck:
         {
             {
                 const uint32_t volume3 = as<LauncherSoundUpdateLauncherSoundFrame>(call.sp())->volume;
-                const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+                const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
                 // gGeneralBank+0x4;
                 as<LauncherSound>(self)->reticleLoop = 0xffffffffu;
                 const uint32_t data2 = self + 0x14;
@@ -28333,7 +28333,7 @@ chargedCompare:
         if (wide(insideLoop3) != 0)
             goto restore;
         {
-            const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60e4);
+            const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x14);
             // gGeneralBank+0x14;
             as<LauncherSound>(self)->insideLoop = 0xffffffffu;
             const uint32_t data3 = self + 0x18;
@@ -29841,7 +29841,7 @@ weapon25:
 picked25:
     {
         const uint32_t pan = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId = soundPick + 0x18;
         const uint32_t volume = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29858,7 +29858,7 @@ weapon11:
 picked11:
     {
         const uint32_t pan2 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId2 = soundPick + 0x18;
         const uint32_t volume2 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29875,7 +29875,7 @@ weapon12:
 picked12:
     {
         const uint32_t pan3 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId3 = soundPick + 0x18;
         const uint32_t volume3 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29892,7 +29892,7 @@ weapon13:
 picked13:
     {
         const uint32_t pan4 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId4 = soundPick + 0x18;
         const uint32_t volume4 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29907,7 +29907,7 @@ picked13:
 weapon14:
     {
         const uint32_t pan5 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(0x480000u + 0x60e4);
+        const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x14);
         // gGeneralBank+0x14;
         call.leave(v0, 0x480000);
         call.leave(a0, gGeneralBank6);
@@ -29921,7 +29921,7 @@ weapon15:
 picked15:
     {
         const uint32_t pan6 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank7 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank7 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId5 = soundPick + 0x18;
         const uint32_t volume5 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29938,7 +29938,7 @@ weapon23:
 picked23:
     {
         const uint32_t pan7 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId6 = soundPick + 0x2a;
         const uint32_t volume6 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29955,7 +29955,7 @@ weapon17:
 picked17:
     {
         const uint32_t pan8 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank9 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank9 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId7 = soundPick + 0x18;
         const uint32_t volume7 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29972,7 +29972,7 @@ weapon21:
 picked21:
     {
         const uint32_t pan9 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank10 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank10 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId8 = soundPick + 0x2a;
         const uint32_t volume8 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -29989,7 +29989,7 @@ weapon24:
 picked24:
     {
         const uint32_t pan10 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t soundId9 = soundPick + 0x18;
         const uint32_t volume9 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -30007,7 +30007,7 @@ picked26:
     {
         const uint32_t pan11 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
         const uint32_t sound = soundPick + 3;
-        const uint32_t gGeneralBank12 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank12 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t volume10 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
         call.leave(a0, gGeneralBank12);
@@ -30046,7 +30046,7 @@ weapon28To30:
 picked28:
     {
         const uint32_t pan12 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank13 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+        const uint32_t gGeneralBank13 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
         // gGeneralBank;
         const uint32_t sound2 = soundPick + 0x2a;
         const uint32_t volume11 = as<ExplosionSoundPlayWeaponExplosionFrame>(call.sp())->volume;
@@ -30308,7 +30308,7 @@ weapon33:
 weapon2:
     {
         const uint32_t pan2 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         const uint64_t handleIn2 = handleArg.full();
         call.leave(v0, 0x480000);
@@ -30322,7 +30322,7 @@ weapon2:
 weapon3:
     {
         const uint32_t pan3 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         const uint64_t handleIn3 = handleArg.full();
         call.leave(v0, 0x480000);
@@ -30341,7 +30341,7 @@ weapon4Stamped:
 weapon7:
     {
         const uint32_t pan4 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         const uint64_t handleIn4 = handleArg.full();
         call.leave(v0, 0x480000);
@@ -30355,7 +30355,7 @@ weapon7:
 weapon6:
     {
         const uint32_t pan5 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         const uint64_t handleIn5 = handleArg.full();
         call.leave(v0, 0x480000);
@@ -30393,7 +30393,7 @@ weapon11Now:
             as<Vehicle>(vehicle)->launcherSoundSkillStamp = fieldCount;
             const uint32_t pan6 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
             const uint32_t volume = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->volume;
-            const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+            const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
             // gGeneralBank+0x4;
             as<Weapon>(self - 0x13c)->sndSkillShotPlaying = call.reg(s0);
             as<Weapon>(self - 0x13c)->sndPan = pan6;
@@ -30435,7 +30435,7 @@ weapon12Stamped:
     {
         const uint32_t pan7 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
         const uint32_t volume2 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->volume;
-        const uint32_t gGeneralBank7 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank7 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         as<Vehicle>(vehicle)->launcherSoundSkillStamp = fieldCount;
         const uint64_t handleIn7 = handleArg.full();
@@ -30467,7 +30467,7 @@ weapon13:
             {
                 const uint32_t pan8 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
                 const uint32_t playCallback = callbackPage + 0x69d0;
-                const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+                const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
                 // gGeneralBank+0x4;
                 const uint64_t handleIn8 = handleArg.full();
                 call.leave(v0, 0x480000);
@@ -30501,7 +30501,7 @@ weapon13Level:
         {
             {
                 const uint32_t pan9 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-                const uint32_t gGeneralBank9 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+                const uint32_t gGeneralBank9 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
                 const uint64_t handleIn9 = handleArg.full();
                 call.leave(a0, gGeneralBank9);
                 call.leave(a1, 0x27);
@@ -30532,7 +30532,7 @@ weapon13NoVehicle:
         goto restore;
     {
         const uint32_t pan11 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         const uint64_t handleIn11 = handleArg.full();
         call.leave(v0, 0x480000);
@@ -30546,7 +30546,7 @@ weapon13NoVehicle:
 weapon25:
     {
         const uint32_t pan12 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6138);
+        const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x8);
         call.leave(v0, 0x480000);
         call.leave(a0, gSpWeaponBanks2);
         call.leave(a3, pan12);
@@ -30557,7 +30557,7 @@ weapon25:
 weapon14:
     {
         const uint32_t pan13 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank12 = element<&GameData::gGeneralBank>(0x480000u + 0x60e4);
+        const uint32_t gGeneralBank12 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x14);
         call.leave(v0, 0x480000);
         call.leave(a0, gGeneralBank12);
         call.leave(a3, pan13);
@@ -30628,7 +30628,7 @@ weapon17Stamped:
 weapon17Play:
     {
         const uint32_t pan14 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6130);
+        const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks);
         // gSpWeaponBanks;
         const uint32_t volume3 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->volume;
         const uint64_t data = handleArg.full();
@@ -30643,7 +30643,7 @@ weapon21:
     {
         const uint64_t data2 = handleArg.full();
         const uint32_t pan15 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gSpWeaponBanks4 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6148);
+        const uint32_t gSpWeaponBanks4 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x18);
         // gSpWeaponBanks+0x18;
         call.leave(v0, 0x480000);
         call.leave(a0, gSpWeaponBanks4);
@@ -30661,7 +30661,7 @@ weapon21:
 weapon21FirstPlayed:
     {
         const uint32_t pan16 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank13 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank13 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         const uint64_t callbackIn = soundCallback.full();
         const uint32_t volume4 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->volume;
@@ -30678,7 +30678,7 @@ weapon21FirstPlayed:
 weapon31:
     {
         const uint32_t pan17 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gSpWeaponBanks5 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6168);
+        const uint32_t gSpWeaponBanks5 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x38);
         call.leave(v0, 0x480000);
         call.leave(a0, gSpWeaponBanks5);
         call.leave(a3, pan17);
@@ -30696,7 +30696,7 @@ played:
 weapon20:
     {
         const uint32_t pan18 = as<WeaponSoundActivateWeaponSoundFrame>(call.sp())->pan;
-        const uint32_t gGeneralBank14 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+        const uint32_t gGeneralBank14 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
         // gGeneralBank+0x4;
         const uint64_t data3 = handleArg.full();
         call.leave(v0, 0x480000);
@@ -31158,7 +31158,7 @@ whine:
                 const uint32_t pitchMod2 = gunPitchInt;
                 const uint32_t volume2 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->volume;
                 const uint32_t pan3 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan;
-                const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+                const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
                 // gGeneralBank+0x4;
                 as<JetSound>(self)->gunLoop = 0xffffffffu;
                 const uint32_t data3 = self + 0xc;
@@ -31192,7 +31192,7 @@ roar:
     {
         {
             const uint32_t pan4 = as<JetSoundUpdateJetSoundFrame>(frameSpSaved)->pan;
-            const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+            const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
             // gGeneralBank;
             as<JetSound>(self)->fireLoop = 0xffffffffu;
             const uint32_t data4 = self + 4;
@@ -32230,7 +32230,7 @@ TMB_ROUTINE(0x181098, "loadAISpWeaponSoundBank__12SoundManageri", calls, none)
     goto restore;
 charger:
     {
-        gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6130);
+        gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks);
         spWeaponBanksHigh = 0x480000;
         weaponBankBase = spWeaponBanksHigh;
     }
@@ -36144,7 +36144,7 @@ launchStamped:
     {
         const uint32_t pan = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
         const uint32_t volume = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume;
-        const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6140);
+        const uint32_t gSpWeaponBanks2 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x10);
         // gSpWeaponBanks+0x10;
         as<ProjectileSound>(self)->launchStamp = fieldCount;
         call.leave(v1, 0x480000);
@@ -36175,7 +36175,7 @@ launchPlayed:
         {
             {
                 as<ProjectileSound>(self)->secondLaunchPending = 0;
-                const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(0x480000u + 0x6140);
+                const uint32_t gSpWeaponBanks3 = element<&GameData::gSpWeaponBanks>(sym::gSpWeaponBanks + 0x10);
                 // gSpWeaponBanks+0x10;
                 const uint32_t volume2 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume;
                 call.leave(v0, 0x480000);
@@ -36277,7 +36277,7 @@ type7:
     {
         {
             const uint32_t pan4 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
-            const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+            const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
             // gGeneralBank+0x4;
             as<Weapon>(self - 0x13c)->sndLoopHandle = 0xffffffffu;
             const uint32_t data = self + 0x20;
@@ -36583,7 +36583,7 @@ type4Now:
         if (call.callGuest(8, kCalcCheapDualMonoMixPan, kType4Panned, {argIn(a0, as<Vehicle>(vehicle)->playerIndex)})) return;
     type4Panned:
         {
-            const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(0x480000u + 0x60e4);
+            const uint32_t gGeneralBank8 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x14);
             // gGeneralBank+0x14;
             as<ProjectileSound>(self)->loopHandle = 0xffffffffu;
             const uint64_t panResult = cheapPan.full();
@@ -36649,7 +36649,7 @@ mineBigPlay:
     {
         const uint32_t pan13 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
         const uint32_t volume3 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume;
-        const uint32_t gGeneralBank9 = element<&GameData::gGeneralBank>(0x480000u + 0x60e4);
+        const uint32_t gGeneralBank9 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x14);
         // gGeneralBank+0x14;
         as<ProjectileSound>(self)->loopHandle = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
@@ -36683,7 +36683,7 @@ mineFrameSmall:
     {
         const uint32_t pan14 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
         const uint32_t volume4 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume;
-        const uint32_t gGeneralBank10 = element<&GameData::gGeneralBank>(0x480000u + 0x60e4);
+        const uint32_t gGeneralBank10 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x14);
         // gGeneralBank+0x14;
         as<Weapon>(self - 0x13c)->sndLoopHandle = 0xffffffffu;
         call.leave64(v0, 0xffffffffffffffffull);
@@ -36799,7 +36799,7 @@ height:
         {
             const uint32_t pan16 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->pan;
             const uint32_t volume5 = as<ProjectileSoundUpdateProjectileSoundFrame>(call.sp())->volume;
-            const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(0x480000u + 0x60d4);
+            const uint32_t gGeneralBank11 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x4);
             // gGeneralBank+0x4;
             as<ProjectileSound>(self)->heightLoop = 0xffffffffu;
             const uint32_t data4 = self + 0x18;
@@ -37079,7 +37079,7 @@ TMB_ROUTINE(0x17fbe8, "unloadRTSoundBanks__12SoundManageri", calls, none)
             const uint64_t level = call.reg64(a1);
             // gGeneralBank;
             as<SoundManager>(static_cast<uint32_t>(soundManager))->gameBanksLoaded = 0;
-            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60d0);
+            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank);
             const uint64_t selfArg = soundManager;
             self = static_cast<uint32_t>(selfArg);
             const uint64_t levelArg = level;
@@ -39715,7 +39715,7 @@ kind20:
     {
         {
             const uint64_t handleIn = handleSlot.full();
-            const uint32_t gVehicleBanks2 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f0);
+            const uint32_t gVehicleBanks2 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks);
             // gVehicleBanks;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks2), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn)});
@@ -39729,7 +39729,7 @@ kind20:
         {
             {
                 const uint64_t handleIn2 = handleSlot.full();
-                const uint32_t gVehicleBanks3 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f0);
+                const uint32_t gVehicleBanks3 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks);
                 // gVehicleBanks;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks3), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn2)});
@@ -39762,7 +39762,7 @@ kinda0:
     {
         {
             const uint64_t handleIn4 = handleSlot.full();
-            const uint32_t gVehicleBanks5 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f4);
+            const uint32_t gVehicleBanks5 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x4);
             // gVehicleBanks+0x4;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks5), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn4)});
@@ -39776,7 +39776,7 @@ kinda0:
         {
             {
                 const uint64_t handleIn5 = handleSlot.full();
-                const uint32_t gVehicleBanks6 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f4);
+                const uint32_t gVehicleBanks6 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x4);
                 // gVehicleBanks+0x4;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks6), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn5)});
@@ -39809,7 +39809,7 @@ kind120:
     {
         {
             const uint64_t handleIn7 = handleSlot.full();
-            const uint32_t gVehicleBanks8 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f8);
+            const uint32_t gVehicleBanks8 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x8);
             // gVehicleBanks+0x8;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks8), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn7)});
@@ -39823,7 +39823,7 @@ kind120:
         {
             {
                 const uint64_t handleIn8 = handleSlot.full();
-                const uint32_t gVehicleBanks9 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f8);
+                const uint32_t gVehicleBanks9 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x8);
                 // gVehicleBanks+0x8;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks9), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn8)});
@@ -39856,7 +39856,7 @@ kind140:
     {
         {
             const uint64_t handleIn10 = handleSlot.full();
-            const uint32_t gVehicleBanks11 = element<&GameData::gVehicleBanks>(0x480000u + 0x60fc);
+            const uint32_t gVehicleBanks11 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0xc);
             // gVehicleBanks+0xc;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks11), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn10)});
@@ -39870,7 +39870,7 @@ kind140:
         {
             {
                 const uint64_t handleIn11 = handleSlot.full();
-                const uint32_t gVehicleBanks12 = element<&GameData::gVehicleBanks>(0x480000u + 0x60fc);
+                const uint32_t gVehicleBanks12 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0xc);
                 // gVehicleBanks+0xc;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks12), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn11)});
@@ -39903,7 +39903,7 @@ kinde0:
     {
         {
             const uint64_t handleIn13 = handleSlot.full();
-            const uint32_t gVehicleBanks14 = element<&GameData::gVehicleBanks>(0x480000u + 0x6100);
+            const uint32_t gVehicleBanks14 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x10);
             // gVehicleBanks+0x10;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks14), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn13)});
@@ -39917,7 +39917,7 @@ kinde0:
         {
             {
                 const uint64_t handleIn14 = handleSlot.full();
-                const uint32_t gVehicleBanks15 = element<&GameData::gVehicleBanks>(0x480000u + 0x6100);
+                const uint32_t gVehicleBanks15 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x10);
                 // gVehicleBanks+0x10;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks15), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn14)});
@@ -39950,7 +39950,7 @@ kind1a0:
     {
         {
             const uint64_t handleIn16 = handleSlot.full();
-            const uint32_t gVehicleBanks17 = element<&GameData::gVehicleBanks>(0x480000u + 0x6104);
+            const uint32_t gVehicleBanks17 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x14);
             // gVehicleBanks+0x14;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks17), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn16)});
@@ -39964,7 +39964,7 @@ kind1a0:
         {
             {
                 const uint64_t handleIn17 = handleSlot.full();
-                const uint32_t gVehicleBanks18 = element<&GameData::gVehicleBanks>(0x480000u + 0x6104);
+                const uint32_t gVehicleBanks18 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x14);
                 // gVehicleBanks+0x14;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks18), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn17)});
@@ -39997,7 +39997,7 @@ kind80:
     {
         {
             const uint64_t handleIn19 = handleSlot.full();
-            const uint32_t gVehicleBanks20 = element<&GameData::gVehicleBanks>(0x480000u + 0x6108);
+            const uint32_t gVehicleBanks20 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x18);
             // gVehicleBanks+0x18;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks20), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn19)});
@@ -40011,7 +40011,7 @@ kind80:
         {
             {
                 const uint64_t handleIn20 = handleSlot.full();
-                const uint32_t gVehicleBanks21 = element<&GameData::gVehicleBanks>(0x480000u + 0x6108);
+                const uint32_t gVehicleBanks21 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x18);
                 // gVehicleBanks+0x18;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks21), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn20)});
@@ -40044,7 +40044,7 @@ kind60:
     {
         {
             const uint64_t handleIn22 = handleSlot.full();
-            const uint32_t gVehicleBanks23 = element<&GameData::gVehicleBanks>(0x480000u + 0x610c);
+            const uint32_t gVehicleBanks23 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x1c);
             // gVehicleBanks+0x1c;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks23), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn22)});
@@ -40058,7 +40058,7 @@ kind60:
         {
             {
                 const uint64_t handleIn23 = handleSlot.full();
-                const uint32_t gVehicleBanks24 = element<&GameData::gVehicleBanks>(0x480000u + 0x610c);
+                const uint32_t gVehicleBanks24 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x1c);
                 // gVehicleBanks+0x1c;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks24), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn23)});
@@ -40091,7 +40091,7 @@ kindc0:
     {
         {
             const uint64_t handleIn25 = handleSlot.full();
-            const uint32_t gVehicleBanks26 = element<&GameData::gVehicleBanks>(0x480000u + 0x6110);
+            const uint32_t gVehicleBanks26 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x20);
             // gVehicleBanks+0x20;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks26), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn25)});
@@ -40105,7 +40105,7 @@ kindc0:
         {
             {
                 const uint64_t handleIn26 = handleSlot.full();
-                const uint32_t gVehicleBanks27 = element<&GameData::gVehicleBanks>(0x480000u + 0x6110);
+                const uint32_t gVehicleBanks27 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x20);
                 // gVehicleBanks+0x20;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks27), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn26)});
@@ -40138,7 +40138,7 @@ kind40:
     {
         {
             const uint64_t handleIn28 = handleSlot.full();
-            const uint32_t gVehicleBanks29 = element<&GameData::gVehicleBanks>(0x480000u + 0x6114);
+            const uint32_t gVehicleBanks29 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x24);
             // gVehicleBanks+0x24;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks29), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn28)});
@@ -40152,7 +40152,7 @@ kind40:
         {
             {
                 const uint64_t handleIn29 = handleSlot.full();
-                const uint32_t gVehicleBanks30 = element<&GameData::gVehicleBanks>(0x480000u + 0x6114);
+                const uint32_t gVehicleBanks30 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x24);
                 // gVehicleBanks+0x24;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks30), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn29)});
@@ -40185,7 +40185,7 @@ kind100:
     {
         {
             const uint64_t handleIn31 = handleSlot.full();
-            const uint32_t gVehicleBanks32 = element<&GameData::gVehicleBanks>(0x480000u + 0x6118);
+            const uint32_t gVehicleBanks32 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x28);
             // gVehicleBanks+0x28;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks32), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn31)});
@@ -40199,7 +40199,7 @@ kind100:
         {
             {
                 const uint64_t handleIn32 = handleSlot.full();
-                const uint32_t gVehicleBanks33 = element<&GameData::gVehicleBanks>(0x480000u + 0x6118);
+                const uint32_t gVehicleBanks33 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x28);
                 // gVehicleBanks+0x28;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks33), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn32)});
@@ -40232,7 +40232,7 @@ kind180:
     {
         {
             const uint64_t handleIn34 = handleSlot.full();
-            const uint32_t gVehicleBanks35 = element<&GameData::gVehicleBanks>(0x480000u + 0x611c);
+            const uint32_t gVehicleBanks35 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x2c);
             // gVehicleBanks+0x2c;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks35), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn34)});
@@ -40246,7 +40246,7 @@ kind180:
         {
             {
                 const uint64_t handleIn35 = handleSlot.full();
-                const uint32_t gVehicleBanks36 = element<&GameData::gVehicleBanks>(0x480000u + 0x611c);
+                const uint32_t gVehicleBanks36 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x2c);
                 // gVehicleBanks+0x2c;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks36), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn35)});
@@ -40279,7 +40279,7 @@ kind1c0:
     {
         {
             const uint64_t handleIn37 = handleSlot.full();
-            const uint32_t gVehicleBanks38 = element<&GameData::gVehicleBanks>(0x480000u + 0x6120);
+            const uint32_t gVehicleBanks38 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x30);
             // gVehicleBanks+0x30;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks38), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn37)});
@@ -40293,7 +40293,7 @@ kind1c0:
         {
             {
                 const uint64_t handleIn38 = handleSlot.full();
-                const uint32_t gVehicleBanks39 = element<&GameData::gVehicleBanks>(0x480000u + 0x6120);
+                const uint32_t gVehicleBanks39 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x30);
                 // gVehicleBanks+0x30;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks39), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn38)});
@@ -40326,7 +40326,7 @@ kind160:
     {
         {
             const uint64_t handleIn40 = handleSlot.full();
-            const uint32_t gVehicleBanks41 = element<&GameData::gVehicleBanks>(0x480000u + 0x6124);
+            const uint32_t gVehicleBanks41 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x34);
             // gVehicleBanks+0x34;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks41), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn40)});
@@ -40340,7 +40340,7 @@ kind160:
         {
             {
                 const uint64_t handleIn41 = handleSlot.full();
-                const uint32_t gVehicleBanks42 = element<&GameData::gVehicleBanks>(0x480000u + 0x6124);
+                const uint32_t gVehicleBanks42 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x34);
                 // gVehicleBanks+0x34;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks42), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn41)});
@@ -40373,7 +40373,7 @@ kind1e0:
     {
         {
             const uint64_t handleIn43 = handleSlot.full();
-            const uint32_t gVehicleBanks44 = element<&GameData::gVehicleBanks>(0x480000u + 0x6128);
+            const uint32_t gVehicleBanks44 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x38);
             // gVehicleBanks+0x38;
             call.leave(v0, 0x480000);
             call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks44), argIn(a1, 0), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn43)});
@@ -40387,7 +40387,7 @@ kind1e0:
         {
             {
                 const uint64_t handleIn44 = handleSlot.full();
-                const uint32_t gVehicleBanks45 = element<&GameData::gVehicleBanks>(0x480000u + 0x6128);
+                const uint32_t gVehicleBanks45 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks + 0x38);
                 // gVehicleBanks+0x38;
                 call.leave(v0, 0x480000);
                 call.jumpGuest(kSndPlaySoundVolPanPMPBCB, {argIn(a0, gVehicleBanks45), argIn(a1, 1), argIn(a2, 0x400), argIn(a3, 0xffffffffu), argIn(t0, 0), argIn(t1, 0), argIn(t2, 0x1869d0u), argIn64(t3, handleIn44)});
@@ -41993,7 +41993,7 @@ TMB_ROUTINE(0x1806e0, "loadVehicleAndSpWeaponSoundBank__12SoundManageri", calls,
     goto restore;
 charger:
     {
-        gVehicleBanks2 = element<&GameData::gVehicleBanks>(0x480000u + 0x60f0);
+        gVehicleBanks2 = element<&GameData::gVehicleBanks>(sym::gVehicleBanks);
         vehicleBanksHigh = 0x480000;
         vehicleBankBase = vehicleBanksHigh;
     }
@@ -43978,7 +43978,7 @@ door:
         {
             {
                 as<PrisonLevelSound>(self)->secretDoorMoving = 0;
-                const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
+                const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc);
                 // gGeneralBank+0xc;
                 const uint32_t volume2 = as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->volume;
                 const uint32_t pan5 = as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->pan;
@@ -44001,7 +44001,7 @@ door:
             {
                 {
                     const uint32_t pan6 = as<PrisonLevelSoundUpdatePrisonLevelSoundFrame>(prisonLevelSoundUpdatePrisonLevelSoundFrameSaved)->pan;
-                    const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60dc);
+                    const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0xc);
                     as<PrisonLevelSound>(self)->secretDoorLoop = 0xffffffffu;
                     const uint32_t data6 = self + 8;
                     call.leave64(v0, 0xffffffffffffffffull);
@@ -51937,7 +51937,7 @@ field410Compared:
          if (call.callGuest(8, kTimerGetFieldCount, kLoop50Stamped)) return;
     loop50Stamped:
         {
-            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
+            const uint32_t gGeneralBank2 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10);
             // gGeneralBank+0x10;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = fieldCount;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[0] = 0xffffffffu;
@@ -51975,7 +51975,7 @@ loop54:
          if (call.callGuest(8, kTimerGetFieldCount, kLoop54Stamped)) return;
     loop54Stamped:
         {
-            const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
+            const uint32_t gGeneralBank3 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10);
             // gGeneralBank+0x10;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = fieldCount;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[1] = 0xffffffffu;
@@ -52050,7 +52050,7 @@ loop58:
          if (call.callGuest(8, kTimerGetFieldCount, kLoop58Stamped)) return;
     loop58Stamped:
         {
-            const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
+            const uint32_t gGeneralBank4 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10);
             // gGeneralBank+0x10;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboStartStamp = fieldCount;
             as<VehicleSound>(vehicleSoundSaved)->soundTurboLoop[2] = 0xffffffffu;
@@ -52363,7 +52363,7 @@ idleLoopPlay:
     if (wide(soundSurfaceLoop93) == 0)
     {
         {
-            const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
+            const uint32_t gGeneralBank5 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10);
             const uint64_t vol2 = call.reg64(s0);
             as<VehicleSound>(vehicleSoundSaved)->soundSurfaceLoop9 = 0xffffffffu;
             const uint64_t pan5 = panValue.full();
@@ -53045,7 +53045,7 @@ loop68:
     if (wide(soundSurfaceLoop43) == 0)
     {
         {
-            const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(0x480000u + 0x60e0);
+            const uint32_t gGeneralBank6 = element<&GameData::gGeneralBank>(sym::gGeneralBank + 0x10);
             as<VehicleSound>(vehicleSoundSaved)->soundSurfaceLoop4 = 0xffffffffu;
             const uint64_t pan6 = panValue.full();
             const uint32_t data5 = vehicleSoundSaved + 0x68;

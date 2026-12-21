@@ -505,7 +505,7 @@ afterStartDisplay1:
     call.leave(a0, 0x4c0000);
     if (wide(isWithAudio2) != 0)
     {
-        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart1, {argIn(a0, 0x4c0000u + 0x4b48)})) return;
+        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart1, {argIn(a0, sym::audioDec)})) return;
     }
 afterAudioDecStart1:
     sdata->isStarted = startedValue;
@@ -552,7 +552,7 @@ afterReadBufBeginPut:
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) != 0)
     {
-        if (call.callGuest(8, kStrFileRead, kAfterStrFileRead, {argIn(a1, as<UpdateMpegMovieDecodingFrame>(call.sp())->putPtr), argIn(a0, 0x4c0000u + 0x4b20), argIn(a2, 0x10000)})) return;
+        if (call.callGuest(8, kStrFileRead, kAfterStrFileRead, {argIn(a1, as<UpdateMpegMovieDecodingFrame>(call.sp())->putPtr), argIn(a0, sym::infile), argIn(a2, 0x10000)})) return;
     afterStrFileRead:
         call.leave(a0, sdata->readBuf);
         call.move(a1, v0);
@@ -632,7 +632,7 @@ afterStartDisplay2:
     call.leave(a0, 0x4c0000);
     if (wide(isWithAudio4) != 0)
     {
-        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2, {argIn(a0, 0x4c0000u + 0x4b48)})) return;
+        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2, {argIn(a0, sym::audioDec)})) return;
     }
 afterAudioDecStart2:
     call.leave(v0, 1);
@@ -654,7 +654,7 @@ afterStartDisplay3:
     call.leave(a0, 0x4c0000);
     if (wide(isWithAudio5) != 0)
     {
-        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3, {argIn(a0, 0x4c0000u + 0x4b48)})) return;
+        if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3, {argIn(a0, sym::audioDec)})) return;
     }
 afterAudioDecStart3:
     call.leave(v0, 1);
@@ -1315,7 +1315,7 @@ readBufMade:
 mpegReady:
     call.leave(v0, 0x4c0000);
     call.leave(t0, 0x670000);
-    call.leave(videoDecP, 0x4c0000u + 0x4a30); // videoDec
+    call.leave(videoDecP, sym::videoDec); // videoDec
     {
         const uint32_t mpegWork = sdata->mpegWork;
         const uint32_t viBufData = sdata->viBufData;
@@ -1416,7 +1416,7 @@ decoderThreadMade:
 decoderThreadStarted:
     call.leave(a0, 0x4c0000);
     call.move(a1, file);
-    call.leave(a0, 0x4c0000u + 0x4b20);
+    call.leave(a0, sym::infile);
     if (call.callGuest(8, kStrFileOpen, kOpened)) return;
 opened:
     call.leave(a1, 0x1c0000);

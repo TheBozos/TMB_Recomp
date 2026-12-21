@@ -1885,7 +1885,7 @@ clearDupMap:
     else
     {
         {
-            const uint32_t texmDupMap3 = element<&GameData::texmDupMap>(0x4d0000u + 0x18e0);
+            const uint32_t texmDupMap3 = element<&GameData::texmDupMap>(sym::texmDupMap);
             // texmDupMap;
             const uint64_t dupMap = dupMapAt.full();
             // type: texmDupMap3 RbTreeNode

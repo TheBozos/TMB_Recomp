@@ -1604,7 +1604,7 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
     }
     call.open64(0x20, {{s0, 0}});
     {
-        ti5reset = element<&GameBss::ti5reset>(0x750000u + 0x1a30); // o__ti5reset
+        ti5reset = element<&GameBss::ti5reset>(sym::o__ti5reset); // o__ti5reset
         as<Ctor3Frame>(call.sp())->savedRa = call.reg64(ra);
         call.leave(v0, ti5reset);
         call.leave(v1, 0x750000);

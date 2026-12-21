@@ -2680,7 +2680,7 @@ type3:
     if (wide(childCountHalf2) != 0)
     {
         call.leave(a2, nodes4 + 0x10);
-        call.leave(a0, 0x510000u + 0x2740);
+        call.leave(a0, sym::hdCurStack_512730 + 0x10);
         call.move(a1, a0);
         if (call.callGuest(8, kMathfSubVector, kOffsetDone)) return;
     offsetDone:
@@ -3918,7 +3918,7 @@ TMB_ROUTINE(0x1c6818, "hdPush__FPP9_hierheadiP8_fvectorUiP17_animCharInstance", 
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
     {
         const uint64_t nodeFields = as<HdStack>(call.reg(t1))->nodeFields;
-        const uint64_t nodeFields2 = as<HdCurStack>(0x510000u + 0x2730)->nodeFields;
+        const uint64_t nodeFields2 = as<HdCurStack>(sym::hdCurStack_512730)->nodeFields;
         // hdCurStack_512730+0x28;
         const uint64_t highMaskTop = 0xffffffffffffc000ull << 16;
         const uint64_t highMaskTopLow = highMaskTop | 0xffffull;

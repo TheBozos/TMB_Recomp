@@ -4882,9 +4882,9 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
         f[3] = pov_x2;
         pov_x3 = 0x45111000u; // 2321.0f
         pov_x4 = 0x454f9000u; // 3321.0f
-        element<&GameData::pov_x>(0x480000u + 0x6238) = pov_x; // pov_x[0]
-        element<&GameData::pov_y>(0x480000u + 0x63f0) = pov_y; // pov_y[0]
-        element<&GameData::pov_z>(0x480000u + 0x65a8) = 0xc3600000u; // pov_z[0]
+        element<&GameData::pov_x>(sym::pov_x) = pov_x; // pov_x[0]
+        element<&GameData::pov_y>(sym::pov_y) = pov_y; // pov_y[0]
+        element<&GameData::pov_z>(sym::pov_z) = 0xc3600000u; // pov_z[0]
         element<&GameData::pov_x>(sym::pov_x.address + 0x14) = pov_x4;
         element<&GameData::pov_x>(sym::pov_x.address + 0x1c) = pov_x3;
         element<&GameData::pov_x>(sym::pov_x.address + 0x4) = pov_x2;
@@ -7058,9 +7058,9 @@ TMB_ROUTINE(0x193ea8, "uiPlayEndMovie__Fv", calls, none)
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(sp, call.sp() - 0x50);
-    f[12] = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x[29]
-    f[13] = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y[29]
-    f[14] = element<&GameData::pov_z>(0x480000u + 0x661c); // pov_z[29]
+    f[12] = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x[29]
+    f[13] = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y[29]
+    f[14] = element<&GameData::pov_z>(sym::pov_z + 0x74); // pov_z[29]
     // pov_z+0x74;
     as<UiPlayEndMovieFrame>(call.sp())->savedS3 = call.reg64(s3);
     as<UiPlayEndMovieFrame>(call.sp())->savedS2 = call.reg64(s2);
@@ -8547,7 +8547,7 @@ TMB_ROUTINE(0x1900f8, "uiTitle_Main__Fv", calls, none)
     call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
     {
         f[0] = 0x3fc00000u;
-        screenFading2 = element<&GameData::screenFading>(0x480000u + 0x6760);
+        screenFading2 = element<&GameData::screenFading>(sym::screenFading);
         // screenFading;
         sdata->ambFadeRate = 0x3fc00000u;
         sdata->gPlaySFXSample = 0;
@@ -9110,7 +9110,7 @@ slidersBlanked:
         const uint32_t uiAmbient = sdata->uiAmbient;
         const uint32_t uiVibrator2 = element<&GameData::uiVibrator>(sym::uiVibrator.address + 0x4);
         const uint32_t uiVibrator3 = element<&GameData::uiVibrator>(sym::uiVibrator.address + 0x8);
-        const uint32_t uiControls2 = element<&GameData::uiControls>(0x480000u + 0x6b60);
+        const uint32_t uiControls2 = element<&GameData::uiControls>(sym::uiControls);
         // uiControls;
         const uint32_t uiControls3 = element<&GameData::uiControls>(sym::uiControls.address + 0xc);
         // uiControls_restore;
@@ -9121,7 +9121,7 @@ slidersBlanked:
         sdata->uiMusicVolume_restore = uiMusicVolume;
         sdata->uiAmbient_restore = uiAmbient;
         const uint32_t uiDifficulty = sdata->uiDifficulty;
-        element<&GameData::uiControls_restore>(0x480000u + 0x6b80) = uiControls2;
+        element<&GameData::uiControls_restore>(sym::uiControls_restore) = uiControls2;
         // uiControls_restore;
         element<&GameData::uiVibrator>(sym::uiVibrator.address + 0x4) = uiVibrator2;
         element<&GameData::uiVibrator>(sym::uiVibrator.address + 0x8) = uiVibrator3;
@@ -9336,9 +9336,9 @@ characterShown:
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x63a0); // pov_x[90]
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x6558); // pov_y[90]
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x6710); // pov_z[90]
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0x168); // pov_x[90]
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0x168); // pov_y[90]
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0x168); // pov_z[90]
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kPovSet, {argIn(a0, 0x480000)})) return;
@@ -15537,9 +15537,9 @@ characterA:
         goto countFramesV0;
     }
     {
-        povX = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x[29]
-        povY = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y[29]
-        povZ = element<&GameData::pov_z>(0x480000u + 0x661c); // pov_z[29]
+        povX = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x[29]
+        povY = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y[29]
+        povZ = element<&GameData::pov_z>(sym::pov_z + 0x74); // pov_z[29]
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kPovSetA, {argIn(a0, 0x480000)})) return;
@@ -15615,9 +15615,9 @@ carSelArena:
         goto playPlain;
     }
     {
-        povX = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x[29]
-        povY = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y[29]
-        povZ = element<&GameData::pov_z>(0x480000u + 0x661c); // pov_z[29]
+        povX = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x[29]
+        povY = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y[29]
+        povZ = element<&GameData::pov_z>(sym::pov_z + 0x74); // pov_z[29]
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kPovSetArena, {argIn(a0, 0x480000)})) return;
@@ -15682,9 +15682,9 @@ carSelB:
         goto playPlain;
     }
     {
-        povX = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x[29]
-        povY = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y[29]
-        povZ = element<&GameData::pov_z>(0x480000u + 0x661c); // pov_z[29]
+        povX = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x[29]
+        povY = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y[29]
+        povZ = element<&GameData::pov_z>(sym::pov_z + 0x74); // pov_z[29]
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kPovSetB, {argIn(a0, 0x480000)})) return;
@@ -15762,9 +15762,9 @@ carSelRoof:
         goto playPlain;
     }
     {
-        povX = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x[29]
-        povY = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y[29]
-        povZ = element<&GameData::pov_z>(0x480000u + 0x661c); // pov_z[29]
+        povX = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x[29]
+        povY = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y[29]
+        povZ = element<&GameData::pov_z>(sym::pov_z + 0x74); // pov_z[29]
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kPovSetRoof, {argIn(a0, 0x480000)})) return;
@@ -15828,9 +15828,9 @@ carSelC:
         goto playPlain;
     }
     {
-        povX = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x[29]
-        povY = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y[29]
-        povZ = element<&GameData::pov_z>(0x480000u + 0x661c); // pov_z[29]
+        povX = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x[29]
+        povY = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y[29]
+        povZ = element<&GameData::pov_z>(sym::pov_z + 0x74); // pov_z[29]
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kPovSetC, {argIn(a0, 0x480000)})) return;
@@ -16850,9 +16850,9 @@ freshStart:
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x+0x74
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y+0x74
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x661c); // pov_z+0x74
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x+0x74
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y+0x74
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0x74); // pov_z+0x74
         sdata->movieStartTime = fieldCount;
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov1, {argIn(a0, 0x480000), argIn(a1, 0x480000)})) return;
@@ -16864,8 +16864,8 @@ noLegalMovies:
     // type: v0 GameData 0x24b300
     {
         f[12] = element<&GameData::pov_x>(call.reg(v0) + 0x6238);
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x63f0); // pov_y
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x65a8); // pov_z
+        f[13] = element<&GameData::pov_y>(sym::pov_y); // pov_y
+        f[14] = element<&GameData::pov_z>(sym::pov_z); // pov_z
         sdata->screen = 0;
         sdata->nextMovie = 0;
         call.leave(v1, 0x480000);
@@ -16927,7 +16927,7 @@ afterSceGsSyncPath2:
     call.leave(v0, 0x480000);
     call.write<uint32_t>(packetHigh - 0x1bb0, call.reg(a0));
     {
-        element<&GameData::screenFading>(0x480000u + 0x6760) = call.reg(s0); // screenFading
+        element<&GameData::screenFading>(sym::screenFading) = call.reg(s0); // screenFading
         as<DmaScanMsk_999>(scanMskPacket)->gifTagRegs = 0xeull;
         as<DmaScanMsk_999>(scanMskPacket)->gifTagHigh = 0x10000000u;
         as<DmaScanMsk_999>(scanMskPacket)->gifTagLow = 0x8001u;
@@ -17162,9 +17162,9 @@ transition:
             goto draw;
     }
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x+0x74
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y+0x74
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x661c);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x+0x74
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y+0x74
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0x74);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov3, {argIn(a0, 0x480000)})) return;
@@ -17346,9 +17346,9 @@ carSel3:
         return;
 afterUiCarSel1:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x6244); // pov_x+0xc
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x63fc); // pov_y+0xc
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x65b4);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0xc); // pov_x+0xc
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0xc); // pov_y+0xc
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0xc);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov9, {argIn(a0, 0x480000)})) return;
@@ -17361,9 +17361,9 @@ carSel4:
         return;
 afterUiCarSel2:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x6244); // pov_x+0xc
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x63fc); // pov_y+0xc
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x65b4);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0xc); // pov_x+0xc
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0xc); // pov_y+0xc
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0xc);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov10, {argIn(a0, 0x480000)})) return;
@@ -17376,9 +17376,9 @@ carSel1e:
         return;
 afterUiCarSel3:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x6244); // pov_x+0xc
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x63fc); // pov_y+0xc
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x65b4);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0xc); // pov_x+0xc
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0xc); // pov_y+0xc
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0xc);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov11, {argIn(a0, 0x480000)})) return;
@@ -17391,9 +17391,9 @@ carSel1f:
         return;
 afterUiCarSel4:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x6244); // pov_x+0xc
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x63fc); // pov_y+0xc
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x65b4);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0xc); // pov_x+0xc
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0xc); // pov_y+0xc
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0xc);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov12, {argIn(a0, 0x480000)})) return;
@@ -17573,9 +17573,9 @@ endMovie:
     if (call.callGuest(8, kUiPlayEndMovie, kAfterUiPlayEndMovie)) return;
 afterUiPlayEndMovie:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x+0x74
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y+0x74
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x661c);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x+0x74
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y+0x74
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0x74);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov19, {argIn(a0, 0x480000)})) return;
@@ -17588,9 +17588,9 @@ creditsMovie:
     if (call.callGuest(8, kUiPlayCreditsMovieEtc, kAfterUiPlayCreditsMovieEtc)) return;
 afterUiPlayCreditsMovieEtc:
     {
-        f[12] = element<&GameData::pov_x>(0x480000u + 0x62ac); // pov_x+0x74
-        f[13] = element<&GameData::pov_y>(0x480000u + 0x6464); // pov_y+0x74
-        f[14] = element<&GameData::pov_z>(0x480000u + 0x661c);
+        f[12] = element<&GameData::pov_x>(sym::pov_x + 0x74); // pov_x+0x74
+        f[13] = element<&GameData::pov_y>(sym::pov_y + 0x74); // pov_y+0x74
+        f[14] = element<&GameData::pov_z>(sym::pov_z + 0x74);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov20, {argIn(a0, 0x480000)})) return;
@@ -18912,7 +18912,7 @@ afterStartShellMusic:
     {
         povX = element<&GameData::pov_x>(sym::pov_x + 0x2c);
         povY = element<&GameData::pov_y>(sym::pov_y + 0x2c);
-        povZ = element<&GameData::pov_z>(0x480000u + 0x65d4);
+        povZ = element<&GameData::pov_z>(sym::pov_z + 0x2c);
         call.leave(v0, 0x480000);
         call.leave(v1, 0x480000);
         if (call.callGuest(8, kSetPov, kAfterSetPov3, {argIn(a0, 0x480000)})) return;
@@ -23577,7 +23577,7 @@ backWriteNextScreen:
     if (call.reg64(v0) == call.reg64(a2))
     {
         {
-            const uint32_t playerCar5 = element<&GameData::playerCar>(0x480000u + 0x698c);
+            const uint32_t playerCar5 = element<&GameData::playerCar>(sym::playerCar + 0x4);
             sdata->nextScreen = call.reg(a1);
             const uint32_t carOffset2 = playerCar5 << 2;
             call.leave(v0, carOffset2);
@@ -23591,7 +23591,7 @@ backWriteNextScreen:
         if (call.reg64(v0) == call.reg64(a3))
         {
             {
-                const uint32_t playerCar6 = element<&GameData::playerCar>(0x480000u + 0x6990);
+                const uint32_t playerCar6 = element<&GameData::playerCar>(sym::playerCar + 0x8);
                 call.leave(v0, playerCar6);
                 call.leave(v1, sym::chosenAI.address);
                 call.leave(a0, 0x1e);
@@ -27296,7 +27296,7 @@ pendingReadAmbR:
         {
             f[12] = element<&GameData::pov_x>(sym::pov_x + 0x74);
             f[13] = element<&GameData::pov_y>(sym::pov_y + 0x74);
-            f[14] = element<&GameData::pov_z>(0x480000u + 0x661c);
+            f[14] = element<&GameData::pov_z>(sym::pov_z + 0x74);
             call.leave(v0, 0x480000);
             call.leave(v1, 0x480000);
             if (call.callGuest(8, kSetPov, kAfterSetPov, {argIn(a0, 0x480000)})) return;
@@ -28967,15 +28967,15 @@ afterPlayShellSFXSound10:
         const uint32_t uiVibrator_restore3 = element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore.address + 0xc);
         const uint32_t uiVibrator_restore4 = element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore.address + 0x4);
         const uint32_t uiVibrator_restore5 = element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore.address + 0x8);
-        const uint32_t uiControls_restore5 = element<&GameData::uiControls_restore>(0x480000u + 0x6b80); // uiControls_restore
+        const uint32_t uiControls_restore5 = element<&GameData::uiControls_restore>(sym::uiControls_restore); // uiControls_restore
         const uint32_t uiMono_restore = sdata->uiMono_restore;
         const uint32_t uiSFXVolume_restore = sdata->uiSFXVolume_restore;
         const uint32_t uiMusicVolume_restore = sdata->uiMusicVolume_restore;
         const uint32_t uiAmbient_restore = sdata->uiAmbient_restore;
-        element<&GameData::uiVibrator>(0x480000u + 0x6b70) = uiVibrator_restore2; // uiVibrator
+        element<&GameData::uiVibrator>(sym::uiVibrator) = uiVibrator_restore2; // uiVibrator
         element<&GameData::uiVibrator>(sym::uiVibrator.address + 0xc) = uiVibrator_restore3;
         const uint32_t uiDifficulty_restore = sdata->uiDifficulty_restore;
-        element<&GameData::uiControls>(0x480000u + 0x6b60) = uiControls_restore5; // uiControls
+        element<&GameData::uiControls>(sym::uiControls) = uiControls_restore5; // uiControls
         sdata->uiMono = uiMono_restore;
         sdata->uiSFXVolume = uiSFXVolume_restore;
         sdata->uiMusicVolume = uiMusicVolume_restore;
@@ -29528,9 +29528,9 @@ afterTimerGetFieldCount4:
         // type: uiVibratorBase2 GameData 0x251e80
         const uint32_t uiVibrator6 = element<&GameData::uiVibrator>(uiVibratorBase2 + 0x8);
         const uint32_t uiControls11 = element<&GameData::uiControls>(gameDataPage + 0x6b60);
-        element<&GameData::uiVibrator_restore>(0x480000u + 0x6b90) = uiVibrator3; // uiVibrator_restore
+        element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore) = uiVibrator3; // uiVibrator_restore
         element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore.address + 0xc) = uiVibrator4;
-        element<&GameData::uiControls_restore>(0x480000u + 0x6b80) = uiControls11; // uiControls_restore
+        element<&GameData::uiControls_restore>(sym::uiControls_restore) = uiControls11; // uiControls_restore
         sdata->delayStartTime = fieldCountNow;
         sdata->still_processing_x_controls = call.reg(s0);
         element<&GameData::uiControls_restore>(sym::uiControls_restore.address + 0xc) = uiControls8;
@@ -29561,7 +29561,7 @@ controlsReadTriangleBtn:
     {
         {
             const uint32_t whichControlConfigLine4 = sdata->whichControlConfigLine;
-            const uint32_t uiControls_restore6 = element<&GameData::uiControls_restore>(0x480000u + 0x6b80);
+            const uint32_t uiControls_restore6 = element<&GameData::uiControls_restore>(sym::uiControls_restore);
             // type: uiControlsBase6 GameData 0x251e80
             const uint32_t uiControls_restore7 = element<&GameData::uiControls_restore>(sym::uiControls_restore.address + 0xc);
             const uint32_t uiControlsBase6 = gameDataPage + 0x6b60;
@@ -29572,7 +29572,7 @@ controlsReadTriangleBtn:
             element<&GameData::uiControls>(uiControlsBase6 + 0xc) = uiControls_restore7;
             const uint32_t uiControlsAt6 = configLineOffset7 + uiControlsBase6;
             const uint32_t shell34 = sdata->shell;
-            const uint32_t uiVibrator_restore6 = element<&GameData::uiVibrator_restore>(0x480000u + 0x6b90); // uiVibrator_restore
+            const uint32_t uiVibrator_restore6 = element<&GameData::uiVibrator_restore>(sym::uiVibrator_restore); // uiVibrator_restore
             element<&GameData::uiControls>(uiControlsBase6 + 0x4) = uiControls_restore8;
             element<&GameData::uiControls>(uiControlsBase6 + 0x8) = uiControls_restore9;
             const uint32_t uiVibratorBase3 = vibratorPage + 0x6b70;

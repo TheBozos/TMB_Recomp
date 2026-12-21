@@ -2329,7 +2329,7 @@ TMB_ROUTINE(0x1ffef8, "zipInflateBlockStored__Fv", calls, none)
     call.open64(0x90, {{s0, 0}, {s3, 0x30}, {s1, 0x10}, {s6, 0x60}, {s4, 0x40}, {ra, 0x80}, {s7, 0x70}, {s5, 0x50}, {s2, 0x20}});
     {
         const uint32_t g_bitCount = sdata->G_bitCount;
-        const uint32_t mask_bits2 = element<&GameConst::mask_bits>(0x4f0000u + 0x3826); // mask_bits+0x6
+        const uint32_t mask_bits2 = element<&GameConst::mask_bits>(sym::mask_bits + 0x6); // mask_bits+0x6
         const uint64_t dropBits = wide(g_bitCount) & wide(mask_bits2);
         const uint64_t g_bitBucket = sdata->G_bitBucket;
         const uint32_t bitCount1 = g_bitCount - static_cast<uint32_t>(dropBits);

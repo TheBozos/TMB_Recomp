@@ -511,7 +511,7 @@ afterPlightCreateWeapLight:
     {
         f[0] = 0x42480000u;
         // s_craneDustPos;
-        f[12] = std::bit_cast<uint32_t>(as<FVector>(0x230000u + 0x52a0)->x);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos)->x);
         // s_craneDustPos;
         f[14] = std::bit_cast<uint32_t>(as<FVector>(sym::s_craneDustPos.address)->z);
         const uint64_t light = dustLight.full();

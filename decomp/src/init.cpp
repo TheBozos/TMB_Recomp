@@ -426,7 +426,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     // type: t2 MpegRefImage
     // type: t3 MpegRefImage
     {
-        picWidth = fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc);
+        picWidth = fieldAt<&GameData::picWidth>(sym::o_picWidth);
         call.leave(v0, 0x4e0000);
         call.leave(v1, picWidth);
         call.leave(t4, 0x4e0000);
@@ -434,7 +434,7 @@ TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
     // o_picWidth;
     call.leave(sp, call.sp() - 0x50);
     {
-        picHeight = fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0);
+        picHeight = fieldAt<&GameData::picHeight>(sym::o_picHeight);
         // o_picHeight;
         as<_initRefImagesFrame>(call.sp())->savedS0 = call.reg64(s0);
         physMask = 0xfffffffull;
@@ -567,7 +567,7 @@ TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
     }
     call.open64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}});
     {
-        fieldAt<&GameData::isMpeg2>(0x4e0000u + 0x2970) = 1u;
+        fieldAt<&GameData::isMpeg2>(sym::o_isMpeg2) = 1u;
         call.leave(v0, 0x4e0000);
         call.leave(a0, 0);
         call.leave(s0, 1);
@@ -586,7 +586,7 @@ afterNextBit1:
         const uint32_t bitsShr15 = static_cast<uint32_t>(extBits) >> 15;
         const uint64_t verticalSizeExt = wide(bitsShr13) & 0x3ull;
         const uint64_t horizontalSizeExt = wide(bitsShr15) & 0x3ull;
-        fieldAt<&GameData::chroma_format>(0x4e0000u + 0x220c) = static_cast<uint32_t>(chromaFormat);
+        fieldAt<&GameData::chroma_format>(sym::o_chroma_format) = static_cast<uint32_t>(chromaFormat);
         call.leave64(v0, chromaFormat);
         call.leave(v1, bitsShr15);
         call.leave(a0, bitsShr13);
@@ -610,10 +610,10 @@ afterError1:
     {
         const uint32_t profileLevel = bits >> 20;
         const uint32_t bitsShr19 = bits >> 19;
-        fieldAt<&GameData::profile_and_level_indication>(0x4e0000u + 0x2204) = profileLevel;
+        fieldAt<&GameData::profile_and_level_indication>(sym::o_profile_and_level_indication) = profileLevel;
         // o_profile_and_level_indication;
         const uint64_t progressive = wide(bitsShr19) & 0x1ull;
-        fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208) = static_cast<uint32_t>(progressive);
+        fieldAt<&GameData::progressive_sequence>(sym::o_progressive_sequence) = static_cast<uint32_t>(progressive);
         // o_progressive_sequence;
         call.leave64(v0, progressive);
         call.leave(v1, 0x4e0000);
@@ -630,12 +630,12 @@ afterNextBit2:
         profile_and_level_indication = fieldAt<&GameData::profile_and_level_indication>(mpegPage + 0x2204);
         const uint64_t frameRateExtN = wide(bitsShr5) & 0x3ull;
         const uint64_t lowDelay = wide(bitsShr7) & 0x1ull;
-        fieldAt<&GameData::frame_rate_extension_d>(0x4e0000u + 0x2218) = static_cast<uint32_t>(frameRateExtD);
+        fieldAt<&GameData::frame_rate_extension_d>(sym::o_frame_rate_extension_d) = static_cast<uint32_t>(frameRateExtD);
         // o_frame_rate_extension_d;
         const uint32_t vbvSizeExt = static_cast<uint32_t>(extBits2) >> 8;
-        fieldAt<&GameData::frame_rate_extension_n>(0x4e0000u + 0x2214) = static_cast<uint32_t>(frameRateExtN);
+        fieldAt<&GameData::frame_rate_extension_n>(sym::o_frame_rate_extension_n) = static_cast<uint32_t>(frameRateExtN);
         // o_frame_rate_extension_n;
-        fieldAt<&GameData::low_delay>(0x4e0000u + 0x2210) = static_cast<uint32_t>(lowDelay);
+        fieldAt<&GameData::low_delay>(sym::o_low_delay) = static_cast<uint32_t>(lowDelay);
         call.leave(v0, 0x48);
         call.leave64(v1, frameRateExtN);
         call.leave64(a0, lowDelay);
@@ -657,14 +657,14 @@ afterNextBit2:
     }
 afterError2:
     {
-        const uint32_t horizontal_size = fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0);
+        const uint32_t horizontal_size = fieldAt<&GameData::horizontal_size>(sym::o_horizontal_size);
         // o_horizontal_size;
-        const uint32_t vertical_size = fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4);
+        const uint32_t vertical_size = fieldAt<&GameData::vertical_size>(sym::o_vertical_size);
         // o_vertical_size;
-        const uint32_t bit_rate_value = fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8);
+        const uint32_t bit_rate_value = fieldAt<&GameData::bit_rate_value>(sym::o_bit_rate_value);
         // o_bit_rate_value;
         const uint32_t bitRateHigh = bitRateExtension << 18;
-        const uint32_t vbv_buffer_size_value = fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc);
+        const uint32_t vbv_buffer_size_value = fieldAt<&GameData::vbv_buffer_size_value>(sym::o_vbv_buffer_size_value);
         // o_vbv_buffer_size_value;
         const uint32_t vbvSizeHigh = vbvExtension << 10;
         const uint32_t horizontalHigh = horizontalSizeExtSaved << 12;
@@ -675,13 +675,13 @@ afterError2:
         const uint64_t fullVertical = wide(verticalHigh) | verticalLow;
         const uint32_t fullBitRate = bit_rate_value + bitRateHigh;
         const uint32_t fullVbvSize = vbv_buffer_size_value + vbvSizeHigh;
-        fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0) = static_cast<uint32_t>(fullHorizontal);
+        fieldAt<&GameData::horizontal_size>(sym::o_horizontal_size) = static_cast<uint32_t>(fullHorizontal);
         // o_horizontal_size;
-        fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4) = static_cast<uint32_t>(fullVertical);
+        fieldAt<&GameData::vertical_size>(sym::o_vertical_size) = static_cast<uint32_t>(fullVertical);
         // o_vertical_size;
-        fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8) = fullBitRate;
+        fieldAt<&GameData::bit_rate_value>(sym::o_bit_rate_value) = fullBitRate;
         // o_bit_rate_value;
-        fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc) = fullVbvSize;
+        fieldAt<&GameData::vbv_buffer_size_value>(sym::o_vbv_buffer_size_value) = fullVbvSize;
         call.leave64(v0, fullVertical);
         call.leave64(v1, verticalLow);
         call.leave64(a0, fullHorizontal);
@@ -763,7 +763,7 @@ TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
     {
-        const uint32_t sceMpeg = fieldAt<&GameData::theSceMpeg>(0x4e0000u + 0x20ac);
+        const uint32_t sceMpeg = fieldAt<&GameData::theSceMpeg>(sym::o_theSceMpeg);
         // o_theSceMpeg;
         // type: sceMpeg SceMpeg
         const uint32_t sceMpegSys = as<SceMpeg>(sceMpeg)->sys;
@@ -785,14 +785,14 @@ afterNextBit1:
         const uint32_t horizontalSize = static_cast<uint32_t>(headerBits) >> 20;
         const uint64_t verticalSize = wide(bitsShr8) & 0xfffull;
         const uint64_t aspectRatio = wide(bitsShr4) & 0xfull;
-        fieldAt<&GameData::frame_rate_code>(0x4e0000u + 0x21f4) = static_cast<uint32_t>(frameRateCode);
+        fieldAt<&GameData::frame_rate_code>(sym::o_frame_rate_code) = static_cast<uint32_t>(frameRateCode);
         // o_frame_rate_code;
-        fieldAt<&GameData::aspect_ratio_information>(0x4e0000u + 0x21f0) = static_cast<uint32_t>(aspectRatio);
+        fieldAt<&GameData::aspect_ratio_information>(sym::o_aspect_ratio_information) = static_cast<uint32_t>(aspectRatio);
         // o_aspect_ratio_information;
         verticalBelow2801 = static_cast<int64_t>(verticalSize) < 2801;
-        fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0) = horizontalSize;
+        fieldAt<&GameData::horizontal_size>(sym::o_horizontal_size) = horizontalSize;
         // o_horizontal_size;
-        fieldAt<&GameData::vertical_size>(0x4e0000u + 0x21e4) = static_cast<uint32_t>(verticalSize);
+        fieldAt<&GameData::vertical_size>(sym::o_vertical_size) = static_cast<uint32_t>(verticalSize);
         call.leave64(v0, verticalSize);
         call.leave64(v1, aspectRatio);
         call.leave(a0, verticalBelow2801);
@@ -820,11 +820,11 @@ afterNextBit2:
         const uint32_t bitRate = static_cast<uint32_t>(headerBits2) >> 12;
         const uint64_t constrainedFlag = headerBits2 & 0x1ull;
         const uint64_t vbvSize = wide(bitsShr1) & 0x3ffull;
-        fieldAt<&GameData::constrained_parameters_flag>(0x4e0000u + 0x2200) = static_cast<uint32_t>(constrainedFlag);
+        fieldAt<&GameData::constrained_parameters_flag>(sym::o_constrained_parameters_flag) = static_cast<uint32_t>(constrainedFlag);
         // o_constrained_parameters_flag;
-        fieldAt<&GameData::vbv_buffer_size_value>(0x4e0000u + 0x21fc) = static_cast<uint32_t>(vbvSize);
+        fieldAt<&GameData::vbv_buffer_size_value>(sym::o_vbv_buffer_size_value) = static_cast<uint32_t>(vbvSize);
         // o_vbv_buffer_size_value;
-        fieldAt<&GameData::bit_rate_value>(0x4e0000u + 0x21f8) = bitRate;
+        fieldAt<&GameData::bit_rate_value>(sym::o_bit_rate_value) = bitRate;
         call.leave64(v0, vbvSize);
         call.leave64(v1, constrainedFlag);
         if (call.callGuest(8, kNextBit, kAfterNextBit3, {argIn(a0, 1), argIn(a1, 0x4e0000), argIn(a2, 0x4e0000), argIn(a3, bitRate)})) return;
@@ -961,7 +961,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     {
         {
             const uint64_t sceMpeg = call.reg64(a0);
-            isMpeg2 = fieldAt<&GameData::isMpeg2>(0x4e0000u + 0x2970);
+            isMpeg2 = fieldAt<&GameData::isMpeg2>(sym::o_isMpeg2);
             // o_isMpeg2;
             // type: sceMpeg SceMpeg
             const uint32_t sys = as<SceMpeg>(static_cast<uint32_t>(sceMpeg))->sys;
@@ -978,17 +978,17 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     if (wide(isMpeg2) == 0)
     {
         {
-            fieldAt<&GameData::picture_structure>(0x4e0000u + 0x226c) = 3u;
+            fieldAt<&GameData::picture_structure>(sym::o_picture_structure) = 3u;
             // o_picture_structure;
-            fieldAt<&GameData::frame_pred_frame_dct>(0x4e0000u + 0x2274) = 1u;
+            fieldAt<&GameData::frame_pred_frame_dct>(sym::o_frame_pred_frame_dct) = 1u;
             // o_frame_pred_frame_dct;
-            fieldAt<&GameData::matrix_coefficients>(0x4e0000u + 0x222c) = 5u;
+            fieldAt<&GameData::matrix_coefficients>(sym::o_matrix_coefficients) = 5u;
             // o_matrix_coefficients;
-            fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208) = 1u;
+            fieldAt<&GameData::progressive_sequence>(sym::o_progressive_sequence) = 1u;
             // o_progressive_sequence;
-            fieldAt<&GameData::chroma_format>(0x4e0000u + 0x220c) = 1u;
+            fieldAt<&GameData::chroma_format>(sym::o_chroma_format) = 1u;
             // o_chroma_format;
-            fieldAt<&GameData::progressive_frame>(0x4e0000u + 0x2288) = 1u;
+            fieldAt<&GameData::progressive_frame>(sym::o_progressive_frame) = 1u;
             call.leave(a3, 0x4e0000);
             call.leave(t0, 0x4e0000);
             call.leave(t1, 0x4e0000);
@@ -997,12 +997,12 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
         // o_progressive_frame;
     }
     {
-        const uint32_t horizontal_size = fieldAt<&GameData::horizontal_size>(0x4e0000u + 0x21e0);
+        const uint32_t horizontal_size = fieldAt<&GameData::horizontal_size>(sym::o_horizontal_size);
         // o_horizontal_size;
         // o_heightMB;
         const uint32_t horizontal_sizePlus15 = horizontal_size + 0xf;
         const uint32_t mbWidth = static_cast<uint32_t>(static_cast<int32_t>(horizontal_sizePlus15) >> 4);
-        fieldAt<&GameData::widthMB>(0x4e0000u + 0x21e8) = mbWidth;
+        fieldAt<&GameData::widthMB>(sym::o_widthMB) = mbWidth;
         call.leave(v0, mbWidth);
         call.leave(v1, 0x4e0000);
         mbWidthPage = 0x4e0000;
@@ -1012,7 +1012,7 @@ TMB_ROUTINE(0x209718, "_initSeq", calls, none)
     if (wide(isMpeg2Saved) != 0)
     {
         {
-            progressive_sequence = fieldAt<&GameData::progressive_sequence>(0x4e0000u + 0x2208);
+            progressive_sequence = fieldAt<&GameData::progressive_sequence>(sym::o_progressive_sequence);
             call.leave(v0, 0x4e0000);
         }
         // o_progressive_sequence;
@@ -1049,9 +1049,9 @@ storeHeight:
         width = as<SceMpeg>(mpegContext)->width;
         pixelWidth = widthMB << 4;
         pixelHeight = heightMB << 4;
-        fieldAt<&GameData::picWidth>(0x4e0000u + 0x21cc) = pixelWidth;
+        fieldAt<&GameData::picWidth>(sym::o_picWidth) = pixelWidth;
         // o_picWidth;
-        fieldAt<&GameData::picHeight>(0x4e0000u + 0x21d0) = pixelHeight;
+        fieldAt<&GameData::picHeight>(sym::o_picHeight) = pixelHeight;
         call.leave(v0, widthMB);
         heightPixels = pixelHeight;
         call.leave(a0, width);
@@ -1079,7 +1079,7 @@ storeHeight:
         const uint32_t chromaWidth = static_cast<uint32_t>(static_cast<int32_t>(widthPixels) >> 1);
         chromaHeight = static_cast<uint32_t>(static_cast<int32_t>(heightPixels) >> 1);
         const uint32_t sysPlus108At = sceMpegSys + 0x108;
-        fieldAt<&GameData::cWidth>(0x4e0000u + 0x21d4) = chromaWidth;
+        fieldAt<&GameData::cWidth>(sym::o_cWidth) = chromaWidth;
         call.leave(v0, 0x4e0000);
         call.leave(v1, 0x4e0000);
         call.leave(a0, chromaWidth);
@@ -1089,7 +1089,7 @@ storeHeight:
     // o_cWidth;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, widthPixels, call.reg(s0)));
     call.move(a0, s1);
-    fieldAt<&GameData::cHeight>(0x4e0000u + 0x21d8) = chromaHeight;
+    fieldAt<&GameData::cHeight>(sym::o_cHeight) = chromaHeight;
     // o_cHeight;
     allocSize = call.reg(s0) >> 8;
     if (call.callGuest(8, kAlalcFree, kAfterAlalcFree)) return;
@@ -1285,8 +1285,8 @@ TMB_ROUTINE(0x209360, "_clearEach", calls, none)
         return;
     }
     {
-        fieldAt<&GameData::sp_dcr>(0x4e0000u + 0x22fc) = 0; // o_sp_dcr
-        fieldAt<&GameData::isTop32dirty>(0x4e0000u + 0x20e4) = 1u; // o_isTop32dirty
+        fieldAt<&GameData::sp_dcr>(sym::o_sp_dcr) = 0; // o_sp_dcr
+        fieldAt<&GameData::isTop32dirty>(sym::o_isTop32dirty) = 1u; // o_isTop32dirty
         call.leave(v0, 0x4e0000);
         eieMask = 0x10000;
         call.leave(a0, 0x4e0000);

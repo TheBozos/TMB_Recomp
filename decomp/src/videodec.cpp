@@ -797,7 +797,7 @@ gotPicture:
         {
     nextTagPair:
             {
-                const uint32_t voBuf3 = element<&GameData::voBuf>(0x4c0000u + 0x4a18); // voBuf
+                const uint32_t voBuf3 = element<&GameData::voBuf>(sym::voBuf); // voBuf
                 const uint32_t voBuf4 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
                 const uint32_t data = voBuf3 + dataOffset;
                 const uint32_t tagBase = voBuf4 + tagOffset;
@@ -815,7 +815,7 @@ gotPicture:
         afterSetTopTags:
             {
                 const uint32_t nextEntry = entryIndex + 1;
-                const uint32_t voBuf5 = element<&GameData::voBuf>(0x4c0000u + 0x4a18); // voBuf
+                const uint32_t voBuf5 = element<&GameData::voBuf>(sym::voBuf); // voBuf
                 const uint32_t voBuf6 = element<&GameData::voBuf>(sym::voBuf.address + 0x4);
                 const uint32_t data2 = voBuf5 + dataOffset;
                 const uint32_t tagBase2 = voBuf6 + tagOffset;

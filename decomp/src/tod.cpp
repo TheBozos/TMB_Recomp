@@ -1155,7 +1155,7 @@ nextInfo:
         fromValue = 0x42700000u;
         toValue = 0x42f00000u;
         f[14] = 0x43160000u;
-        element<&GameData::todInfo>(0x4d0000u + 0xe70) = 0;
+        element<&GameData::todInfo>(sym::todInfo) = 0;
         // todInfo;
         f[15] = 0x43340000u;
         element<&GameData::todInfo>(todInfoBase + 0x200) = 0x41000000u;

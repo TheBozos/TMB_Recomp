@@ -2880,7 +2880,7 @@ TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
     if (dirEntry.full() == 0)
     {
         call.leave(v0, 0x490000);
-        dirEntry = 0x490000u + 0x6c00; // cdFileSystemToc
+        dirEntry = sym::cdFileSystemToc; // cdFileSystemToc
     }
 haveDir:
     if (call.reg64(depth) != 0)

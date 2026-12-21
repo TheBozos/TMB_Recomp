@@ -332,7 +332,7 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
         }
         if (childOpcode != 0)
         {
-            shadowRockyTable = 0x250000u + 0x7ad8;
+            shadowRockyTable = sym::shadowRocky;
         }
         else
         {
@@ -472,7 +472,7 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
         }
         if (childOpcode != 0)
         {
-            shadowMinionTable = 0x250000u + 0x7b28;
+            shadowMinionTable = sym::shadowMinion;
             // type: s0 GameData 0x22e28
         }
         else

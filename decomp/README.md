@@ -430,6 +430,7 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 | roles, second look (agents) | register roles read twice or more and left unnamed by the first pass, named where the meaning is now clear (loop cursors, game/shell bases, callee results, easing rates): saved 109, temporaries 392, floats 135 (v111); temporaries 425 more (v112) | v111 |
 | roles, second look (agents) | the last temporaries batches: 425 roles | v112 |
 | base fields | raw `call.read<T>(base + off)` / `call.write` through a local the routine already reads as one record type (or `self` in a method of the class) -> `as<Class>(base)->field` where a compile check proved the offset and the exact type (`basefields.py`): 184 lines | v113 |
+| symbols | absolute addresses from a hi/lo pair (`0x480000u + 0x6fc8`) -> the symbol they fall in (`sym::gStreamingInited`, `sym::gSyncBuffer + 4`; `abssyms.py`): 307 (149 left: rodata constants and heap-free gaps no symbol covers) | v114 |
 
 ## Done
 
@@ -441,6 +442,11 @@ body of a `for` without braces): v65's first run missed that in `uiFlashButtonLe
 
 ## Next
 
-- Naming: past the straight-line runs (above), registers carried across branches and loops become named locals,
-  with the write-backs kept only where a register is read again (a label, a call, a resume, the exit); then the
-  routine's own names (parameters from the mangled signature, loop counters, results).
+- Naming is past the mechanical passes: every register role read twice or more that has one meaning has a name
+  (11.5k RegVars, 3.2k float references), the lifter's arithmetic names are gone (about 80 left where one name holds
+  two things). What reads raw now is mostly a single read of a callee's result (`call.reg(v0)` right after the call),
+  an argument passed straight on, or the guest stack (`call.sp() + k`).
+- Types: about 4,500 `call.read`/`write` left untyped, the most in particle, sound, ui, terrain and reset; their bases
+  are not records yet (packet cursors, stack frames, heap buffers): a census of the heap's classes would name them.
+- Structure: about 32k gotos, of which some 7k are the resume dispatch and jump tables the calling model needs; the
+  rest are joins the structuring pass cannot turn into if/else without moving labels a resume names.

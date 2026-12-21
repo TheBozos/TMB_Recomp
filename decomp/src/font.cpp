@@ -1092,7 +1092,7 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     }
     call.open64(0x70, {{s1, 0x10}, {s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {ra, 0x60}});
     {
-        as<FontInfo>(0x500000u + 0x4540)->cellStepU = 0x100u; // fontInfo
+        as<FontInfo>(sym::fontInfo)->cellStepU = 0x100u; // fontInfo
         const uint64_t addrs = call.reg64(a0);
         sdata->fontFirstFrame = 1u;
         as<FontInfo>(sym::fontInfo.address)->cellStepV = 0x100u;

@@ -7714,7 +7714,7 @@ line:
             const uint64_t bits39MaskStep2 = bits39MaskStep1 | 0xffffull;
             const uint64_t bits39MaskStep3 = bits39MaskStep2 << 16;
             const uint64_t bits39Mask = bits39MaskStep3 | 0xffffull;
-            const uint64_t uiControls2 = element<&GameData::uiControls>(0x480000u + 0x6b60);
+            const uint64_t uiControls2 = element<&GameData::uiControls>(sym::uiControls);
             // uiControls;
             const uint64_t bits41MaskStep1 = 0xfffffffffffff9ffull << 16;
             const uint64_t bits41MaskStep2 = bits41MaskStep1 | 0xffffull;

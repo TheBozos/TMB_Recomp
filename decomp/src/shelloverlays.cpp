@@ -3359,7 +3359,7 @@ padDown:
     call.leave(v0, 0x10000);
     bozo::div(ctx->hi, ctx->lo, nextChoice, entryCount);
     {
-        levelNumTable = 0x440000u + 0x64e8;
+        levelNumTable = sym::mapMenu2LevelNum;
         // mapMenu2LevelNum;
         padDownLockedTable = shell4 + 0x1a1ccu;
         call.leave64(v0, 0x1a1ccull);

@@ -4752,7 +4752,7 @@ TMB_ROUTINE(0x1cb690, "hdColNodeCheckPt__FiP20_hiercollisionvolume", calls, none
 afterEndToNode:
     call.leave(v1, 0x520000);
     nodeEndPt = call.sp() + offsetof(HdColNodeCheckPtFrame, endX);
-    stackPoint = 0x520000u + 0x7a10; // hdCurStack_527a00+0x10
+    stackPoint = sym::hdCurStack_527a00 + 0x10; // hdCurStack_527a00+0x10
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cb77c))
         tmb::decomp::lifted::ld128(call, stackPoint, &vf[11]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cb780))
@@ -4865,7 +4865,7 @@ afterMoveToNode:
         if (bozo::fcond(ctx))
         {
             call.leave(startPt, call.sp() + offsetof(HdColNodeCheckPtFrame, probeStart));
-            stackPointAt = 0x520000u + 0x7a10;
+            stackPointAt = sym::hdCurStack_527a00 + 0x10;
             tmb::decomp::lifted::ld128(call, stackPointAt, &call.ctx->r[v0]);
             tmb::decomp::lifted::st128(call, call.reg(startPt), &call.ctx->r[v0]);
             bothInside = 1;
@@ -9369,7 +9369,7 @@ translationChildren:
     if (halfChildren.full() != 0)
     {
         call.leave(a2, translateNode + 0x10);
-        call.leave(a0, 0x520000u + 0x7a10);
+        call.leave(a0, sym::hdCurStack_527a00 + 0x10);
         call.move(a1, a0);
         if (call.callGuest(8, kMathfSubVector, kTranslated)) return;
     translated:
@@ -10153,7 +10153,7 @@ radius:
         sdata->csRadiusAdj = f[0];
         const uint32_t epNode3 = as<HierCsPool>(testCs)->epNode;
         // hdCornerAdded;
-        element<&GameBss::hdCornerAdded>(0x520000u + 0x5470) = 0;
+        element<&GameBss::hdCornerAdded>(sym::hdCornerAdded) = 0;
         // hdCornerAdded;
         element<&GameBss::hdCornerAdded>(sym::hdCornerAdded.address + 0xc) = 0;
         element<&GameBss::hdCornerAdded>(sym::hdCornerAdded.address + 0x4) = 0;
@@ -11414,7 +11414,7 @@ nextPoint:
         tmb::decomp::lifted::st128(call, endPointBuf, &vf[16]);
     {
         hdWsEndPt = element<&GameBss::hdWsEndPt>(endPointBuf + 0x8);
-        hdWsEndPt3 = element<&GameBss::hdWsEndPt>(0x520000u + 0x53b0); // hdWsEndPt
+        hdWsEndPt3 = element<&GameBss::hdWsEndPt>(sym::hdWsEndPt); // hdWsEndPt
         f[2] = hdWsEndPt3;
         const uint64_t buffer = call.reg64(sp);
         {

@@ -39,7 +39,6 @@
 #include <cmath>
 #include <atomic>
 #include <vector>
-#include <cstdlib>
 #include <cstring>
 
 namespace tmb::twod
@@ -122,88 +121,6 @@ namespace tmb::widescreen
         }
     }
 
-    namespace
-    {
-        // Online (bozo::net::live(); TMB_ONLINE_LENS=1 tests it without a session), in a match split between views
-        // 320 pixels wide (four ways, three ways, or two players side by side): every view gets the full screen's field
-        // of view. Each PC shows only its own player's view, as large as the window (tmb_2d.cpp's ownView): with the
-        // split screen's narrow lens (focal length 704 for a quarter, 512 side by side, for half the width) that
-        // picture looked zoomed in. The lens is one focal length for every view (viewSetFov stores viewFovH into the
-        // viewport's +0; viewCreate sets a view up with its viewport's +0): both go to the one-player view's 608 scaled
-        // by the width, 304, then the game rebuilds its frustums and projections (viewTweakSetFov). Every PC makes the
-        // same change at the same frame (it writes the game's memory, and the views' frustums decide which cars get
-        // the full tire physics: collisCheapTires for a car no view sees), so the games stay in step. The viewports
-        // are the game's fixed table, which viewCreate hands out again: the views made later in the session keep the
-        // lens; out of the session each gets its own focal length back. The HUD's clusters, meshes the game hangs in
-        // front of the camera, come closer by the same factor (updateHudPositionOverride): same place, same size.
-        constexpr float kFullFocal = 608.0f;
-        constexpr uint16_t kSplitWidth = 320;
-        constexpr float kSplitFocal = kFullFocal * kSplitWidth / kNarrow;
-        constexpr uint32_t kViewDefs = 0x004DEF80u, kViewDefStride = 0xB0u, kViewDefCount = 19u; // viewDef, the table
-
-        bool lensWanted()
-        {
-            static const bool s_test = [] {
-                const char *value = std::getenv("TMB_ONLINE_LENS");
-                return value && *value == '1';
-            }();
-            return s_test || bozo::net::live();
-        }
-
-        // A split viewport's own focal length (the game's table): a quarter's (112 high) 704, side by side's 512.
-        float splitFocal(const uint8_t *rdram, uint32_t vp) { return half(rdram, vp + 6u) == 112u ? 704.0f : 512.0f; }
-
-        // The views, when the match is split between views 320 wide: the first one's viewport, else 0.
-        uint32_t splitViews(const uint8_t *rdram)
-        {
-            const uint32_t count = std::min<uint32_t>(word(rdram, kNumViews), 4u);
-            if (count < 2u)
-                return 0u;
-            for (uint32_t i = 0; i < count; ++i)
-                if (const uint32_t vp = viewport(rdram, i); !vp || half(rdram, vp + 4u) != kSplitWidth)
-                    return 0u;
-            return viewport(rdram, 0);
-        }
-
-        // The HUD clusters' depth factor now: the lens's over the split's own focal length while the lens is on.
-        // From the game's memory alone, the same on every PC (a guest that took the host's state included).
-        float hudDepthScale(const uint8_t *rdram)
-        {
-            const uint32_t first = lensWanted() ? splitViews(rdram) : 0u;
-            return first && flt(rdram, kViewFovH) == kSplitFocal ? kSplitFocal / splitFocal(rdram, first) : 1.0f;
-        }
-
-        // The lens as wanted now, in a match; whether the views must be rebuilt. (Nothing kept here: a guest takes the
-        // host's memory, lens and all.)
-        bool updateLens(uint8_t *rdram, uint32_t count)
-        {
-            const uint32_t first = splitViews(rdram);
-            bool changed = false;
-            if (!lensWanted() || !first)
-            {
-                // Every split viewport of the table its own focal length again; the views rebuilt if they are split.
-                for (uint32_t k = 0; k < kViewDefCount; ++k)
-                {
-                    const uint32_t vp = kViewDefs + k * kViewDefStride;
-                    if (half(rdram, vp + 4u) == kSplitWidth && flt(rdram, vp) == kSplitFocal)
-                        setFlt(rdram, vp, splitFocal(rdram, vp)), changed = true;
-                }
-                if (first && flt(rdram, kViewFovH) == kSplitFocal)
-                {
-                    setFlt(rdram, kViewFovH, splitFocal(rdram, first));
-                    return true;
-                }
-                return false;
-            }
-            for (uint32_t i = 0; i < count; ++i)
-                if (const uint32_t vp = viewport(rdram, i); flt(rdram, vp) != kSplitFocal)
-                    setFlt(rdram, vp, kSplitFocal), changed = true;
-            if (flt(rdram, kViewFovH) != kSplitFocal)
-                setFlt(rdram, kViewFovH, kSplitFocal), changed = true;
-            return changed;
-        }
-    }
-
     bool wide() { return g_wide.load(std::memory_order_relaxed); }
     float screenWidth() { return wide() ? kNarrow * 4.0f / 3.0f : static_cast<float>(kNarrow); }
 
@@ -211,9 +128,6 @@ namespace tmb::widescreen
     // every frame end, whether a view is wide now and the window's picture shaped to it.
     void update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, bool match)
     {
-        // The online lens first, whatever draws the game (a headless PC's game must come out the same).
-        if (match && updateLens(rdram, std::min<uint32_t>(word(rdram, kNumViews), 4u)))
-            rebuildViews(rdram, ctx, runtime);
         if (!bozo::port::nativeGraphics(runtime))
             return;
         const tmb::menu::Hooks h = tmb::menu::currentHooks();
@@ -299,20 +213,6 @@ namespace tmb::widescreen
             // The focal length every view is given (viewTweakSetFov's viewFovH), while the match's views are wide.
             const uint32_t hud = getRegU32(ctx, 4) + kHuds + getRegU32(ctx, 5) * kHudStride;
             const float d = flt(rdram, kViewFovH);
-            if (const float scale = hudDepthScale(rdram); scale != 1.0f)
-            {
-                // The online lens (above): each cluster's depth (+4) by the lens's factor, for the call.
-                const float radarDepth = flt(rdram, hud + kRadarOffset + 4u), weaponDepth = flt(rdram, hud + kWeaponOffset + 4u);
-                setFlt(rdram, hud + kRadarOffset + 4u, radarDepth * scale);
-                setFlt(rdram, hud + kWeaponOffset + 4u, weaponDepth * scale);
-                R5900Context copy = *ctx;
-                copy.leaving = 0;
-                HudUpdateHUDPosition__7TheGamei_0x15bd20(rdram, &copy, runtime);
-                setFlt(rdram, hud + kRadarOffset + 4u, radarDepth);
-                setFlt(rdram, hud + kWeaponOffset + 4u, weaponDepth);
-                ctx->pc = getRegU32(ctx, 31);
-                return;
-            }
             if (!bozo::port::nativeGraphics(runtime) || !wide() || !(d > 1.0f))
             {
                 HudUpdateHUDPosition__7TheGamei_0x15bd20(rdram, ctx, runtime);

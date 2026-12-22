@@ -3,6 +3,24 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.12.1 was published on 2026-12-22 (13:32 UTC) after tagged CI and the owner's release request. Its draft assets were
+checked locally before publication, and the published files are the checked ones:
+- all four files match their SHA-256; the bozo ZIP passes the package audit; both player ZIPs carry the same 10,059
+  entries;
+- Windows: a fresh install in a path with a space and an accent, with a scratch APPDATA, was built from the disc by the
+  launcher's self-test with only the bundled kit in 3:30 (stopped at compile 40 % and resumed, another build running
+  beside it), played 25 s and exited with code 0;
+- a built v0.12.0 install was updated by its own updater to 0.12.1 (from a local server); Play rebuilt it (3:11, the
+  other build beside it) and started the game; the player's files were kept;
+- both installs have byte-identical `tmb.exe` and `tmb-headless.exe`; the headless 1P (9,500 frames) and 4P (20,000
+  frames) routes record byte-identically to 0.12.0's; the two played each other online for 2,400 frames: 0 desyncs;
+- the release's fix was checked before tagging: a guest with another executable is refused, told why while its game
+  runs, and its game goes on;
+- Linux: the archive in an Ubuntu 24.04 container without a graphics card, in a path with a space and an accent, passes
+  `--self-check`; the launcher's self-test built it from the disc (stopped and resumed) in 8:49 on a small server,
+  played 60 s and exited with code 0; the 1P and 4P records are 0.12.0's. No Linux PC with a graphics card was tested;
+- after publication: a fresh v0.12.0 folder updated itself from the public release; its files equal the tested ones.
+
 v0.12.0 was published on 2026-12-22 (03:35 UTC) after a trial run of the release workflow, tagged CI and the owner's
 release request. Its draft assets were checked locally before publication, and the published files are the checked ones:
 - all four files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit;

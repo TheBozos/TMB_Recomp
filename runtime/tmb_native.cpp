@@ -33,6 +33,7 @@ namespace tmb::twod
 {
     void publish();
     bool viewClip(const uint8_t *rdram, float (&clip)[4]);
+    bool fieldView(const uint8_t *rdram);
     bool ownView(float (&rect)[4]);
 }
 
@@ -74,6 +75,10 @@ namespace tmb::native
 
         const uint8_t *g_rdram = nullptr; // guest memory, from the first hier (setGuestMemory)
 
+        // The shell's menus (whole frames), not a match's dialogs (displayDialog's own loop: the pause, the results):
+        // those end no match frame either, but draw the match's view, a field.
+        bool shellMenus() { return menusNative() && !tmb::twod::fieldView(g_rdram); }
+
         // The fog colour the GS fogs with: fogUpdate's A+D packet (FOGCOL, then register 0x3d), which the game builds
         // for the GS. Until the game's memory is known, `fallback`.
         uint32_t gameFogColour(uint32_t fallback)
@@ -105,7 +110,7 @@ namespace tmb::native
 
         uint32_t frameClearColour()
         {
-            if (!g_rdram || menusNative())
+            if (!g_rdram || shellMenus())
                 return 0u;
             uint32_t background;
             std::memcpy(&background, tmb::blocks::guestAt(g_rdram, kBgColour, 4), 4);
@@ -118,7 +123,7 @@ namespace tmb::native
         {
             bozo::render::Screen screen;
             // A match draws fields (the frame's every other line), the shell's menus whole frames.
-            const float lines = menusNative() ? 2.0f : 1.0f;
+            const float lines = shellMenus() ? 2.0f : 1.0f;
             screen.originY = 2048.0f - 112.0f * lines; // NTSC: a 640 x 224 field
             // Widescreen: the views 853 wide about the same centre (runtime/tmb_widescreen.cpp).
             screen.width = tmb::widescreen::screenWidth();

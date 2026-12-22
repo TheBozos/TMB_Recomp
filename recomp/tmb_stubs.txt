@@ -10,3 +10,4 @@ inputSetLgSmallActuatorEffect__Fiii
 inputSetLgLargeActuatorEffect__Fiiiiii
 inputStartLgEffect__FiPi
 inputSetLgTurningFriction__Fif
+lgDevStopForceEffect

@@ -7,6 +7,13 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Fixed
+- **Pausing a match of three or four players closed the game.** The game took players 3 and 4 for steering wheels and
+  asked a wheel library that is not there to stop their vibration.
+- The pause menu of a two-player match was stretched, with its last lines off the screen, and the paused scene was
+  squeezed to half its height in every match. The end-of-match screens are drawn over the match the same way.
+- The first picture of a pause was much darker than the rest.
+
 ## [0.12.2] - 2026-12-22
 
 ### Changed

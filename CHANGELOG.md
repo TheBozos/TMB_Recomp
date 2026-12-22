@@ -7,10 +7,13 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-22
+
 ### Changed
-- Building the game from your disc is faster: the game's code takes about half the compiler time, and it now compiles
-  while the textures and models are converted instead of after. The game plays the same, bit for bit.
-- Windows: the first build's "Configuring" step takes seconds instead of a minute or more.
+- **Building the game from your disc is faster**: about 2 minutes instead of 3 and a half on our PC. The game's code
+  takes about half the compiler time and compiles while the textures and models are converted, and on Windows the
+  "Configuring" step takes seconds instead of a minute. The game plays the same, bit for bit.
+- Online: everyone in a session needs 0.12.1.
 - BozoEngine 0.7.95 (from 0.7.94).
 
 ### Fixed

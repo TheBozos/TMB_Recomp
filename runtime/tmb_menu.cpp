@@ -132,7 +132,8 @@ namespace tmb::menu
                 for (const uint32_t a : args)
                     SET_GPR_U32(&copy, kArgs[i++], a);
                 copy.pc = address;
-                fn(rdram, &copy, rt);
+                // Its decompiled routine: a player's build has no recompiled code (TMB_NO_GENERATED), `fn` alone stops the game.
+                tmb::original(fn, rdram, &copy, rt);
             }
             uint32_t result() const { return getRegU32(&copy, 2); }
             uint32_t string(const std::string &s)

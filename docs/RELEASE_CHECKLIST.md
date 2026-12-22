@@ -16,9 +16,10 @@ release request. Its draft assets were checked locally before publication, and t
 - after publication: a fresh v0.11.0 folder updated itself from the public release; its files equal the tested ones;
 - `--rebuild-test` ends the game itself after 30 s, so its last screenshot shows "The game closed unexpectedly, exit
   code 1": not a crash;
-- not checked for this release: the Linux archive's self-test. An earlier package of 03a3cfc passed it (Ubuntu 24.04
-  container, no graphics card); what came after (BozoEngine 0.7.94, the own pass's page tracking) was tested there from
-  a checkout. No Linux PC with a graphics card has been tested.
+- Linux, checked after publication: the released archive in an Ubuntu 24.04 container without a graphics card, in a
+  path with a space and an accent. `--self-check` passes; the launcher's self-test built it from the disc (stopped at
+  compile 40 % and resumed, 13 min on a small server), played 60 s and exited with code 0; the headless 1P and 4P
+  routes record byte-identically to the earlier Linux build's. No Linux PC with a graphics card has been tested.
 
 v0.11.0 was published on 2026-12-16 (21:46 UTC) after tagged CI and the owner's release request. Its draft assets were
 checked locally before publication:

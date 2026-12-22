@@ -7,6 +7,10 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Changed
+- Building the game from your disc is faster: the game's code takes about half the compiler time, and it now compiles
+  while the textures and models are converted instead of after. The game plays the same, bit for bit.
+
 ## [0.12.0] - 2026-12-22
 
 ### Changed

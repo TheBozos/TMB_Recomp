@@ -693,7 +693,8 @@ class Build:
         self.cmake_build_targets('tmb_recompile', percent=ninja_percent)
 
     def step_packs(self):
-        self.cmake_build_targets('tmb_packs', percent=ninja_percent)
+        # The converters use two cores: the decompiled routines, which need neither pack, compile on the others meanwhile.
+        self.cmake_build_targets('tmb_packs', 'tmb_decomp', percent=ninja_percent)
 
     def step_compile(self):
         self.cmake_build_targets(GAME_EXE, *TOOL_EXES, percent=ninja_percent)

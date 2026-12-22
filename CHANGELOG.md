@@ -7,6 +7,11 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-12-23
+
+### Changed
+- Online: everyone in a session needs 0.12.3.
+
 ### Fixed
 - **Pausing a match of three or four players closed the game.** The game took players 3 and 4 for steering wheels and
   asked a wheel library that is not there to stop their vibration.

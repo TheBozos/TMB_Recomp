@@ -12,7 +12,7 @@
 //
 // TMB_OWN_PASS=0: the earlier behaviour (the split screen's own quarter, enlarged). TMB_OWN_PASS_VIEW=n: a test outside
 // a session, this PC showing view n. TMB_OWN_PASS_LENS=0: the own view with the game's quarter lens. TMB_OWN_PASS_TIMING:
-// the passes' cost. TMB_OWN_PASS_FULL=1: save all of the memory, not the pages written (the default outside Windows).
+// the passes' cost. TMB_OWN_PASS_FULL=1: save all of the memory, not the pages written.
 #include "tmb_own_pass.h"
 #include "tmb_native_blocks.h"
 #include "tmb_original.h"
@@ -34,6 +34,11 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#else
+#include <cerrno>
+#include <csignal>
+#include <sys/mman.h>
+#include <unistd.h>
 #endif
 
 namespace tmb::twod
@@ -132,9 +137,9 @@ namespace tmb::ownpass
 
         // What a pass writes to the game's memory, put back after it: each page of RAM where its bytes live (with the
         // decompilation, most of it in native blocks), every block at home while the pages are listed and again before
-        // they are put back. On Windows only the pages it writes: they are write-protected for the pass, each saved at
-        // its first write (a vectored exception handler); a pass writes some 200-300 of the 8192 (TMB_OWN_PASS_TIMING
-        // counts them). Elsewhere, or with TMB_OWN_PASS_FULL=1, a copy of all of them.
+        // they are put back. Only the pages it writes: they are write-protected for the pass, each saved at its first
+        // write (a vectored exception handler; on Linux a SIGSEGV one); a pass writes some 200-300 of the 8192
+        // (TMB_OWN_PASS_TIMING counts them). With TMB_OWN_PASS_FULL=1, a copy of all of them.
         class Journal
         {
         public:
@@ -152,7 +157,6 @@ namespace tmb::ownpass
                 if (tmb::blocks::g_allHome)
                     tmb::blocks::g_allHome();
                 findHomes();
-#ifdef _WIN32
                 if (tracking())
                 {
                     install();
@@ -181,14 +185,13 @@ namespace tmb::ownpass
                         uintptr_t from = run.lo;
                         for (; next < pages_.size() && pages_[next] < run.hi; ++next)
                         {
-                            protect(from, pages_[next], PAGE_READONLY);
+                            protect(from, pages_[next], false);
                             from = pages_[next] + kPage;
                         }
-                        protect(from, run.hi, PAGE_READONLY);
+                        protect(from, run.hi, false);
                     }
                     return;
                 }
-#endif
                 full_.resize(kRamBytes);
                 size_t used = 0;
                 for (const Run &run : homes_)
@@ -207,11 +210,10 @@ namespace tmb::ownpass
                 const uintptr_t start = reinterpret_cast<uintptr_t>(ram_), last = start + kRamBytes;
                 std::memcpy(ram_, head_.data(), lo_ - start);
                 std::memcpy(reinterpret_cast<uint8_t *>(hi_), tail_.data(), last - hi_);
-#ifdef _WIN32
                 if (tracking())
                 {
                     for (const Run &run : homes_)
-                        protect(run.lo, run.hi, PAGE_READWRITE);
+                        protect(run.lo, run.hi, true);
                     g_journal = nullptr;
                     // Each page back; one that no pass wrote for 8 passes is no longer saved ahead.
                     size_t kept = 0;
@@ -228,7 +230,6 @@ namespace tmb::ownpass
                     idle_.resize(kept);
                     return;
                 }
-#endif
                 size_t used = 0;
                 for (const Run &run : homes_)
                 {
@@ -237,13 +238,8 @@ namespace tmb::ownpass
                 }
             }
 
-#ifdef _WIN32
             size_t pagesSaved() const { return pages_.size(); }
             size_t faults() const { return faults_; }
-#else
-            size_t pagesSaved() const { return 0; }
-            size_t faults() const { return 0; }
-#endif
 
         private:
             static constexpr uintptr_t kPage = 4096u;
@@ -279,11 +275,14 @@ namespace tmb::ownpass
                 return after != homes_.begin() && address < std::prev(after)->hi;
             }
 
-#ifdef _WIN32
             static bool tracking()
             {
                 static const bool on = [] {
                     const char *e = std::getenv("TMB_OWN_PASS_FULL");
+#ifndef _WIN32
+                    if (sysconf(_SC_PAGESIZE) != static_cast<long>(kPage))
+                        return false; // (pages of another size: the copy of everything)
+#endif
                     return !(e && *e == '1');
                 }();
                 return on;
@@ -291,14 +290,21 @@ namespace tmb::ownpass
 
             static inline Journal *g_journal = nullptr;
 
-            static void protect(uintptr_t from, uintptr_t to, DWORD mode)
+            static void protect(uintptr_t from, uintptr_t to, bool writable)
             {
+                if (to <= from)
+                    return;
+#ifdef _WIN32
                 DWORD old = 0;
-                if (to > from && !VirtualProtect(reinterpret_cast<void *>(from), to - from, mode, &old))
-                {
-                    std::fprintf(stderr, "[tmb:own] VirtualProtect failed (%lu)\n", GetLastError());
-                    std::abort(); // a page left unwatched would let the pass into the game's memory
-                }
+                if (VirtualProtect(reinterpret_cast<void *>(from), to - from, writable ? PAGE_READWRITE : PAGE_READONLY, &old))
+                    return;
+                std::fprintf(stderr, "[tmb:own] VirtualProtect failed (%lu)\n", GetLastError());
+#else
+                if (mprotect(reinterpret_cast<void *>(from), to - from, writable ? PROT_READ | PROT_WRITE : PROT_READ) == 0)
+                    return;
+                std::fprintf(stderr, "[tmb:own] mprotect failed (%d)\n", errno);
+#endif
+                std::abort(); // a page left unwatched would let the pass into the game's memory
             }
 
             // The page's bytes into the next slot of the storage (pages_[i] is saved at storage_[i * kPage]).
@@ -310,34 +316,83 @@ namespace tmb::ownpass
                 ++used_;
             }
 
-            // A write to a protected page while a pass runs: the page saved, made writable, the write made again.
+            bool writable(uintptr_t page) const
+            {
+#ifdef _WIN32
+                MEMORY_BASIC_INFORMATION m{};
+                return VirtualQuery(reinterpret_cast<void *>(page), &m, sizeof m) && m.Protect == PAGE_READWRITE;
+#else
+                return std::find(pages_.begin(), pages_.end(), page) != pages_.end();
+#endif
+            }
+
+            // A write to a protected page while a pass runs: the page saved and made writable, the write to be made
+            // again (true). False: not a page of the pass's. The write is the game's own code's, to the game's memory,
+            // so the storage may grow here, inside the handler: the writer holds no lock of the allocator's.
+            bool written(uintptr_t address)
+            {
+                if (!home(address))
+                    return false;
+                const uintptr_t page = address & ~(kPage - 1);
+                const std::lock_guard<std::mutex> lock(mutex_); // (another thread's write to the same page: once)
+                if (writable(page))
+                    return true;
+                copyIn(page);
+                pages_.push_back(page);
+                idle_.push_back(0);
+                ++faults_;
+                protect(page, page + kPage, true);
+                return true;
+            }
+
+#ifdef _WIN32
             static LONG CALLBACK onFault(EXCEPTION_POINTERS *e)
             {
-                Journal *j = g_journal;
                 const EXCEPTION_RECORD *r = e->ExceptionRecord;
-                if (!j || r->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || r->NumberParameters < 2 || r->ExceptionInformation[0] != 1)
+                if (!g_journal || r->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || r->NumberParameters < 2 || r->ExceptionInformation[0] != 1)
                     return EXCEPTION_CONTINUE_SEARCH;
-                const uintptr_t address = r->ExceptionInformation[1];
-                if (!j->home(address))
-                    return EXCEPTION_CONTINUE_SEARCH;
-                const uintptr_t page = address & ~(kPage - 1);
-                const std::lock_guard<std::mutex> lock(j->mutex_); // (another thread's write to the same page: once)
-                MEMORY_BASIC_INFORMATION m{};
-                if (VirtualQuery(reinterpret_cast<void *>(page), &m, sizeof m) && m.Protect == PAGE_READWRITE)
-                    return EXCEPTION_CONTINUE_EXECUTION;
-                j->copyIn(page);
-                j->pages_.push_back(page);
-                j->idle_.push_back(0);
-                ++j->faults_;
-                DWORD old = 0;
-                VirtualProtect(reinterpret_cast<void *>(page), kPage, PAGE_READWRITE, &old);
-                return EXCEPTION_CONTINUE_EXECUTION;
+                return g_journal->written(r->ExceptionInformation[1]) ? EXCEPTION_CONTINUE_EXECUTION : EXCEPTION_CONTINUE_SEARCH;
             }
 
             static void install()
             {
                 static const void *handler = AddVectoredExceptionHandler(1, &onFault);
                 (void)handler;
+            }
+#else
+            static inline struct sigaction g_before{}; // what SIGSEGV did before: every other fault goes there
+
+            static void onFault(int signal, siginfo_t *info, void *context)
+            {
+                const int error = errno;
+                // (SEGV_ACCERR: the page is there and readable, so the access was a write.)
+                if (g_journal && info->si_code == SEGV_ACCERR && g_journal->written(reinterpret_cast<uintptr_t>(info->si_addr)))
+                {
+                    errno = error;
+                    return;
+                }
+                if (g_before.sa_flags & SA_SIGINFO)
+                    g_before.sa_sigaction(signal, info, context);
+                else if (g_before.sa_handler != SIG_DFL && g_before.sa_handler != SIG_IGN)
+                    g_before.sa_handler(signal);
+                else
+                    sigaction(SIGSEGV, &g_before, nullptr); // the access is made again and ends the program as it would have
+            }
+
+            static void install()
+            {
+                static const bool installed = [] {
+                    struct sigaction action{};
+                    action.sa_sigaction = &onFault;
+                    action.sa_flags = SA_SIGINFO;
+                    sigemptyset(&action.sa_mask);
+                    return sigaction(SIGSEGV, &action, &g_before) == 0;
+                }();
+                if (!installed)
+                {
+                    std::fprintf(stderr, "[tmb:own] no SIGSEGV handler (%d)\n", errno);
+                    std::abort();
+                }
             }
 #endif
 
@@ -347,13 +402,11 @@ namespace tmb::ownpass
             std::vector<Run> homes_;
             uintptr_t lo_ = 0, hi_ = 0;
             std::vector<uint8_t> head_ = std::vector<uint8_t>(kPage), tail_ = std::vector<uint8_t>(kPage);
-#ifdef _WIN32
             std::vector<uintptr_t> pages_; // the pages passes wrote lately: saved at each pass's start, or at its first write
             std::vector<uint8_t> idle_;    // passes since each last wrote it
             std::vector<uint8_t> storage_;
             size_t used_ = 0, faults_ = 0;
             std::mutex mutex_;
-#endif
         };
     }
 

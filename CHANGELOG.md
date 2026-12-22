@@ -7,6 +7,11 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-22
+
+### Changed
+- Online: everyone in a session needs 0.12.2.
+
 ### Fixed
 - **Pausing a match, or opening Options, closed the game** (0.12.0 and 0.12.1, issue 168). The PC SETTINGS line and
   its pages called the game's text code in a way that only worked while the recompiled code was still shipped.

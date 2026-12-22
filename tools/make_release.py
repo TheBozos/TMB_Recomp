@@ -858,8 +858,8 @@ class Release:
         sources = os.path.isfile(self.sources_zip + '.sha256')
         lines = [
             '# TMB_Recomp %s' % self.version, '',
-            'Twisted Metal: Black (USA) as a native PC game, built on your PC from **your own disc**: nothing of the '
-            'game is in this download.', '',
+            'Twisted Metal: Black (USA) as a native PC game, built on your PC from **your own disc**: no game '
+            'files are in this download.', '',
             "## What's new", '', self.changelog_section.strip(), '',
             '## Download', '',
             '1. `%s.zip` below. Check its SHA-256 before running anything:' % self.name,
@@ -1387,7 +1387,7 @@ libraries\\            the libraries compiled into the game and the launcher (SD
 launcher-font-exo2\\   the launcher's font, Exo 2 (SIL Open Font License 1.1)
 SOURCES.txt           where the source of every component is, with the exact MSYS2 source packages
 
-Twisted Metal: Black is (c) Sony Interactive Entertainment. Nothing of the game is in this download.
+Twisted Metal: Black is (c) Sony Interactive Entertainment. No game files are in this download.
 """
 
 PLAYER_README = """Twisted Metal: Black - PC port ({name})
@@ -1397,7 +1397,8 @@ by The Bozos (boubou666 & Arzaroth)
 
 What this is
   A native PC version of Twisted Metal: Black (PS2), built on your own PC from YOUR OWN disc.
-  Nothing of the game is in this download: no game files, no code taken from the game.
+  No game files are in this download. source\\decomp has the game's code as C++, written from the original's
+  (a decompilation).
   Requires Windows 10 version 1903 or newer (or Windows 11), an AVX2 and FMA capable CPU, and OpenGL 3.3.
   You need a disc image of the USA release (SCUS-97101): a .iso, or a .bin with its .cue.
   The European disc is not supported.
@@ -1446,7 +1447,8 @@ An unofficial fan project, not affiliated with or endorsed by them.
 
 De quoi s'agit-il
   Une version PC native de Twisted Metal: Black (PS2), construite sur votre PC à partir de VOTRE PROPRE disque.
-  Rien du jeu n'est dans ce téléchargement : aucun fichier du jeu, aucun code issu du jeu.
+  Aucun fichier du jeu n'est dans ce téléchargement. source\\decomp contient le code du jeu en C++, écrit d'après
+  celui de l'original (une décompilation).
   Nécessite Windows 10 version 1903 ou ultérieure (ou Windows 11), un processeur compatible AVX2 et FMA, et OpenGL 3.3.
   Il vous faut une image disque de la version américaine (SCUS-97101) : un .iso, ou un .bin avec son .cue.
   Le disque européen n'est pas pris en charge.
@@ -1505,7 +1507,7 @@ realesrgan/           Real-ESRGAN ncnn-vulkan and its model in kit/realesrgan (M
 launcher-font-exo2/   the launcher's font, Exo 2 (SIL Open Font License 1.1)
 
 No GPL program is redistributed: the compiler, Python and FFmpeg are your system's.
-Twisted Metal: Black is (c) Sony Interactive Entertainment. Nothing of the game is in this download.
+Twisted Metal: Black is (c) Sony Interactive Entertainment. No game files are in this download.
 """
 
 LINUX_README = """Twisted Metal: Black - PC port ({name}, Linux)
@@ -1513,7 +1515,8 @@ by The Bozos (boubou666 & Arzaroth)
 
 What this is
   A native PC version of Twisted Metal: Black (PS2), built on your own PC from YOUR OWN disc.
-  Nothing of the game is in this download: no game files, no code taken from the game.
+  No game files are in this download. source/decomp has the game's code as C++, written from the original's
+  (a decompilation).
   Requires a 64-bit Linux with X11 or Wayland, OpenGL 3.3, and an AVX2 and FMA capable CPU.
   You need a disc image of the USA release (SCUS-97101): a .iso, or a .bin with its .cue.
   The European disc and other games are refused with an explanation.

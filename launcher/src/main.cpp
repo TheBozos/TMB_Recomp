@@ -1112,10 +1112,10 @@ static void drawWelcome(App &app, float inner)
 {
     heading(L("Welcome", "Bienvenue"));
     gap(4);
-    ui::textWrapped(L("This launcher turns your own copy of Twisted Metal: Black into a PC game. Nothing from the game "
-                      "comes with it: the game is built here, on your PC, from your disc.",
-                      "Ce lanceur transforme votre propre copie de Twisted Metal: Black en jeu PC. Rien du jeu n'est "
-                      "fourni : le jeu est construit ici, sur votre PC, à partir de votre disque."),
+    ui::textWrapped(L("This launcher turns your own copy of Twisted Metal: Black into a PC game. No game files "
+                      "come with it: the game is built here, on your PC, from your disc.",
+                      "Ce lanceur transforme votre propre copie de Twisted Metal: Black en jeu PC. Aucun fichier du jeu "
+                      "n'est fourni : le jeu est construit ici, sur votre PC, à partir de votre disque."),
                     19, ui::color::ink, 0.92f);
     gap(2);
     ui::textWrapped(L("You need a disc image of the USA release (SCUS-97101): a .iso, or a .bin with its .cue. "

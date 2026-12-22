@@ -68,6 +68,8 @@ import sys
 import time
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))  # the kit's embeddable Python leaves the script's folder out
+import sdl_checks  # noqa: E402
 
 
 def configure_gcc_paths(env, compiler_bin):
@@ -287,6 +289,8 @@ def runtime_dlls(exe, search_dirs):
 # ---- the build ----
 
 class Build:
+    kit_toolchain = False  # the compiler is the kit's own (not --toolchain's)
+
     def __init__(self, args):
         self.args = args
         self.out = os.path.abspath(args.out)
@@ -309,6 +313,7 @@ class Build:
         self.step = None
         self.kit = find_kit(args)
         self.ffmpeg_root = None
+        self.kit_toolchain = bool(self.kit) and not args.toolchain
         if self.kit:
             # The kit's parts unless the command line names others. A Linux kit has deps/ only.
             if os.path.isdir(os.path.join(self.kit, 'ucrt64')):
@@ -621,6 +626,15 @@ class Build:
             disc.close()
         emit('INFO', 'extract', '%d files, %.0f MB' % (len(files), total / 1e6))
 
+    def saved_checks(self):
+        """SDL's configure checks already answered (tools/sdl_checks.py), if for exactly this kit and SDL."""
+        if not self.kit_toolchain or self.args.no_saved_checks or self.args.build_type != 'Release' \
+                or any(self.env.get(v) for v in ('CFLAGS', 'CXXFLAGS', 'CPPFLAGS', 'LDFLAGS')) \
+                or not sdl_checks.usable(ENGINE, self.kit):
+            return []
+        emit('INFO', 'configure', 'SDL\'s checks: the saved answers (cmake/sdl_checks.cmake)')
+        return ['-C', sdl_checks.SAVED.replace('\\', '/')]
+
     def fetch_args(self):
         if not self.args.fetch_cache:
             return []  # CMake downloads the pinned archives (SHA-256 checked)
@@ -682,7 +696,7 @@ class Build:
         cmd.append('-DTMB_NO_GENERATED=' + ('OFF' if self.args.with_original else 'ON'))
         # TMB_CMAKE_ARGS: more -D options (a developer's).
         cmd += shlex.split(os.environ.get('TMB_CMAKE_ARGS', ''))
-        self.run(cmd + self.fetch_args())
+        self.run(cmd + self.saved_checks() + self.fetch_args())
         with open(stamp, 'w', encoding='utf-8') as f:
             f.write(toolchain_key + '\n')
 
@@ -991,6 +1005,8 @@ def main():
                     'ERROR verify <message>')
     ap.add_argument('--engine', help='BozoEngine\'s source tree (default: the release cmake/bozo_engine.json pins, in BozoEngine/)')
     ap.add_argument('--kit', help='the build kit folder (default: <TMB_Recomp>/kit or <its parent>/kit if present)')
+    ap.add_argument('--no-saved-checks', action='store_true',
+                    help='run SDL\'s configure checks even if cmake/sdl_checks.cmake answers them')
     ap.add_argument('--no-kit', action='store_true', help='do not use a build kit even if one is found')
     ap.add_argument('--toolchain', help='compiler folder (with bin/g++, cmake, ninja), default: the kit, PATH, '
                     'C:/msys64/ucrt64')

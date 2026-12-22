@@ -940,9 +940,14 @@ namespace tmb::twod
 
         // displayDialog's darkening, after the overlay's text (its font flush): the current view a quarter darker
         // towards (0, 0, 10) (alpha 0x21, the font's (Cs - Cd) As + Cd). Its kick is patched out (dialogKick).
+        // Once in a picture: a dialog's first frames still count as the match's and are shown together (tmb_native.cpp's
+        // onMenuFrameEnd), which darkened that one picture several times over.
+        std::atomic<bool> g_dimmed{false};
         void dialogDim(uint8_t *rdram, uint32_t gp)
         {
             if (gp == 0u || tmb::menu::pausePagesOpen()) // the PC SETTINGS pages over the pause: undimmed (runtime/tmb_menu.cpp)
+                return;
+            if (g_dimmed.exchange(true, std::memory_order_relaxed))
                 return;
             const View v = viewOf(rdram, word(rdram, gp + kGpCurView));
             const float left = static_cast<float>(v.cx - (v.w >> 1)), top = static_cast<float>(v.cy - (v.h >> 1));
@@ -1182,6 +1187,17 @@ namespace tmb::twod
         return true;
     }
 
+    // Whether the view drawn now is of a field (a match's 224 lines, each shown twice as tall), not a menu's 448
+    // (nor a load's bar, whose view between two levels is a field's too).
+    bool fieldView(const uint8_t *rdram)
+    {
+        const uint32_t gp = g_gp.load(std::memory_order_relaxed);
+        if (gp == 0u || !rdram || word(rdram, gp + kGpBarShown) == 1u)
+            return false;
+        const uint32_t def = word(rdram, kViews + std::min<uint32_t>(word(rdram, gp + kGpCurView), 3u) * 16u + 4u);
+        return def != 0u && half(rdram, def + 0xau) == 224;
+    }
+
     // Online (bozo::net::live()), in a match split between the players: this PC's player's view (left, top, width,
     // height in GS pixels), so that each PC shows only its own player's part of the screen, as large as the window. Only
     // what the window shows changes: the game, its memory and its views are the same on every PC, so the games stay in
@@ -1355,7 +1371,8 @@ namespace tmb::twod
             s_idle = 0;
         else if (++s_idle < 8u)
             return;
-        // Mapped to the window by the game's own view 0 (its centre and size): a menu's 640 x 448, a match's 640 x 224.
+        g_dimmed.store(false, std::memory_order_relaxed);
+        // Mapped to the window by the game's own views (centre and size): a menu's 640 x 448, a match's 640 x 224.
         const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);
         if (!rdram)
         {
@@ -1365,7 +1382,10 @@ namespace tmb::twod
         // The whole display: every view the game shows (viewGetNumViews), e.g. a rear view over the main one.
         const uint32_t views = std::clamp<uint32_t>(word(rdram, g_gp.load(std::memory_order_relaxed) + kGpNumViews), 1u, 4u);
         float left = 1e9f, top = 1e9f, right = -1e9f, bottom = -1e9f;
-        for (uint32_t i = 0; i < views; ++i)
+        // One view: the one drawn now. displayDialog (a match's pause, its results) shows one, full screen, in the pausing
+        // player's place, not always view 0 (which then still has its part of the split screen).
+        const uint32_t first = views == 1u ? std::min<uint32_t>(word(rdram, g_gp.load(std::memory_order_relaxed) + kGpCurView), 3u) : 0u;
+        for (uint32_t i = first; i < first + views; ++i)
         {
             const View v = viewOf(rdram, i);
             if (v.w <= 0 || v.h <= 0)

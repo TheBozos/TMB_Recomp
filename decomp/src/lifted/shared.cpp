@@ -291,8 +291,6 @@ TMB_SHARED(0x20ff50, 0x178, "lgDevSetForceEffect", calls, "lgDevSetForceEffect")
 TMB_SHARED_RESUMES(0x20ff50, 0x20ff80u, 0x20ff90u, 0x20ffa0u, 0x20ffa8u, 0x20ffb4u, 0x210014u, 0x210068u, 0x21009cu, 0x2100a4u, 0x2100a8u);
 TMB_SHARED(0x2100c8, 0xb8, "lgDevStartForceEffect", calls, "lgDevStartForceEffect");
 TMB_SHARED_RESUMES(0x2100c8, 0x2100f4u, 0x21012cu, 0x210158u, 0x210160u, 0x210164u);
-TMB_SHARED(0x210180, 0xb8, "lgDevStopForceEffect", calls, "lgDevStopForceEffect");
-TMB_SHARED_RESUMES(0x210180, 0x2101acu, 0x2101e4u, 0x210210u, 0x210218u, 0x21021cu);
 TMB_SHARED(0x210238, 0xb8, "lgDevDestroyForceEffect", calls, "lgDevDestroyForceEffect");
 TMB_SHARED_RESUMES(0x210238, 0x210264u, 0x21029cu, 0x2102c8u, 0x2102d0u, 0x2102d4u);
 TMB_SHARED(0x2102f0, 0x4c, "lgDevASync", calls, "lgDevASync");

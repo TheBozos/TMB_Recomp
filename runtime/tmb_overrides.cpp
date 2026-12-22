@@ -1145,9 +1145,11 @@ namespace
 
     // The Logitech wheel's library (lgDevInit, the input module's force-feedback calls): no wheel is ever attached, so
     // each returns 0 at once (the PS2Recomp build's TOML "ret0" stubs; they stay stubs in the generated code:
-    // recomp/tmb_stubs.txt).
+    // recomp/tmb_stubs.txt). lgDevStopForceEffect (0x210180) is reached with no wheel by the game's own mistake: its
+    // wheels' ids are 4 words, but players 3 and 4 are pads 4 and 6 (playerToPad), whose ids it reads past them
+    // (useLgActuator's 1, a wheel's id): pausing with a multitap stops their "wheel".
     constexpr uint32_t kLgStubs[] = {0x0020F8F8u, 0x001D78D0u, 0x001D9370u, 0x001D93D0u, 0x001D9568u,
-                                     0x001D96A8u, 0x001D9968u, 0x001D9B20u, 0x001D9B98u};
+                                     0x001D96A8u, 0x001D9968u, 0x001D9B20u, 0x001D9B98u, 0x00210180u};
 
     void returnZero(uint8_t *, R5900Context *ctx, PS2Runtime *)
     {

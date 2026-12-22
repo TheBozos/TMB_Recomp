@@ -3,6 +3,23 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.12.0 was published on 2026-12-22 (03:35 UTC) after a trial run of the release workflow, tagged CI and the owner's
+release request. Its draft assets were checked locally before publication, and the published files are the checked ones:
+- all four files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit;
+- Windows: a fresh install in a path with an accent, with a scratch APPDATA, was built from the disc by the launcher's
+  self-test with only the bundled kit in 4:15 (stopped at compile 40 % and resumed), played 25 s and exited with code 0;
+- a built v0.11.0 install was updated by its own updater to 0.12.0 (from a local server); Play rebuilt it (3:00) and
+  started the game; the player's files were kept;
+- both installs have byte-identical `tmb.exe` and `tmb-headless.exe`; the headless 1P (9,500 frames) and 4P (20,000
+  frames) routes record byte-identically to the recompiled original's; the two joined each other online (level 13, 4,740
+  frames): 0 desyncs, the pictures identical to the reference's;
+- after publication: a fresh v0.11.0 folder updated itself from the public release; its files equal the tested ones;
+- `--rebuild-test` ends the game itself after 30 s, so its last screenshot shows "The game closed unexpectedly, exit
+  code 1": not a crash;
+- not checked for this release: the Linux archive's self-test. An earlier package of 03a3cfc passed it (Ubuntu 24.04
+  container, no graphics card); what came after (BozoEngine 0.7.94, the own pass's page tracking) was tested there from
+  a checkout. No Linux PC with a graphics card has been tested.
+
 v0.11.0 was published on 2026-12-16 (21:46 UTC) after tagged CI and the owner's release request. Its draft assets were
 checked locally before publication:
 - all three player packages match their SHA-256; both Windows ZIPs carry the same 8,751-entry payload and the bozo ZIP

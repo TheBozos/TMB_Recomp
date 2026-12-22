@@ -7,10 +7,16 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
 ### Changed
 - **The game's code is now our C++**: its 3,303 routines are decompiled (`decomp/`) instead of recompiled from the
   disc's program when the game is built. It plays the same, checked bit for bit on the scripted one-player and
-  four-player matches. `tmb.exe` is about half the size.
+  four-player matches. `tmb.exe` is about half the size. Compiling it
+  takes about twice as long (2 min 20 s instead of 1 min 5 s on our PC).
+- **Online, your own view is drawn on the whole screen as in a one-player game**, instead of your part of the split
+  screen enlarged: the full picture, the one-player HUD, and widescreen if you use it. The match itself still plays the
+  same on every PC. Online play is still experimental, and everyone in a session needs 0.12.0.
 - BozoEngine 0.7.94 (from 0.7.79).
 
 ### Fixed
@@ -402,7 +408,8 @@ The first release. You build the game on your own PC from your own USA disc; not
 - Technical: built from TMB_Recomp's code and the PS2Recomp fork (`native/renderer`) with the build kit's GCC 16.2,
   FFmpeg 9.0.2 and Python 3.14; the default mode has no GS, VU or SPU2 emulation and no IOP hardware model.
 
-[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.1...v0.9.0

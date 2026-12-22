@@ -27,7 +27,7 @@ PC services. BozoEngine replaces the PS2Recomp fork completely; the player build
 
 ## For players (Windows and Linux)
 
-You build the game yourself, on your PC, from **your own disc**: nothing of the game is in the download.
+You build the game yourself, on your PC, from **your own disc**: no game files are in the download.
 
 **Download:** [v0.4.0](https://github.com/TheBozos/TMB_Recomp/releases/tag/v0.4.0) is the BozoEngine migration release.
 This repository now builds on BozoEngine only. The previous [v0.3.2](https://github.com/TheBozos/TMB_Recomp/releases/tag/v0.3.2)
@@ -491,11 +491,12 @@ TMB's side in [`bozo/tmb_netplay.h`](bozo/tmb_netplay.h)). Each PC runs the whol
    host's game is sent to them, and everyone plays on from the same frame.
 4. Choose 2, 3 or 4 players in the game's menu **after** everyone has joined: the game only looks for the other
    controllers then. Each PC's controller is its player (the host player 1, the others 2 to 4).
-5. In a match, each PC shows only its own player's part of the split screen, as large as the window (`TMB_OWN_VIEW=0`:
-   the whole split screen, as on one TV).
+5. In a match, each PC shows only its own player's view, drawn on the whole screen as in a one-player game
+   (`TMB_OWN_VIEW=0`: the whole split screen, as on one TV).
 
 While a session is on, the game runs at 60 with nothing that one PC could change alone: no cheats (switches left on
-wait until the session ends), no pause or fast forward, no widescreen (the match is 4:3 for everyone), and the game's
+wait until the session ends), no pause or fast forward, the split match itself stays 4:3 (each
+player's own view follows that PC's widescreen setting), and the game's
 PC SETTINGS pages are hidden. Saves go to a copy of the host's memory cards; they are written to
 `<user folder>/netplay/<date-time>/` at the end, never over a real card. A slow connection makes everyone wait (input
 delay 3 frames by default, 1 to 15 in the tab); if the games ever drift apart, the host sends its game again by itself.

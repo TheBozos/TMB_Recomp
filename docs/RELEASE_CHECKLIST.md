@@ -3,6 +3,26 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.12.2 was published on 2026-12-22 (22:48 UTC) after tagged CI and the owner's release request, to fix 0.12.0's and
+0.12.1's stop at the pause menu and Options (issue 168). Its draft assets were checked locally before publication, and
+the published files are the checked ones:
+- all four files match their SHA-256; the bozo ZIP passes the package audit; both player ZIPs carry the same 10,060
+  entries;
+- TMB's own menus, now part of a release's checks (a window build, scripted pads, pictures looked at): Options and the
+  1P pause open, their PC SETTINGS, Video, Cheats and Save States pages draw, the match goes on after; on Windows and
+  on Linux. In a 2P co-op match player 2's pause and its pages open;
+- known and not fixed, the same in 0.11.0: pausing a 4P match stops the game (an unhandled error), and the 2P pause's
+  text is stretched and runs off the bottom of the screen;
+- Windows: a fresh install in a path with a space and an accent was built by the launcher's self-test with only the
+  bundled kit (stopped at compile 40 % and resumed), played 25 s and exited with code 0; a built v0.12.1 install was
+  updated by its own updater, Play rebuilt it and started the game, the player's files were kept;
+- both installs have byte-identical `tmb.exe` and `tmb-headless.exe`; the 1P and 4P records are 0.12.0's; the two played
+  each other online for 2,400 frames: 0 desyncs;
+- Linux: the archive in an Ubuntu 24.04 container without a graphics card passes `--self-check`, was built by the
+  launcher's self-test (stopped and resumed) in 8:52, played 60 s and exited with code 0; the 1P and 4P records are
+  0.12.0's. No Linux PC with a graphics card was tested;
+- after publication: a fresh v0.12.1 folder updated itself from the public release; its files equal the tested ones.
+
 v0.12.1 was published on 2026-12-22 (13:32 UTC) after tagged CI and the owner's release request. Its draft assets were
 checked locally before publication, and the published files are the checked ones:
 - all four files match their SHA-256; the bozo ZIP passes the package audit; both player ZIPs carry the same 10,059

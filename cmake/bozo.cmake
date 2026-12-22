@@ -227,13 +227,37 @@ endif()
 # The decompilation (decomp/README.md): the game's routines rewritten in C++, bound over the recompiled ones by
 # tmb::decomp::install (the headless and window programs). Its floats go through BozoEngine's PS2 arithmetic; the host's
 # float unit must not fuse or reorder anything there.
+# The largest files first: Ninja starts them in this order, so none of them is left compiling alone at the end. By name,
+# not by size: the order is also the link's, and it must be the same on every PC (TMB_SAME_BUILD).
+set(large sound ui launch vehicle weap particle ai game hud terrain collis hdcar uimemcard shelloverlays shell)
+list(TRANSFORM large REPLACE "(.+)" "${CMAKE_SOURCE_DIR}/decomp/src/\\1.cpp")
+list(REMOVE_ITEM TMB_DECOMP_SOURCES ${large})
+list(PREPEND TMB_DECOMP_SOURCES ${large})
 add_library(tmb_decomp OBJECT ${TMB_DECOMP_SOURCES})
 target_include_directories(tmb_decomp PUBLIC "${CMAKE_SOURCE_DIR}/decomp/include" "${CMAKE_SOURCE_DIR}/runtime")
 # BozoEngine's shared library decomps (its docs/specs/shared-decomp.md): the binder (bozo_decomp) and the routines,
 # an OBJECT library (bozo_decomp_lib) whose static registrations must be linked into each program itself (an object
 # library's objects reach only the targets linking it directly).
 target_link_libraries(tmb_decomp PUBLIC bozo_port bozo_libs bozo_runtime_core bozo_decomp)
-target_compile_options(tmb_decomp PRIVATE -Wall -ffp-contract=off -frounding-math)
+# -O1: half of -O3's compile time over these half a million lines, for 2 to 3 % more CPU time in the scripted matches.
+# The game plays the same bit for bit: the PS2's arithmetic is integer code, and nothing may fuse or reorder.
+# BozoEngine's shared routines are the same kind of code.
+set(TMB_DECOMP_OPT "-O1" CACHE STRING "Optimisation of the decompiled routines (-Og: the quickest build, a developer's)")
+target_compile_options(tmb_decomp PRIVATE -Wall -ffp-contract=off -frounding-math ${TMB_DECOMP_OPT})
+target_compile_options(bozo_decomp_lib PRIVATE ${TMB_DECOMP_OPT})
+# The headers nearly every routine's file includes, parsed once. The files still include what they use: they compile
+# without it, to the same objects.
+option(TMB_DECOMP_PCH "Precompile the decompiled routines' common headers" ON)
+if(TMB_DECOMP_PCH)
+    target_precompile_headers(tmb_decomp PRIVATE
+        <bit> <cstddef> <cstdint>
+        "${CMAKE_SOURCE_DIR}/decomp/include/tmb/decomp/routine.h"
+        "${CMAKE_SOURCE_DIR}/decomp/include/tmb/decomp/lifted.h"
+        "${CMAKE_SOURCE_DIR}/decomp/include/tmb/decomp/ps2float.h"
+        "${BOZO_ENGINE_DIR}/runtime/include/bozo/recomp.h"
+        "${CMAKE_SOURCE_DIR}/decomp/src/symbols.h"
+        "${CMAKE_SOURCE_DIR}/decomp/src/smalldata.h")
+endif()
 add_dependencies(tmb_decomp tmb_generated)
 # The lifted routines (decomp/src/lifted, tools/tmb_decomp_lift.py) are the generated code's statements: built as it is.
 file(GLOB TMB_DECOMP_LIFTED CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/decomp/src/lifted/*.cpp")

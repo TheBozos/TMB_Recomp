@@ -7,7 +7,10 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-12-24
+
 ### Changed
+- Online: everyone in a session needs 0.12.4.
 - While another player holds an online game up (still in a movie, or their inputs late), the picture is dimmed and says
   the players are being synced or waited for, instead of only standing still.
 - Select + R3 held for a second on a gamepad opens the settings window, for Steam's Big Picture and the Steam Deck,

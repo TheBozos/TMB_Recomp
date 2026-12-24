@@ -32,6 +32,8 @@ namespace tmb::graphics
             0x00163a28u, 0x00163a30u, 0x00163a40u, 0x00163a50u,
             0x0018f35cu, 0x0018f368u, 0x0018f374u, 0x0018f384u,
             0x0019f88cu, 0x0019f894u, 0x0019f8a4u, 0x0019f8bcu,
+            // The motion blur's packet (tmb_motion_blur.cpp draws it).
+            0x001bd4c4u, 0x001bd4f8u, 0x001bd504u, 0x001bd514u,
             // Retired microcode uploads; native scene/overlay hooks own their calculations.
             0x0015e820u, 0x0015e834u, 0x0015e838u, 0x0015e840u,
             0x001c1b58u, 0x001c1b64u, 0x001c1b74u, 0x001c1b88u,

@@ -7,6 +7,19 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Changed
+- While another player holds an online game up (still in a movie, or their inputs late), the picture is dimmed and says
+  the players are being synced or waited for, instead of only standing still.
+- Select + R3 held for a second on a gamepad opens the settings window, for Steam's Big Picture and the Steam Deck,
+  where Steam keeps the middle button for itself. It can be turned off in the Controls settings.
+- BozoEngine 0.7.101 (from 0.7.95).
+
+### Fixed
+- Online: joining while either player was in a long movie (a story opening, for example) failed after 10 seconds. The
+  game now waits for the movie to end, then the players are joined.
+- The music skips less when the PC cannot keep up for a moment.
+- Above 60 pictures a second, some scenery could move out of step with the rest while the camera turned.
+
 ## [0.12.3] - 2026-12-23
 
 ### Changed

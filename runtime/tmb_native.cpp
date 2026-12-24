@@ -197,6 +197,9 @@ namespace tmb::native
     // The draws that follow clipped to the view the game draws now (tmb_meshes.cpp, at a view's kick).
     void applyViewClip() { viewClip(); }
 
+    // What the native frame spans in GS pixels (tmb_motion_blur.cpp).
+    bozo::render::Screen frameScreen() { return screen(); }
+
     // The fog colour the GS fogs with (fogUpdate's FOGCOL), for the draws made outside the stream (0 until known).
     uint32_t fogColour() { return gameFogColour(0u); }
 

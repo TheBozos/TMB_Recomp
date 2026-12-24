@@ -311,7 +311,8 @@ flushed:
     {
         qwcAddress.setFull(0x1000a020ull);
     }
-    tmb::decomp::lifted::st<uint32_t>(call, qwcAddress, 0); // D2_QWC
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1bd4c4))
+        tmb::decomp::lifted::st<uint32_t>(call, qwcAddress, 0); // D2_QWC
     call.leave(v1, 0x140);
     if (call.reg64(which) != 0)
     {
@@ -328,20 +329,24 @@ send:
     packetAt = packetOffset + packetBase;
     call.leave(v1, 0x10000000);
     call.leave(at, 0x10010000);
-    tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fd0), packetAt); // D2_TADR
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1bd4f8))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) - 0x5fd0), packetAt); // D2_TADR
     statusAddr.setFull(call.reg64(v1) | 0xe010ull);
     call.leave(a0, 4);
-    tmb::decomp::lifted::st<uint32_t>(call, statusAddr, call.reg(a0)); // D_STAT
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1bd504))
+        tmb::decomp::lifted::st<uint32_t>(call, statusAddr, call.reg(a0)); // D_STAT
     {
         chcrAddress.setFull(0x1000a000ull);
         chcrValue = 0x145;
     }
-    tmb::decomp::lifted::st<uint32_t>(call, chcrAddress, chcrValue); // D2_CHCR
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1bd514))
+        tmb::decomp::lifted::st<uint32_t>(call, chcrAddress, chcrValue); // D2_CHCR
 done:
     return finish();
 }
 TMB_RESUMES(0x1bd478, 0x1bd4b4u, 0x1bd4bcu, 0x1bd4e0u, 0x1bd4ecu, 0x1bd518u);
 TMB_WAITS(0x1bd478);
+TMB_PORT_ORIGINAL(0x1bd478);
 
 // void MotionBlurAA::init(int numViews, float alpha, float shift): builds, for each view i (s7), two GS packets that
 // draw the frame buffer back over itself as a textured sprite, shifted and blended: fb0Packet and fb1Packet + i *

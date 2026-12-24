@@ -15,6 +15,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
 - BozoEngine 0.7.101 (from 0.7.95).
 
 ### Fixed
+- **Firing Darkside's special closed the game** (issue 175). The special's motion blur was still sent to the PS2's
+  graphics hardware. It is now drawn by the PC renderer, in split screen, online and widescreen too.
 - Online: joining while either player was in a long movie (a story opening, for example) failed after 10 seconds. The
   game now waits for the movie to end, then the players are joined.
 - The music skips less when the PC cannot keep up for a moment.

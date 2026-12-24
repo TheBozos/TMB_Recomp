@@ -26,7 +26,8 @@
 namespace tmb::netplay
 {
     inline bozo::net::NetplayOptions options(const bozo::host::FreeOptions &opt, const bozo::net::CommandLine &net,
-                                             std::function<void(const std::string &)> notify)
+                                             std::function<void(const std::string &)> notify,
+                                             std::function<void(const char *)> waiting = {})
     {
         bozo::net::NetplayOptions o;
         o.gameTag = opt.gameTag;
@@ -36,6 +37,7 @@ namespace tmb::netplay
         o.hold = net.hold;
         o.holdPlayers = net.holdPlayers;
         o.notify = std::move(notify);
+        o.waiting = std::move(waiting); // shown while another player holds the game (a movie on their side, late inputs)
         return o;
     }
 }

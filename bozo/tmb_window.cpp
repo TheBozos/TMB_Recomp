@@ -262,7 +262,7 @@ int main(int argc, char **argv)
     bozo::net::Lockstep lockstep(host, tmb::netplay::options(opt, net, [](const std::string &line) {
                                      std::fprintf(stderr, "[net] %s\n", line.c_str());
                                      bozo::app::notify(line);
-                                 }));
+                                 }, bozo::app::showWaiting));
     if (!net.start(lockstep, error))
     {
         std::fprintf(stderr, "tmb: online: %s\n", error.c_str());

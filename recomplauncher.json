@@ -23,7 +23,8 @@
   "start": {
     "program": ["game/tmb.exe", "game/tmb"],
     "args": ["--elf", "{install}/game/SCUS_971.01", "--iso", "{install}/game/disc.iso"],
-    "env": { "PS2X_USER_DIR": "{data}" }
+    "env": { "PS2X_USER_DIR": "{data}" },
+    "opens": "game"
   },
   "folders": {
     "game": [{ "path": "{install}/game" }],
@@ -126,7 +127,24 @@
   ],
   "looks": { "graphics": "opengl" },
   "system": {
-    "windows": { "version": "10", "graphics": { "opengl": "3.3" } },
-    "linux": { "graphics": { "opengl": "3.3" } }
+    "windows": {
+      "version": "10",
+      "graphics": { "opengl": "3.3" },
+      "minimum": {
+        "os": "Windows 10 version 1903 or newer / Windows 11",
+        "cpu": "An AVX2 and FMA capable CPU",
+        "cpu_features": ["avx2"],
+        "storage": "About 10 GB free for preparation"
+      }
+    },
+    "linux": {
+      "graphics": { "opengl": "3.3" },
+      "minimum": {
+        "os": "A 64-bit Linux with X11 or Wayland",
+        "cpu": "An AVX2 and FMA capable CPU",
+        "cpu_features": ["avx2"],
+        "storage": "About 10 GB free for preparation"
+      }
+    }
   }
 }

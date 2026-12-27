@@ -24,6 +24,8 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 SAVED = os.path.join(ROOT, 'cmake', 'sdl_checks.cmake')
 # What a check's answer can come from: the compiler, the linker, the headers and the import libraries.
 PACKAGES = ('binutils', 'crt', 'gcc', 'headers', 'winpthreads')
+# Older kits whose toolchain files are a later kit's: {their KIT_VERSION: the later one}. 3 only added realesrgan/.
+SAME_TOOLCHAIN = {2: 3}
 
 
 def sdl_key(engine):
@@ -49,7 +51,8 @@ def key(engine, kit):
     try:
         with open(os.path.join(kit, 'kit_manifest.json'), encoding='utf-8') as f:
             m = json.load(f)
-        return make_key({n: i['version'] for n, i in m['toolchain']['msys2_packages'].items()}, m['kit_version'], engine)
+        version = SAME_TOOLCHAIN.get(m['kit_version'], m['kit_version'])
+        return make_key({n: i['version'] for n, i in m['toolchain']['msys2_packages'].items()}, version, engine)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
 

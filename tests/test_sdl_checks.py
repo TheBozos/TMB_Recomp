@@ -39,6 +39,9 @@ class SdlChecksTests(unittest.TestCase):
             self.assertFalse(manifest(gcc='0.0.0-1'))
             self.assertFalse(manifest(headers='0.0.0-1'))
             self.assertFalse(manifest(kit_version=0))
+            # Kit 2 has kit 3's toolchain: its answers too, for the same packages only.
+            self.assertTrue(manifest(kit_version=2))
+            self.assertFalse(manifest(kit_version=2, gcc='0.0.0-1'))
 
 
 if __name__ == '__main__':

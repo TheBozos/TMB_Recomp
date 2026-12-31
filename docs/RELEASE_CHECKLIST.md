@@ -3,6 +3,25 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.14.0 was published on 2026-12-31 (01:54 UTC) after tagged CI and the owner's release request: ultrawide, the wide
+menus, intros and pauses, and the online sound fix (PR 199 to 202). Its draft assets were checked before publication, and
+the public update after it:
+- all six files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit;
+- Windows: a clean install in a path with a space and an accent was built by the launcher (stopped and resumed), played
+  and closed with exit code 0; the 0.13.1 install took the update, rebuilt and played, its player files kept, and its
+  `tmb.exe` is the clean install's; the 1P and 4P records are 0.13.1's; Options and the pauses of 1 to 4 players open;
+  1P at 21:9, 32:9 and 48:9 and 2P at 21:9 (menu, match, pause) were looked at. After publication an installed 0.13.1
+  updated itself from GitHub to the same files;
+- online on one PC, the players on different widescreen settings, memory compared every 8 frames: 2 players for 9,500
+  frames and 4 for 6,500 without a desync;
+- the AppImage on Arch without compiler, Python or headers: set up as RecompLauncher does and by hand, over 0.13.1's
+  folder, by the launcher's own test and with `--play`; both installs are the same `tmb` and its records are Windows';
+- Linux: the archive in an Ubuntu 24.04 container without a graphics card was built by the launcher (stopped and
+  resumed), played 60 s and closed with exit code 0; its records are 0.13.1's; Options and the pauses of 1, 2 and 4
+  players open; 1P at 21:9 and 2P at 32:9 were looked at;
+- not tested: a real Steam Deck, a session between two real PCs, a Linux PC with a graphics card, the level intros of
+  every level and driver.
+
 v0.13.1 was published on 2026-12-30 (19:53 UTC) after tagged CI and the owner's release request; the first release whose
 AppImage RecompLauncher can set up (PR 196, 197, 198). Its draft assets were checked before publication, and the public
 update after it:

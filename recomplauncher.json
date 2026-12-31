@@ -45,10 +45,13 @@
     },
     {
       "id": "widescreen", "label": "Widescreen",
-      "help": "16:9 with more of the arena at the sides in one- and two-player matches; menus, movies and four-player matches stay 4:3.",
+      "help": "More of the arena at the sides in one- and two-player matches. Menus and movies keep their shape, with the sides filled in around them. Three- and four-player matches stay 4:3.",
       "choices": [
         { "label": "Off (4:3)", "set": { "video/widescreen": "off" } },
-        { "label": "On (16:9)", "set": { "video/widescreen": "on" } }
+        { "label": "16:9", "set": { "video/widescreen": "on" } },
+        { "label": "21:9", "set": { "video/widescreen": "21:9" } },
+        { "label": "32:9", "set": { "video/widescreen": "32:9" } },
+        { "label": "48:9", "set": { "video/widescreen": "48:9" } }
       ],
       "defaults": { "video/widescreen": "off" }
     },

@@ -7,6 +7,9 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Changed
+- RecompLauncher shows what the PC needs, and that Play goes straight into the game.
+
 ## [0.14.0] - 2026-12-31
 
 ### Added

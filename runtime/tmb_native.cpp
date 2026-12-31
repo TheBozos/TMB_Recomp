@@ -27,6 +27,14 @@
 namespace tmb::widescreen
 {
     float screenWidth();
+    float menuWidth();
+    float pictureShape();
+    void showPictureShape(float aspect);
+}
+
+namespace tmb::native
+{
+    float menuSides();
 }
 
 namespace tmb::twod
@@ -98,7 +106,13 @@ namespace tmb::native
         {
             float clip[4];
             if (g_rdram && tmb::twod::viewClip(g_rdram, clip))
+            {
+                // A menu's things pass its 640: a level intro's driver, whose head the 4:3 screen shows half of. In a
+                // wider picture they are cut at its sides.
+                if (const float past = menuSides(); past > 0.0f && clip[2] - clip[0] >= 640.0f)
+                    clip[0] -= past, clip[2] += past;
                 bozo::render::Renderer::instance().setClip(clip[0], clip[1], clip[2], clip[3]);
+            }
             else
                 bozo::render::Renderer::instance().clearClip();
         }
@@ -125,7 +139,7 @@ namespace tmb::native
             // A match draws fields (the frame's every other line), the shell's menus whole frames.
             const float lines = shellMenus() ? 2.0f : 1.0f;
             screen.originY = 2048.0f - 112.0f * lines; // NTSC: a 640 x 224 field
-            // Widescreen: the views 853 wide about the same centre (runtime/tmb_widescreen.cpp).
+            // Widescreen: the views 853 wide (or more) about the same centre (runtime/tmb_widescreen.cpp).
             screen.width = tmb::widescreen::screenWidth();
             screen.originX = 2048.0f - screen.width * 0.5f;
             screen.height = 224.0f * lines;
@@ -148,6 +162,18 @@ namespace tmb::native
             return screen;
         }
 
+        // The frame ends right after a pause have no view drawn: the dialog's own last one, then the end of the frame it
+        // was opened in, its views drawn long before. The last picture stays until the next view, for these few only
+        // (holdEmptyFrames, at the pause; the other frames without a view, a match's start among them, are shown).
+        bool g_viewDrawn = false; // since the last frame published
+        int g_holdLeft = 0;
+        bool holdEmpty()
+        {
+            if (g_viewDrawn || g_holdLeft == 0)
+                return false;
+            --g_holdLeft;
+            return true;
+        }
         uint64_t g_group = 0; // the draw groups so far (the stream's programs: none without the VIF1 stream)
 
         // Publishes what was submitted and starts the next frame.
@@ -155,7 +181,25 @@ namespace tmb::native
         {
             bozo::render::Renderer &renderer = bozo::render::Renderer::instance();
             tmb::meshes::flushUnsent(); // a view whose chain hier__Fi did not kick itself (the menus): its objects now
+            // The window's picture shape (runtime/tmb_widescreen.cpp) changes with the picture it is for. A frame's screen
+            // is set as it begins: one begun before the shape changed is left out (once), the last picture shown for it.
+            static float s_shape = 0.0f; // the frame being built's
+            static bool s_leftOut = false;
+            const float shape = tmb::widescreen::pictureShape();
+            s_leftOut = shape != s_shape && !s_leftOut;
+            if (s_leftOut)
+            {
+                s_shape = shape;
+                g_viewDrawn = false;
+                renderer.beginFrame(screen());
+                renderer.setClearColour(frameClearColour());
+                tmb::meshes::endFrame();
+                return;
+            }
+            tmb::widescreen::showPictureShape(s_shape);
+            s_shape = shape;
             tmb::twod::publish();       // the 2D the game's rewritten builders drew (runtime/tmb_2d.cpp), on this frame's screen
+            g_viewDrawn = false;
             renderer.endFrame();
             renderer.beginFrame(screen());
             renderer.setClearColour(frameClearColour());
@@ -164,6 +208,9 @@ namespace tmb::native
     }
 
     void setGuestMemory(const uint8_t *rdram) { g_rdram = rdram; }
+
+    // How much wider than the game's 640 a menu's picture is, on each side (0: 4:3, or no menu now).
+    float menuSides() { return g_rdram && shellMenus() ? std::max(0.0f, (tmb::widescreen::menuWidth() - 640.0f) * 0.5f) : 0.0f; }
 
     bool enabled()
     {
@@ -195,7 +242,11 @@ namespace tmb::native
     bool vifObserved() { return false; }
 
     // The draws that follow clipped to the view the game draws now (tmb_meshes.cpp, at a view's kick).
-    void applyViewClip() { viewClip(); }
+    void applyViewClip()
+    {
+        g_viewDrawn = true;
+        viewClip();
+    }
 
     // What the native frame spans in GS pixels (tmb_motion_blur.cpp).
     bozo::render::Screen frameScreen() { return screen(); }
@@ -256,8 +307,14 @@ namespace tmb::native
             return;
         g_checkMatchEnd = static_cast<int64_t>(bozo::det::frame());
         g_lastMatchFrame = hostSeconds();
+        if (holdEmpty())
+            return;
+        g_holdLeft = 0; // the match goes on
         publish();
     }
+
+    // A pause over a match runs (runtime/tmb_widescreen.cpp's pauseShown): the frames without a view around it held.
+    void holdEmptyFrames() { g_holdLeft = 3; }
 
     // A native frame end (timer 1 or sceGsSyncV) outside a match: the end of a menu frame; publishes what was drawn
     // of it (empty with TMB_NATIVE_MENUS=0, so the last match frame does not stay over a menu).
@@ -270,7 +327,8 @@ namespace tmb::native
         if (inMatch())
             return;
         g_lastMenuFrame = hostSeconds();
-        publish();
+        if (shellMenus() || !holdEmpty())
+            publish();
     }
 
     // Whether a match is under way (its frames ending less than 100 ms apart).

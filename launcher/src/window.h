@@ -9,7 +9,8 @@ namespace win
 {
     // Opens the window at width x height before the DPI scale, sets ui::scale (the display's content scale, or
     // uiScale when > 0; lowered until the window fits the screen) and the ImGui context with its backends.
-    bool open(const char *title, int width, int height, float uiScale, std::string &error);
+    // hidden: drawn as usual but never shown (tests).
+    bool open(const char *title, int width, int height, float uiScale, bool hidden, std::string &error);
     void setMinimumSize(int width, int height);
     void close();
 
@@ -19,8 +20,10 @@ namespace win
     void idle(double seconds);
 
     void beginFrame();
-    // Draws the frame and presents it; with screenshot set, the frame is also written to that PNG first.
-    void endFrame(const std::string &screenshot);
+    // Draws the frame and presents it; with screenshot set, the frame is also written to that PNG first. Then waits, up to
+    // 1 / fps seconds since the last frame: 60 at most, and at once at 60 again when something is pressed or moved.
+    void endFrame(const std::string &screenshot, double fps = 60);
+    bool minimized();
 
     int width();  // the window's drawable size in pixels
     int height();

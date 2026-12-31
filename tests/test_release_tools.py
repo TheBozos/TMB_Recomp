@@ -312,6 +312,27 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(any('source/tool: an ELF file' in p for p in problems), problems)
             self.assertTrue(any('SCUS_971.01' in p for p in problems), problems)
 
+    def test_only_the_engines_compiled_objects_may_be_elf(self):
+        ident = b'\x7fELF\x02\x01\x01' + b'\0' * 9
+        good = ident + b'\x01\x00\x3e\x00' + b'\0' * 44                             # x86-64, relocatable
+        program = ident + b'\x02\x00\x3e\x00' + b'\0' * 44                          # x86-64, a program
+        ps2 = b'\x7fELF\x01\x01\x01' + b'\0' * 9 + b'\x02\x00\x08\x00' + b'\0' * 32  # as SCUS_971.01's
+        there = 'BozoEngine/compiled/linux-x64/bozo_render/'
+        cases = [(there + 'gl.cpp.o', good, True), (there + 'gl.cpp.o', ps2, False), (there + 'gl.cpp.o', program, False),
+                 (there + 'gl.cpp', good, False), ('BozoEngine/runtime/gl.cpp.o', good, False), ('gl.cpp.o', good, False)]
+        for name, data, accepted in cases:
+            with self.subTest(name=name, data=data[:20]), tempfile.TemporaryDirectory() as folder:
+                file = Path(folder) / 'tree' / name
+                file.parent.mkdir(parents=True)
+                file.write_bytes(data)
+                path = Path(folder) / 'r.zip'
+                with zipfile.ZipFile(path, 'w') as archive:
+                    archive.writestr('TMB_Recomp_Bozo/source/' + name, data)
+                tar = self.linux_release(folder, [('source/' + name, data)])
+                for problems in (make_release.audit_tree(str(Path(folder) / 'tree')), make_release.verify_zip(path),
+                                 make_release.verify_tar(str(tar))):
+                    self.assertEqual(any('an ELF file' in p for p in problems), not accepted, problems)
+
     def test_linux_release_is_reproducible(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             self.assertEqual(self.linux_release(a).read_bytes(), self.linux_release(b).read_bytes())
@@ -353,6 +374,10 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertIn('sudo dnf install', tmb_build.linux_missing_message(missing))
         with patch.object(tmb_build, 'linux_family', lambda: None):
             self.assertIn('sudo apt install', tmb_build.linux_missing_message(missing))
+        with patch.object(tmb_build, 'steamos', lambda: True):  # nothing can be installed there
+            message = tmb_build.linux_missing_message(missing)
+            self.assertIn('x86_64.AppImage', message)
+            self.assertNotIn('pacman', message)
 
     def test_a_linux_kit_gives_the_libraries_sources_and_keeps_the_system_toolchain(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -366,6 +391,25 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertIsNone(args.toolchain)
             self.assertIsNone(build.ffmpeg_root)
             self.assertEqual(args.fetch_cache, str(kit / 'deps'))
+
+    @unittest.skipIf(sys.platform == 'win32', 'the AppImage is for Linux')
+    def test_a_linux_kit_with_a_compiler_uses_it_and_nothing_of_the_players(self):
+        with tempfile.TemporaryDirectory() as folder:
+            kit = Path(folder) / 'kit'
+            (kit / 'deps').mkdir(parents=True)
+            (kit / 'ffmpeg').mkdir()
+            (kit / 'toolchain' / 'bin').mkdir(parents=True)
+            (kit / 'toolchain' / tmb_build.LINUX_KIT_CMAKE).write_text('')
+            (kit / 'kit_manifest.json').write_text('{"platform": "linux"}')
+            args = SimpleNamespace(out=str(Path(folder) / 'out'), game=None, toolchain=None, fetch_cache=None,
+                                   debug_info=None, kit=str(kit), no_kit=False)
+            with patch.dict(tmb_build.os.environ, {'CXXFLAGS': '-O0', 'CPATH': '/x', 'PKG_CONFIG_PATH': '/y'}):
+                build = tmb_build.Build(args)
+            self.assertEqual(build.linux_kit, str(kit / 'toolchain'))
+            self.assertEqual(args.toolchain, build.linux_kit)
+            self.assertEqual(build.ffmpeg_root, str(kit / 'ffmpeg'))
+            for name in ('CXXFLAGS', 'CPATH', 'PKG_CONFIG_PATH'):
+                self.assertNotIn(name, build.env)
 
 
 class TimingTests(unittest.TestCase):

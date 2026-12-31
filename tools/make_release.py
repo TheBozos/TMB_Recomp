@@ -4,8 +4,8 @@ built on BozoEngine; its folder TMB_Recomp_Bozo, so it can sit beside the fork b
 launcher, the code and the build kit, its SHA-256, the licences and the corresponding sources of what the kit
 redistributes.
 
-  python tools/make_release.py --version 0.1.0 --kit D:/tmb_kit/kit --out D:/tmb_release [--with-sources]
-  python tools/make_release.py --out D:/tmb_release --publish --dry-run       (the version from the commit's tag)
+  python tools/make_release.py --version 0.1.0 --kit D:/bozo_kit/kit --out D:/TMB-release [--with-sources]
+  python tools/make_release.py --out D:/TMB-release --publish --dry-run       (the version from the commit's tag)
 
 What it does, from <commit> (default HEAD; only committed files count, the working tree is never read):
   export     git archive of the commit -> source\\ (no .git, no build/, nothing generated), and the BozoEngine
@@ -251,8 +251,8 @@ def audit_tree(folder, allow_pe=False, rel_prefix=''):
             if game_name(rel_prefix + rel):
                 problems.append('%s: a disc file name or a generated / game folder' % rel)
             with open(p, 'rb') as f:
-                head = f.read(4)
-                if head == b'\x7fELF':
+                head = f.read(20)
+                if head[:4] == b'\x7fELF' and not compiled_engine_object(rel, head):
                     problems.append('%s: an ELF file' % rel)
                 if not allow_pe and head[:2] == b'MZ':
                     problems.append('%s: an executable' % rel)
@@ -261,6 +261,14 @@ def audit_tree(folder, allow_pe=False, rel_prefix=''):
                     if f.read(5) == b'CD001':
                         problems.append('%s: an ISO9660 volume' % rel)
     return problems
+
+
+def compiled_engine_object(rel, head):
+    """Whether an ELF file is one of the Linux objects BozoEngine's release carries (its docs/compiled-libraries.md):
+    in its compiled/linux-x64/, and a 64-bit little-endian x86-64 relocatable object. The game's ELF is a 32-bit MIPS
+    program and its IRX modules are 32-bit MIPS."""
+    return re.search(r'(^|/)BozoEngine/compiled/linux-x64/[^/]+/[^/]+\.o$', rel) is not None and \
+        head[4:6] == b'\x02\x01' and head[16:20] == b'\x01\x00\x3e\x00'
 
 
 def allowed_extension(rel):
@@ -881,6 +889,9 @@ class Release:
         linux = self.linux_archive()
         if linux:
             lines += linux_download_lines(os.path.basename(linux), sha256_of_file_record(linux))
+        appimage = self.appimage()
+        if appimage:
+            lines += appimage_download_lines(os.path.basename(appimage), sha256_of_file_record(appimage))
         lines += [
             '## Build information', '',
             '- Code: %s (`%s`), BozoEngine %s' % (REPO, self.commit, self.engine_version),
@@ -899,6 +910,9 @@ class Release:
         if linux:
             lines.append('- `%s`: %.1f MB, SHA-256 `%s`' % (os.path.basename(linux), os.path.getsize(linux) / 1e6,
                                                            sha256_of_file_record(linux)))
+        if appimage:
+            lines.append('- `%s`: %.1f MB, SHA-256 `%s`' % (os.path.basename(appimage), os.path.getsize(appimage) / 1e6,
+                                                           sha256_of_file_record(appimage)))
         lines += [
             '', '## Source code and licences', '',
             'The code is in the zip (`source\\`) and at the commit above: our own code and BozoEngine (the recompiler '
@@ -909,6 +923,10 @@ class Release:
             (' Their corresponding source is attached to this release as `%s-sources.zip`.' % self.name
              if sources else ' **Attach `%s-sources.zip` (make_release.py --with-sources) before publishing.**'
              % self.name) +
+            (' The AppImage redistributes conda-forge\'s GCC, binutils and other tools and libraries the same way: '
+             '`LICENSES/toolchain/PACKAGES.txt` in the folder it makes lists each package, its licence and its source\'s '
+             'address, and `%s-sources.tar` here has the GPL and LGPL ones.' % os.path.basename(appimage)
+             if appimage else '') +
             ' For three years from this release we also provide it on request (GitHub issues).',
             '',
             'Twisted Metal: Black © Sony Interactive Entertainment, developed by Incognito Entertainment. An unofficial '
@@ -919,6 +937,11 @@ class Release:
     def linux_archive(self):
         """The Linux release a run with --linux left in --out (with its .sha256), else None."""
         path = os.path.join(self.out, linux_archive_name(self.version))
+        return path if os.path.isfile(path) and os.path.isfile(path + '.sha256') else None
+
+    def appimage(self):
+        """The AppImage BozoEngine's tools/appimage made of the Linux release, in --out (with its .sha256), else None."""
+        path = os.path.join(self.out, appimage_name(self.version))
         return path if os.path.isfile(path) and os.path.isfile(path + '.sha256') else None
 
     def pkg_version(self, name):
@@ -936,6 +959,11 @@ class Release:
             assets += [linux, linux + '.sha256']
         else:
             log('  WARNING: no %s: the release would have no Linux download' % linux_archive_name(self.version))
+        appimage = self.appimage()
+        if appimage:
+            assets += [p + x for p in (appimage, appimage + '-sources.tar') for x in ('', '.sha256')]
+        else:
+            log('  WARNING: no %s: the release would have none' % appimage_name(self.version))
         cmd = ['gh', 'release', 'create', 'v' + self.version, '--repo', REPO, '--draft', '--target', self.commit,
                '--title', '%s %s' % (NAME, self.version), '--notes-file', os.path.join(self.out, 'RELEASE_NOTES.md')]
         if '-' in self.version:
@@ -981,6 +1009,10 @@ class Release:
                 raise ReleaseError('%s:\n  %s' % (linux, '\n  '.join(problems[:40])))
             if not sha256_matches(linux):
                 raise ReleaseError('%s does not match its .sha256' % linux)
+        appimage = self.appimage()
+        for p in (appimage, appimage + '-sources.tar') if appimage else ():  # its licences ask for the sources
+            if not os.path.isfile(p) or not os.path.isfile(p + '.sha256') or not sha256_matches(p):
+                raise ReleaseError('%s is missing or does not match its .sha256' % p)
         self.publish()
 
     def main(self):
@@ -1224,6 +1256,23 @@ def linux_download_lines(archive, digest):
         'Saves and settings are in `~/.local/share/tmb_recomp`.', '']
 
 
+def appimage_name(version):
+    return '%s-%s-x86_64.AppImage' % (NAME, version)
+
+
+def appimage_download_lines(name, digest):
+    return [
+        '## Steam Deck, and Linux without installing packages', '',
+        '1. `%s` below: the same Linux version with the compiler and everything else the build needs inside. '
+        'Check it: `sha256sum %s` must print' % (name, name), '',
+        '   ```', '   %s' % digest, '   ```', '',
+        '2. Put it in a folder with about 10 GB free (on a Steam Deck, in Desktop Mode), make it executable (its '
+        'Properties, or `chmod +x`) and open it. It unpacks `%s/` beside itself, once, then starts the launcher: select '
+        'your disc image, **Prepare the game**, **Play**.' % TOP,
+        '3. For Gaming Mode, add the AppImage to Steam as a non-Steam game, with `--play` as its launch options.', '',
+        'Tested on Linux without a compiler installed; a player ran a test build on a real Steam Deck, with working controls and 60 fps.', '']
+
+
 LINUX_APT = ('sudo apt install build-essential cmake ninja-build pkg-config python3 libavcodec-dev libavutil-dev '
              'libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev '
              'libxkbcommon-dev libwayland-dev libdecor-0-dev libegl-dev libgl-dev libpipewire-0.3-dev libpulse-dev '
@@ -1273,7 +1322,7 @@ def verify_zip(path, top=TOP):
                 problems.append('%s: a Python bytecode cache (it holds the build machine paths)' % n)
             with zf.open(info) as f:
                 head = f.read(0x8006)
-            if head[:4] == b'\x7fELF':
+            if head[:4] == b'\x7fELF' and not compiled_engine_object(rel, head):
                 problems.append('%s: an ELF file' % n)
             if len(head) >= 0x8006 and head[0x8001:0x8006] == b'CD001':
                 problems.append('%s: an ISO9660 volume' % n)
@@ -1286,9 +1335,14 @@ def verify_zip(path, top=TOP):
     return problems
 
 
-# kit/python3 (Linux): what recomplauncher.json's prepare runs after kit/python/python.exe, the system's python3.
+# kit/python3 (Linux): what recomplauncher.json's prepare runs after kit/python/python.exe, the system's python3, or the
+# AppImage's.
 LINUX_PYTHON3 = '''#!/bin/sh
-# The system's Python 3, for recomplauncher.json's prepare (Windows: kit/python/python.exe).
+# Python 3 for recomplauncher.json's prepare (Windows: kit/python/python.exe): the AppImage's (kit/toolchain) or the system's.
+own="$(dirname "$0")/toolchain/bin/python3"
+if [ -x "$own" ]; then
+    exec "$own" "$@"
+fi
 exec python3 "$@"
 '''
 
@@ -1332,7 +1386,7 @@ def verify_tar(path, top=TOP):
             if rel.startswith('source/') and ('/__pycache__/' in rel or rel.endswith('.pyc')):
                 problems.append('%s: a Python bytecode cache (it holds the build machine paths)' % n)
             head = tf.extractfile(m).read(0x8006)
-            if head[:4] == b'\x7fELF' and rel not in LINUX_PROGRAMS:
+            if head[:4] == b'\x7fELF' and rel not in LINUX_PROGRAMS and not compiled_engine_object(rel, head):
                 problems.append('%s: an ELF file' % n)
             if len(head) >= 0x8006 and head[0x8001:0x8006] == b'CD001':
                 problems.append('%s: an ISO9660 volume' % n)

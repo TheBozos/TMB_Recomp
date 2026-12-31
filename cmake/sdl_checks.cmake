@@ -1,5 +1,5 @@
 # Made by tools/sdl_checks.py: do not edit. SDL's configure checks, answered for this build kit and SDL only.
-# made for: {"kit_version": 3, "packages": {"binutils": "2.47-4", "crt": "14.0.0.r532.gdbbc8e99d-1", "gcc": "16.2.0-6", "headers": "14.0.0.r532.gdbbc8e99d-1", "winpthreads": "14.0.0.r532.gdbbc8e99d-1"}, "sdl": "587b8fc3ce26e532"}
+# made for: {"kit_version": 3, "packages": {"binutils": "2.47-4", "crt": "14.0.0.r532.gdbbc8e99d-1", "gcc": "16.2.0-6", "headers": "14.0.0.r532.gdbbc8e99d-1", "winpthreads": "14.0.0.r532.gdbbc8e99d-1"}, "sdl": "e786f7e976505099"}
 set(COMPILER_SUPPORTS_AVX "1" CACHE INTERNAL "")
 set(COMPILER_SUPPORTS_AVX2 "1" CACHE INTERNAL "")
 set(COMPILER_SUPPORTS_AVX512F "1" CACHE INTERNAL "")

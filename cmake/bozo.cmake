@@ -124,12 +124,16 @@ add_custom_target(tmb_recompile DEPENDS ${gen_files})
 # TMB_DECOMP=on can run it, the decompiled routines in their place.
 option(TMB_NO_GENERATED "Build the game without its recompiled code (TMB_DECOMP=on only)" OFF)
 if(TMB_NO_GENERATED)
+    # Not in gen_dir: the recompiler removes the tmb_*.cpp there that are not its own, and Ninja does not make this one
+    # again when the recompiled code came out unchanged.
+    set(stand_ins "${CMAKE_BINARY_DIR}/tmb_stand_ins")
+    file(MAKE_DIRECTORY "${stand_ins}")
     add_custom_command(
-        OUTPUT ${gen_dir}/tmb_no_generated.cpp
-        COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_no_generated.py" ${gen_dir}/tmb_functions.h ${gen_dir}/tmb_no_generated.cpp
+        OUTPUT ${stand_ins}/tmb_no_generated.cpp
+        COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_no_generated.py" ${gen_dir}/tmb_functions.h ${stand_ins}/tmb_no_generated.cpp
         DEPENDS ${gen_files} "${CMAKE_SOURCE_DIR}/tools/tmb_no_generated.py"
         COMMENT "Writing the generated functions' stand-ins")
-    add_library(tmb_generated OBJECT ${gen_dir}/tmb_functions.h ${gen_dir}/tmb_table.cpp ${gen_dir}/tmb_no_generated.cpp)
+    add_library(tmb_generated OBJECT ${gen_dir}/tmb_functions.h ${gen_dir}/tmb_table.cpp ${stand_ins}/tmb_no_generated.cpp)
     target_compile_definitions(tmb_generated PUBLIC TMB_NO_GENERATED=1)
 else()
     add_library(tmb_generated OBJECT ${gen_files})
@@ -171,18 +175,16 @@ set_source_files_properties("${CMAKE_SOURCE_DIR}/runtime/tmb_native_math.cpp" "$
 set_source_files_properties("${CMAKE_SOURCE_DIR}/runtime/tmb_contact_math.cpp" PROPERTIES
     COMPILE_OPTIONS "-ffp-contract=off;-frounding-math")
 target_compile_options(tmb_runtime PRIVATE -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable)
-# The draw lists as the reference build (the fork) computed them (the PS2XREF1 `draws` field): it compiled TMB's runtime
-# at -O2 (its RelWithDebInfo flags) and its native renderer library at -O3 (Release), both for AVX2 with FMA, and GCC
-# fuses a * b + c there (-ffp-contract=fast, its default outside ISO mode) where its inlining lets it. The matrices and
-# vertices TMB and the mesh submitter (BozoEngine's render/mesh_draw.cpp, moved from the fork) compute for the draws are
-# those fused results, so the same flags here give the same draws (match1p: every frame; -O3 for the runtime or no FMA:
-# the first difference within ten frames of the match's start). Nothing the game computes depends on them (the
-# generated code and BozoEngine's libraries keep their own flags). A CPU without FMA (before 2013's Haswell, 2011's
-# Bulldozer) cannot run it, as it could not run the fork's.
-set(TMB_RUNTIME_ARCH "-mavx2;-mfma" CACHE STRING "Instruction set flags of TMB's runtime and the renderer (the reference build's)")
+# TMB's runtime at -O2 for AVX2 with FMA, as the reference build (the fork) compiled it: GCC fuses a * b + c there
+# (-ffp-contract=fast, its default outside ISO mode), and the matrices the runtime computes for the draws are those
+# results. BozoEngine's renderer keeps the engine's own flags: its release has it compiled, and objects take no flags.
+# Until 0.12.4 it had these too, so the draw lists (the PS2XREF1 `draws` field) differ from 0.12.4's and the fork's in
+# the last digits of its vertices. What GCC fuses here also depends on its version: Ubuntu 24.04's 13.3 gives other
+# last digits than the kit's 16.2. Nothing the game computes depends on either. A CPU without FMA (before 2013's
+# Haswell, 2011's Bulldozer) cannot run TMB.
+set(TMB_RUNTIME_ARCH "-mavx2;-mfma" CACHE STRING "Instruction set flags of TMB's runtime (the reference build's)")
 set(TMB_RUNTIME_OPT "-O2" CACHE STRING "Optimisation of TMB's runtime (the reference build's)")
 target_compile_options(tmb_runtime PRIVATE ${TMB_RUNTIME_ARCH} ${TMB_RUNTIME_OPT})
-target_compile_options(bozo_render PRIVATE ${TMB_RUNTIME_ARCH})
 # The packs: from the disc image's files (only those they read: .TEX, .RTX, .NGP, .PTR), into the build folder; with
 # TMB_DISC_DIR, from files already extracted there (tools/tmb_build.py). Both paths build the packs locally.
 if(TMB_ISO OR TMB_DISC_DIR)

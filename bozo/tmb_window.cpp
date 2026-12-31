@@ -333,9 +333,16 @@ int main(int argc, char **argv)
         return true;
     };
     menuHooks.quit = [&] { host.requestStop(); };
-    menuHooks.widescreen = [] { return bozo::app::video::shared().applied.widescreen; };
+    menuHooks.widescreenAspect = [] { return bozo::app::video::widescreenAspect(bozo::app::video::shared().applied); };
+    menuHooks.hudAspect = []
+    {
+        const bozo::app::video::Settings applied = bozo::app::video::shared().applied;
+        return bozo::app::video::hudShapeAspect(bozo::app::video::hudShape(applied));
+    };
     menuHooks.setPictureAspect = [](float aspect) { bozo::app::setPictureAspect(aspect); };
     bozo::app::video::offerWidescreen(true); // runtime/tmb_widescreen.cpp
+    bozo::app::video::offerWidescreenUltrawide(true);
+    bozo::app::video::offerHudShapes(true);
     tmb::menu::setHooks(std::move(menuHooks));
     return bozo::app::runWindow(window, game, &pad);
 }

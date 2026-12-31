@@ -2082,6 +2082,7 @@ done:
     return;
 }
 TMB_RESUMES(0x1bae00, 0x1bae34u, 0x1bae64u, 0x1baeb0u, 0x1baef0u, 0x1baf40u, 0x1baf80u, 0x1baf94u, 0x1bafbcu);
+TMB_PORT_ORIGINAL(0x1bae00);
 TMB_WAITS(0x1bae00);
 
 // int snd_BankLoad(char *name, int offset): loads a sound bank on the IOP. gSyncStringBuffer = offset, name copied
@@ -2880,6 +2881,7 @@ sent:
     return finish();
 }
 TMB_RESUMES(0x1bc188, 0x1bc208u, 0x1bc210u, 0x1bc218u, 0x1bc220u, 0x1bc228u, 0x1bc230u, 0x1bc270u, 0x1bc28cu, 0x1bc2bcu, 0x1bc300u, 0x1bc340u, 0x1bc3e8u);
+TMB_PORT_ORIGINAL(0x1bc188);
 TMB_WAITS(0x1bc188);
 
 // void snd_SendCurrentBatch(void): sends the fill buffer (gSndCommandBuffePtr[gCommandFillBuffer]; count at +0):

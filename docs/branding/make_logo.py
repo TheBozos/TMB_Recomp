@@ -6,7 +6,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 OUT = os.path.dirname(os.path.abspath(__file__))
-FONT = r'D:\tmb_kit\downloads\exo2-1796e344\Exo2[wght].ttf'
+FONT = r'D:\bozo_kit\downloads\exo2-1796e344\Exo2[wght].ttf'
 SS = 4  # supersampling
 
 INK = (232, 239, 255)

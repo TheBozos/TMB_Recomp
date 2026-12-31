@@ -3,6 +3,84 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.14.0 was published on 2026-12-31 (01:54 UTC) after tagged CI and the owner's release request: ultrawide, the wide
+menus, intros and pauses, and the online sound fix (PR 199 to 202). Its draft assets were checked before publication, and
+the public update after it:
+- all six files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit;
+- Windows: a clean install in a path with a space and an accent was built by the launcher (stopped and resumed), played
+  and closed with exit code 0; the 0.13.1 install took the update, rebuilt and played, its player files kept, and its
+  `tmb.exe` is the clean install's; the 1P and 4P records are 0.13.1's; Options and the pauses of 1 to 4 players open;
+  1P at 21:9, 32:9 and 48:9 and 2P at 21:9 (menu, match, pause) were looked at. After publication an installed 0.13.1
+  updated itself from GitHub to the same files;
+- online on one PC, the players on different widescreen settings, memory compared every 8 frames: 2 players for 9,500
+  frames and 4 for 6,500 without a desync;
+- the AppImage on Arch without compiler, Python or headers: set up as RecompLauncher does and by hand, over 0.13.1's
+  folder, by the launcher's own test and with `--play`; both installs are the same `tmb` and its records are Windows';
+- Linux: the archive in an Ubuntu 24.04 container without a graphics card was built by the launcher (stopped and
+  resumed), played 60 s and closed with exit code 0; its records are 0.13.1's; Options and the pauses of 1, 2 and 4
+  players open; 1P at 21:9 and 2P at 32:9 were looked at;
+- not tested: a real Steam Deck, a session between two real PCs, a Linux PC with a graphics card, the level intros of
+  every level and driver.
+
+v0.13.1 was published on 2026-12-30 (19:53 UTC) after tagged CI and the owner's release request; the first release whose
+AppImage RecompLauncher can set up (PR 196, 197, 198). Its draft assets were checked before publication, and the public
+update after it:
+- all six files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit;
+- Windows: a clean install in a path with a space and an accent was built by the launcher (stopped at 42 % and resumed),
+  played and closed with exit code 0; the 0.13.0 install took the update, rebuilt and played, its player files kept, and
+  its `tmb.exe` is the clean install's; the 1P and 4P records are 0.13.0's. After publication an installed 0.13.0 updated
+  itself from GitHub to the same files, and a hosted 2P session ran 2,400 frames without a desync. Options and the pauses
+  of 1 to 4 players were looked at on the first draft (81629d1), whose game code is the same;
+- the AppImage on Arch without compiler, Python or headers: unpacked by RecompLauncher's own reader, prepared through
+  `recomplauncher.json` in 5 min 25 s and started by it; also started by hand, over 0.13.0's folder, by the launcher's
+  own test and with `--play`; both installs are the same `tmb` byte for byte and its records are the Windows ones;
+- Linux: the archive in an Ubuntu 24.04 container without a graphics card was built by the launcher (stopped and
+  resumed), played 60 s and closed with exit code 0; its records are 0.13.0's; Options and the pauses of 1 and 4 players
+  open. The 2-player pause was not reached there: that match was over before it;
+- known: the launcher's Settings page is a little taller than a small window and covers the bottom line, as in 0.13.0;
+- not tested: a real Steam Deck, the RecompLauncher application itself, and a Linux PC with a graphics card.
+
+v0.13.0 was published on 2026-12-30 after tagged CI and the owner's release request; the first release with the AppImage
+(PR 188, 189). Its draft assets were checked before publication, and the public update after it:
+- all six files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit; both player ZIPs carry
+  the same 10,541 files;
+- Windows: a clean install in a path with a space and an accent was built by the launcher (stopped at 40 % and resumed),
+  played and closed with exit code 0; the 0.12.5 install took the update, rebuilt and played, its player files kept, and
+  its `tmb.exe` is the clean install's; the 1P and 4P records are 0.12.5's; Options and the pauses of 1, 2 (player 2),
+  3 (player 3) and 4 players (players 1 and 4) open with their pages; a hosted 2P session ran 2,400 frames without a
+  desync. After publication an installed 0.12.5 updated itself from GitHub to the same files;
+- Linux: the archive in an Ubuntu 24.04 container without a graphics card passes `--self-check`, was built by the
+  launcher (stopped and resumed), played 60 s and closed with exit code 0; its records are 0.12.5's; Options and the
+  pauses of 1, 2 (player 2) and 4 players (player 4) open;
+- the AppImage in an Arch container without compiler, Python or headers, through a real FUSE mount: built by the launcher
+  (stopped and resumed), played 60 s, exit code 0; a second install elsewhere is the same `tmb` byte for byte; `--play`
+  starts the game; its 1P and 4P records are the Windows ones; Options and the 1P pause open. A newer AppImage over an
+  older folder, an older one and an unpacking cut short were tested on the test builds;
+- not tested: a real Steam Deck, and a Linux PC with a graphics card.
+
+v0.12.5 was published on 2026-12-28 (12:26 UTC) after tagged CI and the owner's release request, to move TMB to
+BozoEngine 0.7.112. The tag was moved once before any draft existed: its first build stopped at the audit, which took
+the engine's compiled Linux objects for game files (PR 185). Its draft assets were checked before publication, and the
+published files are the checked ones:
+- all four files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit; both player ZIPs carry
+  the same 10,540 entries;
+- TMB's own menus (a window build, scripted pads, pictures looked at): Options and its pages; on Windows the pauses of
+  1, 2 (player 2), 3 (player 3) and 4 players (players 1 and 4), on Linux those of 1, 2 (player 2) and 4 players
+  (player 4), the match going on after;
+- Windows: a fresh install in a path with a space and an accent was built by the launcher's self-test with only the
+  bundled kit (stopped at compile 40 % and resumed; 1:35), played 25 s and exited with code 0; a built v0.12.4 install
+  was updated by its own updater, Play rebuilt it and started the game, the player's files were kept;
+- both installs have byte-identical `tmb.exe` and `tmb-headless.exe`; the two played each other online for 2,400 frames,
+  and joins while the guest, then the host, was in the 88 s story movie: 0 desyncs each time;
+- the 1P and 4P records are new (6004df24c460, 85f03a56d5e5): the pads' R1 and L2 pressure bytes changed places in RAM,
+  and the renderer is no longer built with FMA, which moves the last digits of the draw lists. With the old pad order
+  put back, RAM, sound, calls and timing are 0.12.4's in every frame;
+- Linux: the archive in an Ubuntu 24.04 container without a graphics card passes `--self-check`, was built by the
+  launcher's self-test (stopped and resumed; 5:01), played 60 s and exited with code 0; in the 1P and 4P records RAM,
+  sound, calls and timing are Windows' in every frame, the draw lists differ in their last digits (GCC 13's FMA);
+- not tested: Intel graphics, where the engine now blends in the shaders, and a Linux PC with a graphics card;
+- after publication: a fresh v0.12.4 folder updated itself from the public release; its files equal the tested ones.
+
 v0.12.4 was published on 2026-12-24 (14:48 UTC) after tagged CI and the owner's release request, to fix Darkside's
 special (issue 175) and joining during a long movie. Its draft assets were checked locally before publication, and the
 published files are the checked ones:
@@ -305,6 +383,11 @@ remain documented limitations; publication does not turn them into passing check
 - [ ] Human F2 controls/video/cheats and fullscreen switching on the final package.
 - [x] Test the migration ZIP through the previous updater; source files removed by this release disappear, saves/settings survive, rebuild starts the BozoEngine executable.
 - [x] Test future updates of both folder layouts with the BozoEngine updater, including replacement of its own bundled Python DLLs.
+
+- [x] The AppImage's own programs are GPL too (GCC, binutils): `TMB_Recomp-<version>-x86_64.AppImage-sources.tar` (the
+  release workflow makes it) is attached beside it.
+- [ ] The AppImage on a system without a compiler: unpacks, builds from the disc, plays; `--play`; a newer one updates
+  the folder. A real Steam Deck, in Desktop and Gaming Mode.
 
 ## Clean-PC and player acceptance
 

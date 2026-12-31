@@ -5,7 +5,7 @@ and an embeddable Python. The game is built on BozoEngine, whose sources come wi
 release cmake/bozo_engine.json pins, in a release's source/BozoEngine): its recompiler is built on the player's PC with the rest. Run once on the
 developer's PC (MSYS2 UCRT64 installed, network for the downloads); the kit is build output, never committed.
 
-  python tools/make_build_kit.py --out D:/tmb_kit/kit [--downloads D:/tmb_kit/downloads] [--zip D:/tmb_kit/kit.zip]
+  python tools/make_build_kit.py --out D:/bozo_kit/kit [--downloads D:/bozo_kit/downloads] [--zip D:/bozo_kit/kit.zip]
 
 The kit (tmb_build uses it when it sits in <TMB_Recomp>/kit or next to the TMB_Recomp folder, or with --kit <dir>):
   ucrt64/      the toolchain: MSYS2 UCRT64's GCC, binutils, mingw-w64 headers and CRT, winpthreads, CMake and

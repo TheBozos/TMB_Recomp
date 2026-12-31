@@ -977,6 +977,7 @@ afterFontSetColor:
     return;
 }
 TMB_RESUMES(0x140098, 0x1400b4u, 0x1401b4u, 0x1401bcu, 0x140220u, 0x140240u);
+TMB_PORT_ORIGINAL(0x140098);
 TMB_WAITS(0x140098);
 
 // void Hud::InitAfterDbLoad(void): the HUD's set-up once the level's database is in: initHudSound, three collision

@@ -15,6 +15,7 @@ namespace tmb::ownpass
     {
         float view[4] = {0, 0, 0, 0};
         float scale = 1.0f, roomX = 0.0f, roomY = 0.0f, screenWidth = 640.0f;
+        float hudRoomX = 0.0f; // roomX for the HUD: less when it is kept within a narrower shape than the picture
     };
 
     bool on();
@@ -23,6 +24,7 @@ namespace tmb::ownpass
     bool inPass();
     int localView();
     bool ownLayout(Layout &layout);
+    void install(tmb::Registry &runtime);
     void beforeHier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void withOwnLens(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, void (*body)(uint8_t *, R5900Context *, PS2Runtime *));
 }

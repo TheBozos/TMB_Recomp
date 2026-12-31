@@ -31,7 +31,7 @@ namespace win
         SDL_Window *g_window = nullptr;
         SDL_GLContext g_context = nullptr;
         bool g_vsync = false;
-        uint64_t g_lastFrame = 0;
+        uint64_t g_lastFrame = 0, g_lastInput = 0;
 
         // GL 1.1 entry points (the types spelt out: no GL header needed).
         using GlClearColor = void(GLAPI_CALL *)(float, float, float, float);
@@ -78,7 +78,7 @@ namespace win
         }
     }
 
-    bool open(const char *title, int w, int h, float uiScale, std::string &error)
+    bool open(const char *title, int w, int h, float uiScale, bool hidden, std::string &error)
     {
         // No gamepad, no sound: the launcher is driven by mouse and keyboard.
         SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
@@ -144,7 +144,8 @@ namespace win
         glPixelStorei_ = proc<GlPixelStorei>("glPixelStorei");
         glReadBuffer_ = proc<GlReadBuffer>("glReadBuffer");
         SDL_SetWindowPosition(g_window, SDL_WINDOWPOS_CENTERED_DISPLAY(d), SDL_WINDOWPOS_CENTERED_DISPLAY(d));
-        SDL_ShowWindow(g_window);
+        if (!hidden)
+            SDL_ShowWindow(g_window);
 
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
@@ -187,6 +188,7 @@ namespace win
         while (SDL_PollEvent(&e))
         {
             ImGui_ImplSDL3_ProcessEvent(&e);
+            g_lastInput = SDL_GetTicksNS(); // the window moved, uncovered or resized counts too
             if (e.type == SDL_EVENT_QUIT ||
                 (e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && e.window.windowID == SDL_GetWindowID(g_window)))
                 closeAsked = true;
@@ -206,7 +208,12 @@ namespace win
         ImGui::NewFrame();
     }
 
-    void endFrame(const std::string &shot)
+    bool minimized()
+    {
+        return g_window && (SDL_GetWindowFlags(g_window) & SDL_WINDOW_MINIMIZED);
+    }
+
+    void endFrame(const std::string &shot, double fps)
     {
         ImGui::Render();
         const int w = width(), h = height();
@@ -218,9 +225,14 @@ namespace win
             screenshot(shot);
         SDL_GL_SwapWindow(g_window);
         // 60 frames a second at most (as raylib's SetTargetFPS(60)): vsync on most PCs, else a wait.
-        const uint64_t frameNs = 1000000000ull / 60, now = SDL_GetTicksNS();
+        constexpr uint64_t second = 1000000000ull, frameNs = second / 60;
+        const uint64_t now = SDL_GetTicksNS();
         if (now - g_lastFrame < frameNs)
             SDL_DelayPrecise(frameNs - (now - g_lastFrame));
+        // Slower while nothing is touched: ImGui needs a few frames after an event, and a pressed button's look a moment.
+        const uint64_t slowNs = static_cast<uint64_t>(second / std::clamp(fps, 1.0, 60.0));
+        if (const uint64_t t = SDL_GetTicksNS(); t - g_lastInput > second / 2 && t - g_lastFrame < slowNs)
+            SDL_WaitEventTimeout(nullptr, static_cast<int32_t>((slowNs - (t - g_lastFrame)) / 1000000));
         g_lastFrame = SDL_GetTicksNS();
     }
 

@@ -10,6 +10,83 @@ under "Unreleased" as they land, then move them under the new version's heading 
 ### Changed
 - RecompLauncher shows what the PC needs, and that Play goes straight into the game.
 
+## [0.14.0] - 2026-12-31
+
+### Added
+- Ultrawide: Widescreen can be 21:9, 32:9 or 48:9, in the Video tab (F2) and in PC SETTINGS. One- and two-player matches,
+  their pause and results, and online each player's own view show more at the sides, with nothing stretched.
+- HUD row in the Video tab: the radar and the weapon panel at the screen's edges, or kept within a narrower shape.
+
+### Changed
+- Widescreen: the menus, movies and loading screens fill the screen too. Their picture keeps its shape in the middle and
+  goes on, blurred and darker, to the sides.
+- Widescreen: a level's intro shows the driver's whole head, not the half a 4:3 screen has room for; the sign, the words and
+  the head slide in from the screen's edge; the LOADING wall covers the whole screen.
+- Online: everyone in a session needs 0.14.0.
+
+### Fixed
+- Widescreen: the messages at the top of a match (KILL 7 ENEMIES TO ADVANCE) are in the middle again, not cut at the right.
+- Widescreen: the results over a match (NO LIVES LEFT) keep the match's shape instead of going back to 4:3.
+- A save state made with widescreen on opens in 4:3 when widescreen is off.
+- Widescreen: the pause menu keeps the match's widescreen picture instead of going back to 4:3 with black bars, and
+  switching Widescreen in its PC SETTINGS shows at once.
+- Resuming from the pause no longer shows its text on an empty picture for a frame.
+- Online: the pause of any player but the first shows the match behind it instead of black.
+- Online: a sound played on one PC only no longer puts the PCs out of step for a moment in a match (one resend of the
+  game's state, at about 90 seconds in the test session).
+
+## [0.13.1] - 2026-12-30
+
+### Added
+- The settings window (F2) can be dragged, resized and made less dark behind; it stays as you leave it.
+- Save states can be deleted there.
+
+### Changed
+- The launcher asks about a quarter as much of the processor and the graphics card while it is open: it draws 20 times a
+  second when nothing is touched, 4 with Background motion off, not at all minimised.
+- Online: everyone in a session needs 0.13.1.
+- BozoEngine 0.7.122 (from 0.7.112).
+
+### Fixed
+- The launcher's messages have an even border: no coloured bar sticking out of their left side.
+- Steam Deck: RecompLauncher can set the game up from the AppImage, which brings its own compiler. The plain Linux archive
+  now says to use the AppImage there, instead of naming packages SteamOS cannot install.
+- Above 60 fps, trees and lamp posts hardly flicker or slide any more, and a fast turn stays smooth (issue 192).
+  Measured at 144 fps in a Suburbs match: wrongly placed 10 times instead of 139.
+- After an online session, saves go to your own memory cards again; before, they were lost until the game was restarted.
+- A disc image on a drive that dropped out for a moment, after sleep for example, is opened again.
+- Changing the render scale no longer leaves the old size's images in the graphics card's memory.
+
+## [0.13.0] - 2026-12-30
+
+### Added
+- **An AppImage for the Steam Deck** and other Linux systems, `TMB_Recomp-<version>-x86_64.AppImage`: the Linux version
+  with the compiler and everything else the build needs inside, so nothing has to be installed. It unpacks beside
+  itself once, then opens the launcher; with `--play` it starts the game, for Steam's Gaming Mode. After an AppImage of
+  VP2S by SylphiaWindy. A player ran a test build on a real Steam Deck: working
+  controls, 60 fps.
+
+### Changed
+- Online: everyone in a session needs 0.13.0.
+
+### Fixed
+- Linux: preparing the game again could stop at "tmb_no_generated.cpp: No such file or directory" (a second try got past
+  it).
+
+## [0.12.5] - 2026-12-28
+
+### Changed
+- Online: everyone in a session needs 0.12.5.
+- Building the game from the disc takes less time: SDL and BozoEngine come already compiled.
+- BozoEngine 0.7.112 (from 0.7.101).
+
+### Fixed
+- Sound no longer cuts during short waits, a load for example.
+- How hard R1 and L2 are pressed was swapped. It shows only with the brake or the turbo moved to one of them.
+- Loading a save state while something could not be saved could end the game. It now waits for a safe moment, and a
+  damaged file is refused.
+- On Intel graphics, blending is done in the shaders, against flickering water and light shafts (not tried on such a card).
+
 ## [0.12.4] - 2026-12-24
 
 ### Changed

@@ -101,6 +101,11 @@ namespace tmb::textures::dump
     bool enabled();
 }
 
+namespace tmb::widescreen
+{
+    float clipWidening();
+    float slideShift(float out, float start, float half);
+}
 namespace tmb::ownpass
 {
     bool muted();
@@ -116,6 +121,7 @@ namespace tmb::native
     bool enabled();
     bool vifObserved();
     void applyViewClip();
+    float menuSides();
     uint32_t fogColour();
 }
 
@@ -1465,6 +1471,9 @@ namespace tmb::meshes
                     for (int k = 0; k < 4; ++k)
                         clip[j * 4 + k] = parameters.clipCamera[0][k] * parameters.object[j][0] + parameters.clipCamera[1][k] * parameters.object[j][1] + parameters.clipCamera[2][k] * parameters.object[j][2] +
                                           parameters.clipCamera[3][k] * parameters.object[j][3];
+                if (const float widening = tmb::widescreen::clipWidening(); widening != 1.0f)
+                    for (int j = 0; j < 4; ++j)
+                        clip[j * 4] /= widening;
             }
             buildStrips(parameters, ee, obj, fileBase, *it, drawPc, drawn, screen, it->kind == 4u ? bones : 0u);
             std::memcpy(drawn.clip, clip, sizeof(clip));
@@ -1603,6 +1612,70 @@ namespace tmb::meshes
             tmb::original(pktLinkAlphaObjAsm_0x1eaf84, rdram, ctx, runtime);
         }
 
+        // The object's x in the picture: scale * x + move.
+        void placeAcross(Drawn &drawn, float scale, float move)
+        {
+            for (float *m : {drawn.matrix, drawn.partCamera})
+                for (int j = 0; j < 4; ++j)
+                    m[j * 4] = m[j * 4] * scale + m[j * 4 + 3] * move;
+        }
+
+        // An object of a menu shown in a picture wider than the game's 640 by `sides` on each side. The menus are flat
+        // pictures. One as wide as the 640 (the wall a level's loading closes with) goes on to the sides as its mirror
+        // image. A level intro's sign and driver, on their way in from the right, start past the wide picture's side.
+        void submitInWideMenu(const Drawn &drawn, float sides)
+        {
+            constexpr float kLeft = 2048.0f - 320.0f, kRight = 2048.0f + 320.0f;
+            float x0 = 1e30f, x1 = -1e30f;
+            if (!drawn.screenSpace)
+                for (const bozo::render::MeshBatch &batch : drawn.batches)
+                    for (const bozo::render::Vertex &v : batch.vertices)
+                        if (const float w = drawn.matrix[3] * v.x + drawn.matrix[7] * v.y + drawn.matrix[11] * v.z + drawn.matrix[15]; w > 0.0f)
+                        {
+                            const float x = (drawn.matrix[0] * v.x + drawn.matrix[4] * v.y + drawn.matrix[8] * v.z + drawn.matrix[12]) / w;
+                            x0 = std::min(x0, x), x1 = std::max(x1, x);
+                        }
+            const float width = x1 - x0, out = (x0 + x1) * 0.5f - kRight;
+            if (x0 <= kLeft + 1.0f && x1 >= kRight - 1.0f && width < 700.0f)
+            {
+                g_submitter.submit(drawn);
+                for (int n = 1; static_cast<float>(n - 1) * width < sides; ++n)
+                    for (const bool right : {false, true})
+                    {
+                        Drawn copy = drawn;
+                        const float by = static_cast<float>(right ? n : -n) * width;
+                        if (n & 1)
+                            placeAcross(copy, -1.0f, x0 + x1 + by);
+                        else
+                            placeAcross(copy, 1.0f, by);
+                        copy.key ^= (static_cast<uint64_t>(n) * 2u + (right ? 1u : 0u)) * 0x9e3779b97f4a7c15ull;
+                        g_submitter.submit(copy);
+                    }
+                return;
+            }
+            // The sign is a few pictures (its plate, drawn first, its post, its digits): together, by the plate's place.
+            static uint32_t s_signFrame = 0;
+            static float s_signOut = 0.0f, s_signShift = 0.0f;
+            const bool driver = width > 300.0f;
+            float shift = 0.0f;
+            if (!driver && s_signFrame == g_frame && std::fabs(out - s_signOut) < 16.0f)
+                shift = s_signShift;
+            else if (out > 0.0f && out < 1000.0f)
+            {
+                shift = tmb::widescreen::slideShift(out, driver ? 343.0f : 132.0f, driver ? 206.0f : 30.0f);
+                if (!driver)
+                    s_signFrame = g_frame, s_signOut = out, s_signShift = shift;
+            }
+            if (shift > 0.0f)
+            {
+                Drawn moved = drawn;
+                placeAcross(moved, 1.0f, shift);
+                g_submitter.submit(moved);
+                return;
+            }
+            g_submitter.submit(drawn);
+        }
+
         // The draws of a view's chain in the order the chain sends them: the opaque objects, then the alpha list's
         // buckets from the farthest, each bucket's newest first.
         void submitList(ViewList &list)
@@ -1619,7 +1692,10 @@ namespace tmb::meshes
             const int which = g_inHier2pFlush ? 1 : 0; // hier__Fi's, hier2p's
             ++g_kicks[which];
             g_submitted[which] += list.size();
-            g_submitter.submitInOrder(list);
+            if (const float sides = tmb::native::menuSides(); sides > 0.0f)
+                list.forEachInOrder([sides](const Drawn &drawn) { submitInWideMenu(drawn, sides); });
+            else
+                g_submitter.submitInOrder(list);
             list.clear();
         }
 

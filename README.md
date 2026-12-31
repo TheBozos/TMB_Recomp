@@ -73,6 +73,13 @@ with about 10 GB free, run `TMB_Recomp_Bozo/tmb-launcher` and follow steps 4 to 
 desktop's file dialog (xdg-desktop-portal) or zenity. Saves and settings are in `~/.local/share/tmb_recomp`; Update
 installs the next Linux release. Enhanced textures need a Vulkan driver, as on Windows.
 
+**Steam Deck, or Linux without installing packages.** Download `TMB_Recomp-<version>-x86_64.AppImage` instead: the same
+Linux version with the compiler and every library the build needs inside. Put it in a folder with about 10 GB free (on
+a Steam Deck, in Desktop Mode), make it executable (`chmod +x`, or its Properties) and open it: it unpacks
+`TMB_Recomp_Bozo/` beside itself, once, and starts the launcher. For Gaming Mode, add the AppImage to Steam as a
+non-Steam game with `--play` as its launch options. A player ran a test build of it on a real
+Steam Deck: about 4 minutes to prepare, working controls, 60 fps.
+
 Requires **Windows 10 version 1903 or newer / Windows 11, an AVX2 and FMA capable CPU, and OpenGL 3.3**.
 Original heat haze around fire and explosions is enabled by default. `BOZO_HEAT_HAZE=0` disables it for comparisons
 with the older PC port. Menus and movies use their native timing, independently of the presentation frame rate.
@@ -137,7 +144,7 @@ those comparisons from actual native play. [docs/RECOMP_NOTES.md](docs/RECOMP_NO
 | Multi-player split-screen, 2 to 4 players; frame-keyed scripts for unattended checks | ✅ |
 | Settings (F2): controls, video, cheats; windowed / fullscreen / borderless | ✅ |
 | PC SETTINGS in the game's Options screen and pause menu: video, cheats and save states with the pad | ✅ |
-| Widescreen 16:9 in one- and two-player matches (more at the sides, HUD unstretched; menus stay 4:3) | ✅ |
+| Widescreen 16:9 and ultrawide 21:9, 32:9, 48:9 in one- and two-player matches (more at the sides, HUD unstretched), menus filled to the sides | ✅ |
 | Save states (F5 save, F7 load, ten slots; `--save-state` / `--load-state` for scripted runs) | ✅ |
 | Higher internal resolution (2× by default; Video's render scale) | ✅ |
 | Interpolated presentation above 60 Hz; rain, snow, flares and some trails still update at game rate | 🧪 |
@@ -237,7 +244,7 @@ Clone the repository, then use the same pipeline as the launcher (it fetches the
 ```bat
 git clone https://github.com/TheBozos/TMB_Recomp.git
 cd TMB_Recomp
-python tools\tmb_build.py --disc "D:\Discs\Twisted Metal - Black (USA).iso" --out D:\TMB-build --kit D:\tmb_kit_bozo\kit
+python tools\tmb_build.py --disc "D:\Discs\Twisted Metal - Black (USA).iso" --out D:\TMB-build --kit D:\bozo_kit\kit
 "D:\TMB-build\TMB\Play TMB.cmd"
 ```
 
@@ -262,7 +269,7 @@ Use the **matching BozoEngine kit (v2)**. The published v0.3.2 kit contains the 
 The package includes its kit; maintainers can assemble one from the pinned source/tool versions:
 
 ```bat
-python tools\make_build_kit.py --out D:\tmb_kit_bozo\kit --zip D:\tmb_kit_bozo\kit.zip
+python tools\make_build_kit.py --out D:\bozo_kit\kit --zip D:\bozo_kit\kit.zip
 rem with this repository in TMB_Recomp and the kit next to it:
 kit\python\python.exe -I -X utf8 TMB_Recomp\tools\tmb_build.py --disc "D:\Discs\Twisted Metal - Black (USA).iso" --out D:\TMB-build --kit kit
 ```
@@ -319,7 +326,7 @@ rem          -DLAUNCHER_FONT_DIR=<folder containing Exo2[wght].ttf and OFL.txt>
 `tools/make_release.py` exports **committed files**, builds the launcher with the kit, audits the payload and writes hashes:
 
 ```bat
-python tools\make_release.py --version <version> --kit D:\tmb_kit_bozo\kit --out D:\TMB-release --with-sources
+python tools\make_release.py --version <version> --kit D:\bozo_kit\kit --out D:\TMB-release --with-sources
 python tools\make_release.py --verify-zip D:\TMB-release\TMB_Recomp-<version>-bozo.zip
 ```
 
@@ -360,7 +367,7 @@ All retained shortcuts use the same BozoEngine pipeline:
 
 ```bash
 export TMB_DISC="D:/Discs/Twisted Metal - Black (USA).iso"
-export TMB_KIT="D:/tmb_kit_bozo/kit"
+export TMB_KIT="D:/bozo_kit/kit"
 export TMB_BUILD_DIR="D:/TMB-build"
 bash scripts/extract_iso.sh       # verify and extract the disc
 bash scripts/build_tools.sh       # configure and build native tools
@@ -375,7 +382,7 @@ For an already extracted ELF and a development toolchain:
 cmake -S . -B D:/TMB-dev -G Ninja \
   -DTMB_ELF="D:/TMB-build/disc/SCUS_971.01" \
   -DTMB_ISO="D:/Discs/Twisted Metal - Black (USA).iso" \
-  -DBOZO_BUILD_TOOLS=OFF -DBOZO_FFMPEG_ROOT=D:/tmb_kit_bozo/kit/ffmpeg
+  -DBOZO_BUILD_TOOLS=OFF -DBOZO_FFMPEG_ROOT=D:/bozo_kit/kit/ffmpeg
 cmake --build D:/TMB-dev -j 8
 D:/TMB-dev/tmb.exe --iso "D:/Discs/Twisted Metal - Black (USA).iso"
 ```
@@ -437,7 +444,7 @@ use physical US positions:
 | F2 | Settings: Controls (per-player buttons, sticks, triggers, mouse and sensitivity), Video (resolution, window mode, render scale, presentation frame rate, texture upscaling and widescreen), Cheats. Controls save to `input.ini`; video saves to `video.ini`. |
 | F3 | Toggle the frame-rate counter. |
 | F5 / F7 | Save / load a save state in the current slot (`states/slot<n>.state` in the user folder). A state loads only into the build that wrote it; a save waits while a movie plays. |
-| F6, Shift+F6 | Next / previous save-state slot (0-9); F2 → Save states lists them. |
+| F6, Shift+F6 | Next / previous save-state slot (0-9); F2 → Save states lists them and deletes them. |
 | F11, Alt+Enter | Switch between the window and the last fullscreen mode. |
 | F8 | Capture consecutive presents (the sequence settings below). |
 | F9 | Start/stop a capture burst, ten captures per second. |
@@ -447,11 +454,13 @@ menu during a match, have the same Video, Cheats and Save states with the pad: U
 Save states' LOAD and SAVE), Triangle or Circle to go back. The controls are rebound in F2. **QUIT GAME** at the
 bottom of PC SETTINGS closes the game (press Cross twice).
 
-**Widescreen** (Video: Widescreen, off by default; `widescreen = on` in `video.ini`, `PS2X_WIDESCREEN=1`): one- and
-two-player matches are drawn 16:9, showing more at the sides with nothing stretched, the HUD at the screen's edges. Menus, movies, loading screens
-and three- or four-player split screens stay 4:3.
+**Widescreen** (Video: Widescreen, off by default; `widescreen = on`, `21:9`, `32:9` or `48:9` in `video.ini`, or
+`PS2X_WIDESCREEN`): one- and two-player matches, their pause and results are drawn in that shape, showing more at the sides
+with nothing stretched. The HUD is at the screen's edges, or within a narrower shape (Video: HUD, `widescreen_hud`). Menus,
+movies and loading screens keep their 4:3 picture in the middle, continued blurred and darker to the sides. Three- and
+four-player split screens, and an online session's pause, stay 4:3.
 
-The picture stays 4:3 inside the window. Video can present at game rate, a fixed higher rate, or the monitor's rate
+Without widescreen the picture stays 4:3 inside the window. Video can present at game rate, a fixed higher rate, or the monitor's rate
 with interpolation; the game itself keeps its 60 Hz timing. Interpolation adds about one game frame of latency and
 remains experimental for effects that only update at game rate.
 
@@ -481,7 +490,8 @@ TMB's side in [`bozo/tmb_netplay.h`](bozo/tmb_netplay.h)). Each PC runs the whol
 1. Every player needs **the same release**, prepared by its launcher (or `tools/tmb_build.py`), on the same system.
    The game only lets in players whose `tmb.exe` is byte for byte the same. On Windows the release's build kit makes the
    same `tmb.exe` in any folder, so any two installs of a release match. On Linux the game is built with the system's
-   compiler, so players need the same distribution and compiler version.
+   compiler, so players need the same distribution and compiler version, or the same release's AppImage, which brings
+   its compiler.
 2. The host opens **F2 → Online co-op** at the main menu and clicks **Host a session**. The tab shows an **invite code**
    (like `3512322-pedigree-belfast`): **Copy the code** and send it to the others (a message, a chat). Nothing to set up on
    the router: the games find each other through the public magic-wormhole mailbox and connect directly, or through a

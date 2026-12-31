@@ -3456,6 +3456,7 @@ done:
     return;
 }
 TMB_RESUMES(0x19ded0, 0x19df8cu, 0x19dfc0u, 0x19e034u, 0x19e07cu, 0x19e0a0u, 0x19e0c0u, 0x19e0d0u, 0x19e0e4u);
+TMB_PORT_ORIGINAL(0x19ded0);
 
 // void uiGameModes_1P(void): the one-player game modes screen. uiCheckPads cleared; the description of
 // whichModeDescription printed (printGameDescription); the input read (uiGetInput). The up arrow's switch (shell +

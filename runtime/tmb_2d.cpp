@@ -22,6 +22,7 @@
 
 #include <cstdio>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <initializer_list>
 #include <atomic>
@@ -39,6 +40,8 @@ namespace tmb::native
 namespace tmb::widescreen
 {
     float screenWidth();
+    float menuWidth();
+    float textShift();
 }
 
 namespace tmb::menu
@@ -239,7 +242,8 @@ namespace tmb::twod
 
             // The sprite as two triangles: positions in GS pixels (12.4 / 16), texture coordinates over the 128 x 128 font.
             bozo::render::Vertex corners[4];
-            const float xs[2] = {x0 / 16.0f, x1 / 16.0f}, ys[2] = {y0 / 16.0f, y1 / 16.0f};
+            const float shift = tmb::widescreen::textShift(); // widescreen: a pause's 640 layout centred, the target's name
+            const float xs[2] = {x0 / 16.0f + shift, x1 / 16.0f + shift}, ys[2] = {y0 / 16.0f, y1 / 16.0f};
             const float us[2] = {u0 / 16.0f / 128.0f, u1 / 16.0f / 128.0f}, vs[2] = {v0 / 16.0f / 128.0f, v1 / 16.0f / 128.0f};
             for (int i = 0; i < 4; ++i)
             {
@@ -987,11 +991,119 @@ namespace tmb::twod
         // are drawn over it with alpha 0 where it shows (PMODE merges the circuits by the frame's alpha), and it stays
         // there after the clip ends (blitLastMovieFrame) until a load starts. A movie on its own (no menu frames) is
         // also shown under the overlay.
-        void showOnCircuit2(const bozo::render::Texture &picture)
+        float g_menuPictureWidth = 640.0f; // the width it was last shown for (g_menuPicture)
+        // Widescreen: the picture stays in the middle at its own shape, and goes on to the window's sides as its own mirror
+        // image, blurred and darker the further out.
+        std::shared_ptr<std::vector<uint32_t>> widePicture(const bozo::render::Texture &picture, uint32_t frameWidth, uint32_t frameHeight)
         {
-            constexpr uint32_t kFrameWidth = 640u, kFrameHeight = 448u;
-            auto frame = std::make_shared<std::vector<uint32_t>>(static_cast<size_t>(kFrameWidth) * kFrameHeight, 0x80000000u);
-            const uint32_t width = std::min(picture.width, kFrameWidth), height = std::min(picture.height, kFrameHeight);
+            auto frame = std::make_shared<std::vector<uint32_t>>(static_cast<size_t>(frameWidth) * frameHeight, 0x80000000u);
+            const uint32_t width = std::min(picture.width, 640u), height = std::min(picture.height, frameHeight);
+            if (width < 16u || height < 16u)
+                return frame;
+            const uint32_t x0 = (frameWidth - width) / 2u, y0 = (frameHeight - height) / 2u;
+            // The blurred one: 8 x 8 averages, then a 3 x 3 box twice.
+            const uint32_t bw = width / 8u, bh = height / 8u;
+            std::vector<std::array<float, 3>> blurred(static_cast<size_t>(bw) * bh), other(blurred.size());
+            for (uint32_t y = 0; y < bh; ++y)
+                for (uint32_t x = 0; x < bw; ++x)
+                {
+                    uint32_t sum[3] = {};
+                    for (uint32_t j = 0; j < 8u; ++j)
+                        for (uint32_t i = 0; i < 8u; ++i)
+                        {
+                            const uint32_t c = picture.rgba[(y * 8u + j) * picture.width + x * 8u + i];
+                            sum[0] += c & 0xffu, sum[1] += (c >> 8) & 0xffu, sum[2] += (c >> 16) & 0xffu;
+                        }
+                    for (int k = 0; k < 3; ++k)
+                        blurred[y * bw + x][k] = static_cast<float>(sum[k]) / 64.0f;
+                }
+            for (int pass = 0; pass < 2; ++pass)
+            {
+                for (int y = 0; y < static_cast<int>(bh); ++y)
+                    for (int x = 0; x < static_cast<int>(bw); ++x)
+                        for (int k = 0; k < 3; ++k)
+                        {
+                            float sum = 0.0f;
+                            for (int j = -1; j <= 1; ++j)
+                                for (int i = -1; i <= 1; ++i)
+                                    sum += blurred[static_cast<size_t>(std::clamp(y + j, 0, static_cast<int>(bh) - 1)) * bw + std::clamp(x + i, 0, static_cast<int>(bw) - 1)][k];
+                            other[static_cast<size_t>(y) * bw + x][k] = sum / 9.0f;
+                        }
+                blurred.swap(other);
+            }
+            for (uint32_t x = 0; x < frameWidth; ++x)
+            {
+                if (x >= x0 && x < x0 + width)
+                    continue;
+                const uint32_t out = x < x0 ? x0 - 1u - x : x - (x0 + width); // how far out of the picture, from 0
+                const uint32_t turn = out % (2u * width);                      // back and forth over it
+                const uint32_t in = turn < width ? turn : 2u * width - 1u - turn;
+                const uint32_t sx = x < x0 ? in : width - 1u - in;
+                const float blur = std::min(1.0f, static_cast<float>(out) / 24.0f);
+                const float light = 0.3f + 0.7f * std::exp(-static_cast<float>(out) / 70.0f);
+                const float bx = std::clamp((static_cast<float>(sx) + 0.5f) / 8.0f - 0.5f, 0.0f, static_cast<float>(bw - 1u));
+                const uint32_t bx0 = static_cast<uint32_t>(bx), bx1 = std::min(bx0 + 1u, bw - 1u);
+                const float fx = bx - static_cast<float>(bx0);
+                for (uint32_t y = 0; y < height; ++y)
+                {
+                    const float by = std::clamp((static_cast<float>(y) + 0.5f) / 8.0f - 0.5f, 0.0f, static_cast<float>(bh - 1u));
+                    const uint32_t by0 = static_cast<uint32_t>(by), by1 = std::min(by0 + 1u, bh - 1u);
+                    const float fy = by - static_cast<float>(by0);
+                    const uint32_t sharp = picture.rgba[y * picture.width + sx];
+                    uint32_t c = 0x80000000u;
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        const float soft = (blurred[by0 * bw + bx0][k] * (1.0f - fx) + blurred[by0 * bw + bx1][k] * fx) * (1.0f - fy) +
+                                           (blurred[by1 * bw + bx0][k] * (1.0f - fx) + blurred[by1 * bw + bx1][k] * fx) * fy;
+                        const float own = static_cast<float>((sharp >> (8 * k)) & 0xffu);
+                        c |= static_cast<uint32_t>((own + (soft - own) * blur) * light + 0.5f) << (8 * k);
+                    }
+                    (*frame)[(y0 + y) * frameWidth + x] = c;
+                }
+            }
+            return frame;
+        }
+        // The films' first column is darker than the rest (the last of a few too): unseen at a 4:3 screen's edge, a line
+        // across the wider picture. Such a border column takes the one inside it.
+        std::shared_ptr<const bozo::render::Texture> withoutDarkEdges(const bozo::render::Texture &picture)
+        {
+            auto even = std::make_shared<bozo::render::Texture>(picture);
+            const uint32_t width = picture.width, height = picture.height;
+            if (width < 16u)
+                return even;
+            const auto light = [&](uint32_t x)
+            {
+                uint64_t sum = 0;
+                for (uint32_t y = 0; y < height; ++y)
+                {
+                    const uint32_t c = picture.rgba[y * width + x];
+                    sum += (c & 0xffu) + ((c >> 8) & 0xffu) + ((c >> 16) & 0xffu);
+                }
+                return sum;
+            };
+            for (const bool right : {false, true})
+            {
+                const auto column = [&](uint32_t in) { return right ? width - 1u - in : in; };
+                const uint64_t inside = light(column(4u));
+                uint32_t dark = 0;
+                while (dark < 3u && light(column(dark)) * 4u < inside * 3u)
+                    ++dark;
+                for (uint32_t in = 0; in < dark; ++in)
+                    for (uint32_t y = 0; y < height; ++y)
+                        even->rgba[y * width + column(in)] = picture.rgba[y * width + column(dark)];
+            }
+            return even;
+        }
+        void showOnCircuit2(const bozo::render::Texture &shown)
+        {
+            constexpr uint32_t kFrameHeight = 448u;
+            g_menuPictureWidth = tmb::widescreen::menuWidth();
+            const uint32_t kFrameWidth = (static_cast<uint32_t>(g_menuPictureWidth + 0.5f) + 1u) & ~1u;
+            const auto even = kFrameWidth > 640u ? withoutDarkEdges(shown) : nullptr;
+            const bozo::render::Texture &picture = even ? *even : shown;
+            auto frame = kFrameWidth > 640u ? widePicture(picture, kFrameWidth, kFrameHeight)
+                                            : std::make_shared<std::vector<uint32_t>>(static_cast<size_t>(kFrameWidth) * kFrameHeight, 0x80000000u);
+            const uint32_t width = std::min(picture.width, 640u), height = std::min(picture.height, kFrameHeight);
             const uint32_t x0 = (kFrameWidth - width) / 2u, y0 = (kFrameHeight - height) / 2u;
             for (uint32_t y = 0; y < height; ++y)
                 for (uint32_t x = 0; x < width; ++x)
@@ -1279,12 +1391,12 @@ namespace tmb::twod
                 const float mx = (box[0] + box[2]) * 0.5f, my = (box[1] + box[3]) * 0.5f;
                 if (std::hypot(mx - radar[0], my - radar[1]) < radarReach)
                 {
-                    dx = (radar[0] < view[0] + view[2] * 0.5f ? -layout.roomX : layout.roomX) / layout.scale;
+                    dx = (radar[0] < view[0] + view[2] * 0.5f ? -layout.hudRoomX : layout.hudRoomX) / layout.scale;
                     dy = (radar[1] < view[1] + view[3] * 0.5f ? -layout.roomY : layout.roomY) / layout.scale;
                     return;
                 }
                 const float fx = (mx - view[0]) / view[2], fy = (my - view[1]) / view[3];
-                dx = (fx < 0.375f ? -layout.roomX : fx > 0.625f ? layout.roomX : 0.0f) / layout.scale;
+                dx = (fx < 0.375f ? -layout.hudRoomX : fx > 0.625f ? layout.hudRoomX : 0.0f) / layout.scale;
                 dy = (fy < 0.4f ? -layout.roomY : fy > 0.6f ? layout.roomY : 0.0f) / layout.scale;
             };
             const auto font = tmb::textures::font();
@@ -1372,6 +1484,11 @@ namespace tmb::twod
         else if (++s_idle < 8u)
             return;
         g_dimmed.store(false, std::memory_order_relaxed);
+        {
+            std::lock_guard<std::mutex> lock(g_movieMutex);
+            if (g_menuPicture && g_menuPictureWidth != tmb::widescreen::menuWidth()) // the shape changed since
+                showOnCircuit2(*g_menuPicture);
+        }
         // Mapped to the window by the game's own views (centre and size): a menu's 640 x 448, a match's 640 x 224.
         const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);
         if (!rdram)
@@ -1413,6 +1530,8 @@ namespace tmb::twod
         }
         if (float own[4]; ownView(own))
             screen.originX = own[0], screen.originY = own[1], screen.width = own[2], screen.height = own[3];
+        else if (const float width = tmb::widescreen::menuWidth(); width > screen.width) // the menus' 640 in a wider picture
+            screen.originX -= (width - screen.width) * 0.5f, screen.width = width;
         bozo::render::Renderer::instance().publishOverlay(screen);
     }
 

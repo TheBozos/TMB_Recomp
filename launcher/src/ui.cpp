@@ -472,8 +472,16 @@ namespace ui
         // global.css's --glass, --line and a top highlight (--glass-hi).
         dl->AddRectFilled(ImVec2(a.x, a.y + S(6)), ImVec2(b.x, b.y + S(10)), IM_COL32(0, 0, 0, 70), S(16));
         dl->AddRectFilled(a, b, IM_COL32(8, 14, 36, 205), S(14));
-        dl->AddRectFilledMultiColor(ImVec2(a.x + S(14), a.y + 1), ImVec2(b.x - S(14), a.y + S(40)), IM_COL32(30, 50, 120, 60),
-                                    IM_COL32(30, 50, 120, 60), IM_COL32(30, 50, 120, 0), IM_COL32(30, 50, 120, 0));
+        // The highlight follows the card's rounded top: a rounded rectangle whose vertices fade out downwards.
+        const int first = dl->VtxBuffer.Size;
+        const float fade = S(40);
+        dl->AddRectFilled(a, ImVec2(b.x, a.y + fade), IM_COL32(30, 50, 120, 60), S(14), ImDrawFlags_RoundCornersTop);
+        for (int i = first; i < dl->VtxBuffer.Size; ++i)
+        {
+            ImDrawVert &v = dl->VtxBuffer[i];
+            const float left = std::clamp(1.0f - (v.pos.y - a.y) / fade, 0.0f, 1.0f);
+            v.col = (v.col & ~IM_COL32_A_MASK) | static_cast<ImU32>(static_cast<float>(v.col >> IM_COL32_A_SHIFT) * left) << IM_COL32_A_SHIFT;
+        }
         dl->AddRect(a, b, IM_COL32(140, 170, 255, 46), S(14), 0, S(1));
         dl->ChannelsMerge();
         ImGui::SetCursorScreenPos(ImVec2(a.x, b.y));

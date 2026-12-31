@@ -61,6 +61,11 @@ namespace tmb::cheats
     void setValues(const Values &v);
 }
 
+namespace tmb::widescreen
+{
+    void pauseShown(bool shown);
+}
+
 namespace tmb::menu
 {
     namespace
@@ -279,6 +284,14 @@ namespace tmb::menu
             return std::string(text) + " PERCENT";
         }
         std::string timesText(int n) { return std::to_string(n) + "X"; }
+        // Off, then 16:9 and the ultrawide shapes by Settings::widescreenUltrawide (video::ultrawideName's, which the headless
+        // program does not have).
+        const std::vector<int> kWideShapes = {-1, 0, 1, 2, 3};
+        constexpr const char *kWideNames[] = {"16:9", "21:9", "32:9", "48:9"};
+        std::string wideText(const bozo::app::video::Settings &v)
+        {
+            return v.widescreen ? kWideNames[std::clamp(v.widescreenUltrawide, 0, 3)] : "OFF";
+        }
         std::string onOff(bool on) { return on ? "ON" : "OFF"; }
         bool packOn(const std::string &pack) { return pack != "off" && pack != "0"; }
 
@@ -335,7 +348,7 @@ namespace tmb::menu
             rows[VFilter] = {"UPSCALING FILTER", v.textureUpscale.filter == bozo::render::UpscaleFilter::Smooth ? "SMOOTH" : "EDGE"};
             const bool pack = h.texturePackFolder && !h.texturePackFolder(packOn(v.texturePack) ? v.texturePack : "").empty();
             rows[VPack] = {"TEXTURE PACK", pack ? onOff(packOn(v.texturePack)) : "NONE"};
-            rows[VWide] = {"WIDESCREEN", onOff(v.widescreen)};
+            rows[VWide] = {"WIDESCREEN", wideText(v)};
             rows[VPause] = {"PAUSE IN BACKGROUND", onOff(v.pauseInBackground)};
             rows[VFast] = {"FAST FORWARD", v.fastForward == 0 ? "UNLIMITED" : timesText(v.fastForward / 100)};
             rows[VApply] = {"APPLY AND SAVE", ""};
@@ -389,7 +402,13 @@ namespace tmb::menu
                 v.texturePack = packOn(v.texturePack) ? "off" : s_lastOn;
                 return true;
             }
-            case VWide: v.widescreen = !v.widescreen; return true;
+            case VWide:
+            {
+                const int shape = step(kWideShapes, !v.widescreen ? -1 : v.widescreenUltrawide, delta);
+                v.widescreen = shape >= 0;
+                v.widescreenUltrawide = std::max(shape, 0);
+                return true;
+            }
             case VPause: v.pauseInBackground = !v.pauseInBackground; return true;
             case VFast: v.fastForward = step(kFastForwards, v.fastForward, delta); return true;
             default: return false;
@@ -861,6 +880,8 @@ namespace tmb::menu
             const uint32_t ra = getRegU32(ctx, 31);
             const bool pause = (ra == kPauseReturn0 || ra == kPauseReturn16) && active(runtime);
             if (pause)
+                tmb::widescreen::pauseShown(true); // (a save state made in a pause has no dialog start)
+            if (pause)
             {
                 // A new pause (the overlay not called for a while) starts on the game's menu.
                 const auto now = std::chrono::steady_clock::now();
@@ -879,13 +900,22 @@ namespace tmb::menu
             }
             g_pauseMenuShown = false;
             tmb::original(pauseLevelOverlay__Fv_0x166960, rdram, ctx, runtime);
-            if (!pause || ctx->leaving || !g_pauseMenuShown)
+            if (!pause || ctx->leaving)
                 return;
+            const bool closed = getRegU32(ctx, 2) != 0u;
+            if (!g_pauseMenuShown)
+            {
+                if (closed)
+                    tmb::widescreen::pauseShown(false);
+                return;
+            }
             Guest g(rdram, ctx, runtime);
             g.pause = true;
             g.call(&setMenuFont__Fi_0x167810, kSetMenuFont, {g_pauseCount}); // highlighted as the game's lines
             g.call(&fontSpritePrintCenteredXY__FiiiPc_0x1c44d8, kFontPrintCenteredXY,
                    {0u, 0x140u, 0x61u + 0xBu * g_pauseCount, g.string("PC SETTINGS")});
+            if (closed)
+                tmb::widescreen::pauseShown(false);
         }
     }
 

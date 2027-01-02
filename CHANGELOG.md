@@ -14,6 +14,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
 ### Fixed
 - Story: the movie before Minion's Stadium or Warhawk's Rooftop could be cut after a second, the fight starting over it
   with its sound still playing. The game now waits for a movie that starts a little late.
+- Widescreen: the heat haze behind a turbo no longer shows a ghost of what is beside it, and headlights no longer shine
+  through walls and cars.
 
 ## [0.14.0] - 2026-12-31
 

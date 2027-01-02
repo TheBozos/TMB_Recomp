@@ -75,7 +75,8 @@ namespace tmb::native
     bool checkedFlares();
     uint64_t nextStreamGroup();
     bool flareDepthNative();
-    bool flareDepthBlock(uint32_t x0, uint32_t y0, uint32_t z[16]);
+    bool flareDepthBlock(int32_t x0, int32_t y0, uint32_t z[16]);
+    bozo::render::Screen frameScreen();
 }
 
 namespace tmb::textures
@@ -1462,7 +1463,10 @@ namespace tmb::particles
             const float(&c5)[4] = view.vu[5];
             const float(&c6)[4] = view.vu[6];
             const float sizeX = c5[0] * size, sizeY = c5[1] * size;
-            const float originX = 524288.0f - 522560.0f, originY = 524288.0f - originTerm;
+            // The frame grab's u is taken from the left edge of the screen in use (wide, split or the own-view pass),
+            // not the 640 field's 1728: a fixed 1728 sampled 106.7 GS pixels too far left in widescreen (a ghost of
+            // what the heat haze bent, runtime/tmb_native.cpp screen()).
+            const float originX = tmb::native::frameScreen().originX, originY = 524288.0f - originTerm;
             const uint32_t base = ps + kPositions;
             const auto seed = [&](int32_t vuIndex)
             {
@@ -1946,7 +1950,7 @@ namespace tmb::particles
                         put32(rdram, out + at, u32(rdram, in + at));
                 }
                 uint32_t samples[16];
-                tmb::native::flareDepthBlock((fptoui(x) - 0x6c2u) & 0x7ffu, (fptoui(y) - 0x790u) & 0x7ffu, samples);
+                tmb::native::flareDepthBlock(static_cast<int32_t>(fptoui(x)) - 2, static_cast<int32_t>(fptoui(y)), samples);
                 for (uint32_t k = 0; k < 16u; ++k)
                     put32(rdram, kLensSamples + kept * 64u + 4u * k, samples[k]);
                 ++kept;

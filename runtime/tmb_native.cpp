@@ -278,8 +278,9 @@ namespace tmb::native
     }
 
     // Native lens flares sample a 4 x 4 block at game screen coordinates from the last presented frame.
-    // Missing samples stay far (zero); no image definition or transfer packet is read.
-    bool flareDepthBlock(uint32_t x0, uint32_t y0, uint32_t z[16])
+    // Missing samples stay far (zero); no image definition or transfer packet is read. x0, y0 is the lamp's own
+    // GS screen place (depthAt counts from the presented frame's screen, wide or not).
+    bool flareDepthBlock(int32_t x0, int32_t y0, uint32_t z[16])
     {
         std::fill(z, z + 16, 0u);
         if (!flareDepthNative())
@@ -288,13 +289,12 @@ namespace tmb::native
             return true;
         bozo::render::Renderer &renderer = bozo::render::Renderer::instance();
         renderer.wantDepth();
-        const bozo::render::Screen view = fullScreen();
         for (uint32_t y = 0; y < 4u; ++y)
             for (uint32_t x = 0; x < 4u; ++x)
             {
                 uint32_t sample = 0;
-                if (renderer.depthAt(view.originX + static_cast<float>((x0 + x) & 0x7ffu) + 0.5f,
-                                     view.originY + static_cast<float>((y0 + y) & 0x7ffu) + 0.5f, sample))
+                if (renderer.depthAt(static_cast<float>(x0 + static_cast<int32_t>(x)) + 0.5f,
+                                     static_cast<float>(y0 + static_cast<int32_t>(y)) + 0.5f, sample))
                     z[y * 4u + x] = std::min<uint32_t>(sample, 0xffffffu);
             }
         return true;

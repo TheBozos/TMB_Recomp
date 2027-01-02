@@ -7,10 +7,6 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
-### Fixed
-- Preparing the game no longer stops when Windows holds a file for a moment (*Access is denied*): it waits and goes on.
-  A compile step that fails is tried once more, and the launcher says why when the source files cannot be prepared.
-
 ## [0.14.1] - 2027-01-02
 
 ### Changed
@@ -23,6 +19,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
   with its sound still playing. The game now waits for a movie that starts a little late.
 - Widescreen: the heat haze behind a turbo no longer shows a ghost of what is beside it, and headlights no longer shine
   through walls and cars.
+- Preparing the game no longer stops when Windows holds a file for a moment (*Access is denied*): it waits and goes on.
+  A compile step that fails is tried once more, and the launcher says why when the source files cannot be prepared.
 
 ## [0.14.0] - 2026-12-31
 

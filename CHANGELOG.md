@@ -7,6 +7,10 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Fixed
+- Preparing the game no longer stops when Windows holds a file for a moment (*Access is denied*): it waits and goes on.
+  A compile step that fails is tried once more, and the launcher says why when the source files cannot be prepared.
+
 ## [0.14.1] - 2027-01-02
 
 ### Changed

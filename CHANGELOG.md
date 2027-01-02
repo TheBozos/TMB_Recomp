@@ -7,9 +7,12 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.14.1] - 2027-01-02
+
 ### Changed
 - RecompLauncher shows what the PC needs, and that Play goes straight into the game.
 - RecompLauncher's Widescreen setting offers 21:9, 32:9 and 48:9, and no longer says the menus stay 4:3.
+- Online: everyone in a session needs 0.14.1.
 
 ### Fixed
 - Story: the movie before Minion's Stadium or Warhawk's Rooftop could be cut after a second, the fight starting over it

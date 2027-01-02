@@ -161,9 +161,22 @@ def load_engine(path=None):
     ps2_disc = module
 
 
+def patient(operation, *args, **kwargs):
+    """operation(*args), tried again for 5 s while Windows refuses it: a file just written can be held for a moment
+    (an antivirus, the search index). Without this, about one replacement in a thousand ended the build."""
+    end = time.monotonic() + 5
+    while True:
+        try:
+            return operation(*args, **kwargs)
+        except PermissionError:
+            if os.name != 'nt' or time.monotonic() > end:
+                raise
+            time.sleep(0.02)
+
+
 def sha1_file(path):
     h = hashlib.sha1()
-    with open(path, 'rb') as f:
+    with patient(open, path, 'rb') as f:
         for chunk in iter(lambda: f.read(1 << 20), b''):
             h.update(chunk)
     return h.hexdigest()
@@ -341,9 +354,9 @@ class Build:
 
     def save_state(self):
         tmp = self.state_path + '.tmp'
-        with open(tmp, 'w') as f:
+        with patient(open, tmp, 'w') as f:
             json.dump(self.state, f, indent=1)
-        os.replace(tmp, self.state_path)
+        patient(os.replace, tmp, self.state_path)
 
     # -- helpers
 
@@ -378,8 +391,14 @@ class Build:
                              % (os.path.basename(cmd[0]), code, self.log_path()))
 
     def cmake_build_targets(self, *targets, percent=None):
-        self.run([self.tool('cmake'), '--build', self.cmake_build, '--target'] + list(targets) +
-                 ['-j', str(self.args.jobs)], percent=percent)
+        cmd = [self.tool('cmake'), '--build', self.cmake_build, '--target'] + list(targets) + ['-j', str(self.args.jobs)]
+        try:
+            self.run(cmd, percent=percent)
+        except BuildError:
+            # Once more before giving up: a compiler can stop without a word on a busy PC. Ninja keeps what is done, so a
+            # real error comes back at once, and the log keeps both tries.
+            emit('INFO', self.step, 'a command failed: trying once more')
+            self.run(cmd, percent=percent, append=True)
 
     # -- inputs
 
@@ -574,7 +593,7 @@ class Build:
                     f.write(img.read_sectors(lba, n))
                     lba += n
                     emit('PERCENT', 'extract', lba * 100 // total)
-            os.replace(tmp, dest)
+            patient(os.replace, tmp, dest)
         finally:
             disc.close()
 
@@ -629,7 +648,7 @@ class Build:
                     with open(tmp, 'wb') as f:
                         for chunk in disc.image.read_extent(e.lba, e.size):
                             f.write(chunk)
-                    os.replace(tmp, dest)
+                    patient(os.replace, tmp, dest)
                     if e.mtime is not None:
                         os.utime(dest, (e.mtime, e.mtime))
                 done += e.size
@@ -1070,8 +1089,12 @@ def main():
         sys.exit(check_disc(args.disc))
     os.makedirs(os.path.abspath(args.out), exist_ok=True)
     if not os.environ.get(ALIAS_ENV):
-        remove_stale_sources()
-        settle_source_times(os.path.abspath(args.out), find_kit(args))
+        try:
+            remove_stale_sources()
+            settle_source_times(os.path.abspath(args.out), find_kit(args))
+        except OSError as e:  # one clear line for the launcher, not a bare traceback
+            emit('ERROR', 'verify', 'could not prepare the source files (%s): try again' % e)
+            sys.exit(1)
     if needs_ascii_aliases(args):
         sys.exit(run_through_aliases(args))
     sys.exit(Build(args).main())
@@ -1116,7 +1139,7 @@ def remove_stale_sources():
                 p = os.path.join(dirpath, n)
                 rel = os.path.relpath(p, ROOT).replace('\\', '/')
                 if rel not in keep and not linked(p) and os.path.isfile(p):
-                    os.remove(p)
+                    patient(os.remove, p)
                     removed += 1
         for dirpath in reversed(visited):
             if not os.listdir(dirpath):
@@ -1199,12 +1222,12 @@ def settle_source_times(out, kit, now_ns=None):
             target = now
             future += 1
         if target != mtime:
-            os.utime(path, ns=(target, target))
+            patient(os.utime, path, ns=(target, target))
         record[key] = [st.st_size, target, digest]
     tmp = record_path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
+    with patient(open, tmp, 'w', encoding='utf-8') as f:
         json.dump(record, f, separators=(',', ':'))
-    os.replace(tmp, record_path)
+    patient(os.replace, tmp, record_path)
     if changed or future:
         emit('INFO', 'update', '%d source files dated now (%d changed or new, %d were dated in the future)'
              % (changed + future, changed, future))

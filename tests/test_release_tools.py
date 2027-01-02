@@ -363,6 +363,40 @@ class ReleaseTests(unittest.TestCase):
                 apply_update.Archive(str(path))
 
 
+class BusyFileTests(unittest.TestCase):
+    def test_a_file_held_for_a_moment_does_not_end_the_build(self):
+        tries = []
+
+        def replace(*args):
+            tries.append(args)
+            if len(tries) < 4:
+                raise PermissionError(13, 'Access is denied')
+            return 'done'
+        with patch.object(tmb_build.os, 'name', 'nt'), patch.object(tmb_build.time, 'sleep'):
+            self.assertEqual(tmb_build.patient(replace, 'a', 'b'), 'done')
+        self.assertEqual(tries, [('a', 'b')] * 4)
+
+    def test_a_file_held_for_good_is_reported(self):
+        def replace():
+            raise PermissionError(13, 'Access is denied')
+        with patch.object(tmb_build.os, 'name', 'nt'), patch.object(tmb_build.time, 'sleep'), \
+                patch.object(tmb_build.time, 'monotonic', side_effect=[0, 1, 6]), self.assertRaises(PermissionError):
+            tmb_build.patient(replace)
+
+    def test_a_failed_compile_is_tried_once_more(self):
+        build = tmb_build.Build.__new__(tmb_build.Build)
+        build.step, build.cmake_build, build.args = 'compile', 'build', type('Args', (), {'jobs': 2})
+        build.tool = lambda name: name
+        for outcomes, fails in ([None], False), ([tmb_build.BuildError('x'), None], False), \
+                ([tmb_build.BuildError('x'), tmb_build.BuildError('y')], True):
+            with patch.object(build, 'run', side_effect=outcomes, create=True) as run:
+                if fails:
+                    self.assertRaises(tmb_build.BuildError, build.cmake_build_targets, 'tmb')
+                else:
+                    build.cmake_build_targets('tmb')
+                self.assertEqual(run.call_count, len(outcomes))
+
+
 class LinuxBuildTests(unittest.TestCase):
     def test_missing_tools_are_named_with_the_distribution_command(self):
         with patch.object(tmb_build.shutil, 'which', lambda name, **_k: None if name == 'ninja' else '/usr/bin/' + name), \

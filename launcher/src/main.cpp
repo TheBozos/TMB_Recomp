@@ -1991,6 +1991,8 @@ struct Selftest
                              {
                                  say("FAIL the game did not start after the rebuild (phase %s, notice: %s)",
                                      std::to_string(static_cast<int>(app.phase)), app.notice);
+                                 if (app.phase == Phase::Failed)
+                                     say("%s", app.details());
                                  failed = true;
                                  app.quit = true;
                                  return true;

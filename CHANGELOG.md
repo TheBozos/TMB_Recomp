@@ -11,6 +11,10 @@ under "Unreleased" as they land, then move them under the new version's heading 
 - RecompLauncher shows what the PC needs, and that Play goes straight into the game.
 - RecompLauncher's Widescreen setting offers 21:9, 32:9 and 48:9, and no longer says the menus stay 4:3.
 
+### Fixed
+- Story: the movie before Minion's Stadium or Warhawk's Rooftop could be cut after a second, the fight starting over it
+  with its sound still playing. The game now waits for a movie that starts a little late.
+
 ## [0.14.0] - 2026-12-31
 
 ### Added

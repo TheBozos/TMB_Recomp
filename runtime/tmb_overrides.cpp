@@ -397,6 +397,29 @@ namespace
         tmb::original(audioDecReset__FP8AudioDec_0x200c80, rdram, ctx, runtime);
     }
 
+    // A movie that starts late. The shell's movie screens (the story's, a boss stage's: uiPlayArenaMovie,
+    // uiPlayRoofMovie) take their movie as over once movieTimer has counted 11 frames (61 for an ending) and none is
+    // playing, and movieIsPlaying is set by the first picture shown. A movie usually shows it 5 frames after it is asked
+    // for, but 10 when its decoder thread gets no turn at first: a little later and the stage began over its own movie,
+    // which was never stopped (its sound went on in the match). The count waits for the first picture here, for up to
+    // kLateMovieFrames, so a movie that never starts still ends its screen.
+    constexpr uint32_t kUpdateMovieDecoding = 0x001DEE30u;
+    constexpr uint32_t kMovieTimer = 0x004FB228u, kMovieIsPlaying = 0x004FB7A4u, kMovieRequested = 0x004FB948u;
+    constexpr uint32_t kMovieTimerHeld = 9, kLateMovieFrames = 600;
+    uint32_t g_lateMovieFrames = 0; // held since the last picture shown
+
+    void updateMovieDecodingOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (guestU32(rdram, kMovieIsPlaying) != 0u || guestU32(rdram, kMovieRequested) == 0u)
+            g_lateMovieFrames = 0;
+        else if (guestU32(rdram, kMovieTimer) > kMovieTimerHeld && g_lateMovieFrames < kLateMovieFrames)
+        {
+            setGuestU32(rdram, kMovieTimer, kMovieTimerHeld);
+            ++g_lateMovieFrames;
+        }
+        tmb::original(updateMpegMovieDecoding__Fb_0x1dee30, rdram, ctx, runtime);
+    }
+
     constexpr uint32_t kVblankHandler = 0x001C1890u;
     constexpr uint32_t kHier = 0x001D2EA0u, kDialogHierReturn = 0x001637B4u; // hier; its call in displayDialog
 
@@ -1224,6 +1247,7 @@ namespace
         if (g_blackboxPath || g_posTrace)
             runtime.registerFunction(0x00117D48u, &collisCheckHdResultsBlackbox);
         runtime.registerFunction(kVideoDecAbort, &videoDecAbortOverride);
+        runtime.registerFunction(kUpdateMovieDecoding, &updateMovieDecodingOverride);
         runtime.registerFunction(kPcmCallback, &pcmCallbackOverride);
         runtime.registerFunction(kAudioDecSendToIop, &audioDecSendToIopOverride);
         runtime.registerFunction(kAudioDecCreate, &audioDecCreateOverride);
